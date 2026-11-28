@@ -295,6 +295,6 @@ PC幅（1024・1280・1440px）は余白・画像とも変更なし、はみ出�
 | パンくず | ブログの先頭を「ホーム」から「報告革命」に（記事から LP へのリンクの文字と、検索結果のパンくず表示がサービス名になる） |
 | vercel.app | houkoku-kakumei-lp.vercel.app で同じサイトがそのまま見えていた（トップの参照元にもなっていた）。www と同じく本ドメインへ 308 で転送 |
 
-コードの外で必要なこと（オーナー作業）：Google Play の「ウェブサイト」を kanoebiz.com から https://hokokukakumei.com/ に、App Store のマーケティング URL を https://hokokukakumei.com/ に。反映後に Search Console でトップの「インデックス登録をリクエスト」。アプリのログイン画面の題名・noindex はアプリのリポジトリ（kanoetokyo/corporatesns）で別に直す。
+コードの外で必要なこと（オーナー作業）：Google Play の「ウェブサイト」を kanoebiz.com から https://hokokukakumei.com/ に、App Store のマーケティング URL を https://hokokukakumei.com/ に。反映後に Search Console でトップの「インデックス登録をリクエスト」。アプリのログイン画面の題名・noindex はアプリのリポジトリで別に直す（kanoetokyo/hokokukakumei#273）。
 
 `node --test tests/*.cjs` 45件成功（題名の先頭・説明文の読み方・h1 のサービス名・vercel.app の転送・パンくずの先頭・運営会社の LP との一致を追加）。

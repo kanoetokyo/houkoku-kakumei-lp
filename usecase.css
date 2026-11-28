@@ -1,0 +1,45 @@
+/* 用途別ページ（/nippo-app・/shanai-sns）専用。色・ボタン・各章の見た目は styles.css を使う。 */
+
+.header-nav a[aria-current="page"] {
+  color: var(--brand);
+  font-weight: 700;
+}
+
+/* パンくず（ブログと同じ見た目） */
+.breadcrumb {
+  margin-bottom: 16px;
+}
+
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.breadcrumb li + li::before {
+  content: "›";
+  margin: 0 8px;
+  color: var(--brand-tint);
+}
+
+.breadcrumb a {
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: var(--brand);
+  text-decoration: underline;
+}
+
+/* お悩みの一覧は、トーク画面の絵と並べないので幅を絞って中央に置く */
+.usecase .worry-list {
+  max-width: 760px;
+  margin: 0 auto;
+}

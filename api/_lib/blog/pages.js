@@ -97,6 +97,8 @@ function footer() {
           <p>運営：<a href="https://www.kanoebiz.com/" target="_blank" rel="noopener">株式会社カノエ</a></p>
         </div>
         <nav class="footer-nav" aria-label="サイト情報">
+          <a href="/nippo-app">日報アプリとして</a>
+          <a href="/shanai-sns">社内SNSとして</a>
           <a href="/blog">ブログ</a>
           <a href="https://app.hokokukakumei.com/legal/terms" target="_blank" rel="noopener">利用規約</a>
           <a href="https://app.hokokukakumei.com/legal/privacy" target="_blank" rel="noopener">プライバシーポリシー</a>
@@ -210,7 +212,21 @@ function postCard(post, headingTag) {
         </li>`;
 }
 
-function ctaBox() {
+// 記事のカテゴリに合う用途別ページ。日報・報告の記事は日報アプリ、情報共有ツールの記事は社内SNSのページへ案内する
+const USECASE_LINKS = {
+  report: ["/nippo-app", "日報アプリとしての使い方を見る"],
+  tools: ["/shanai-sns", "社内SNSとしての使い方を見る"],
+};
+
+function usecaseLink(post) {
+  for (const category of (post && post.categories) || []) {
+    if (USECASE_LINKS[category.slug]) return USECASE_LINKS[category.slug];
+  }
+  return null;
+}
+
+function ctaBox(post) {
+  const usecase = usecaseLink(post);
   return `<aside class="post-cta" data-final-cta aria-labelledby="post-cta-title">
         <p class="post-cta-kicker">グループLINEで仕事を回している会社へ</p>
         <p class="post-cta-title" id="post-cta-title">仕事のやりとり、いつまでLINEで？</p>
@@ -219,7 +235,8 @@ function ctaBox() {
           <a class="btn btn-line btn-lg" href="${LINE_URL}" target="_blank" rel="noopener" data-line-cta="blog">
             ${chatIcon()}LINEで画面を見てみる${arrowIcon()}
           </a>
-          <a class="post-cta-link" href="/">報告革命について詳しく見る</a>
+          <a class="post-cta-link" href="/">報告革命について詳しく見る</a>${usecase ? `
+          <a class="post-cta-link" href="${usecase[0]}">${usecase[1]}</a>` : ""}
         </div>
       </aside>`;
 }
@@ -372,7 +389,7 @@ function renderArticlePage({ post, html, headings, posts }) {
           ${post.thumbnailUrl ? `<figure class="post-eyecatch"><img src="${escapeHtml(post.thumbnailUrl)}" alt="${escapeHtml(post.thumbnailCaption || post.title)}" fetchpriority="high" decoding="async" /></figure>` : ""}
           ${toc}
           <div class="post-body">${html}</div>
-          ${ctaBox()}
+          ${ctaBox(post)}
         </div>
       </article>
       ${

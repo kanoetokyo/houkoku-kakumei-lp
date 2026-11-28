@@ -23,6 +23,28 @@
       ],
       "destination": "https://hokokukakumei.com/:path+",
       "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "houkoku-kakumei-lp.vercel.app"
+        }
+      ],
+      "destination": "https://hokokukakumei.com/",
+      "permanent": true
+    },
+    {
+      "source": "/:path+",
+      "has": [
+        {
+          "type": "host",
+          "value": "houkoku-kakumei-lp.vercel.app"
+        }
+      ],
+      "destination": "https://hokokukakumei.com/:path+",
+      "permanent": true
     }
   ],
   "rewrites": [

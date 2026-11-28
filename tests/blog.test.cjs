@@ -421,6 +421,34 @@ test("サイトマップとRSSに公開中の記事が入り、キーがなく�
   await createHandlers(() => null).sitemap({ url: "/sitemap.xml" }, empty);
   assert.match(empty.body, /<loc>https:\/\/hokokukakumei.com\/<\/loc>/);
   assert.doesNotMatch(empty.body, /\/blog/);
+  // 用途別ページ（静的な HTML）は、記事の取得に関係なくサイトマップに載せる
+  for (const body of [res.body, empty.body]) {
+    for (const page of ["nippo-app", "shanai-sns"]) {
+      assert.match(body, new RegExp(`<loc>https://hokokukakumei.com/${page}</loc>`));
+      assert.ok(fs.existsSync(path.join(root, `${page}.html`)), `${page}.html がない`);
+    }
+  }
+});
+
+test("記事末の案内：日報・報告の記事は日報アプリ、情報共有ツールの記事は社内SNSのページへもリンクする", async () => {
+  const { store } = makeStore();
+  const handlers = createHandlers(() => store);
+  const report = fakeRes();
+  await handlers.article({ url: "/api/blog-post?slug=nippou-tsuzukanai", query: { slug: "nippou-tsuzukanai" } }, report);
+  const reportCta = report.body.slice(report.body.indexOf('<aside class="post-cta"'));
+  assert.match(reportCta, /<a class="post-cta-link" href="\/nippo-app">日報アプリとしての使い方を見る<\/a>/);
+  assert.doesNotMatch(reportCta, /href="\/shanai-sns"[^>]*>社内SNSとしての使い方/);
+
+  const tools = fakeRes();
+  await handlers.article({ url: "/api/blog-post?slug=line-group", query: { slug: "line-group" } }, tools);
+  const toolsCta = tools.body.slice(tools.body.indexOf('<aside class="post-cta"'));
+  assert.match(toolsCta, /<a class="post-cta-link" href="\/shanai-sns">社内SNSとしての使い方を見る<\/a>/);
+
+  // フッターからはどのページでも両方へ
+  for (const body of [report.body, tools.body]) {
+    assert.match(body, /<a href="\/nippo-app">日報アプリとして<\/a>/);
+    assert.match(body, /<a href="\/shanai-sns">社内SNSとして<\/a>/);
+  }
 });
 
 test("画像プロキシ：不正なidは404、Notionの画像はそのまま返して長めにキャッシュする", async () => {

@@ -11,7 +11,12 @@ const SHORT_CACHE = "public, max-age=0, s-maxage=60";
 const IMAGE_CACHE = "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800";
 
 // LP 側の URL。index.html の中身を変えたら lastmod も更新する（構造化データの dateModified と合わせる）
-const STATIC_URLS = [{ loc: `${SITE_ORIGIN}/`, lastmod: "2026-11-25", changefreq: "weekly", priority: "1.0" }];
+const STATIC_URLS = [
+  { loc: `${SITE_ORIGIN}/`, lastmod: "2026-11-29", changefreq: "weekly", priority: "1.0" },
+  // 用途別ページ（nippo-app.html・shanai-sns.html）。中身を変えたら lastmod と構造化データの dateModified を合わせて更新する
+  { loc: `${SITE_ORIGIN}/nippo-app`, lastmod: "2026-11-29", changefreq: "monthly", priority: "0.9" },
+  { loc: `${SITE_ORIGIN}/shanai-sns`, lastmod: "2026-11-29", changefreq: "monthly", priority: "0.9" },
+];
 
 function send(res, status, body, headers = {}) {
   res.statusCode = status;

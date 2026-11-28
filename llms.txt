@@ -12,6 +12,8 @@
 ## ページ
 
 - [報告革命（トップページ）](https://hokokukakumei.com/): 特長、LINEとの違い、導入のタイミング、株式会社カノエでの実際の画面（集まる・伝わる・残る）、料金、よくある質問
+- [店舗・現場の日報アプリ](https://hokokukakumei.com/nippo-app): 写真とひと言でスマホから日報を送る使い方、日報のひな形、日報アプリの選び方、よくある質問
+- [中小企業・店舗の社内SNS](https://hokokukakumei.com/shanai-sns): 機能を絞った社内SNSとしての使い方、ビジネスチャットとの違い、小さく始める進め方、よくある質問
 - [報告革命ブログ](https://hokokukakumei.com/blog): 日報・報連相・情報共有・グループLINEの使い方など、店舗・現場をもつ経営者向けの記事
 - [LINEの業務利用のリスク6つ](https://hokokukakumei.com/blog/line-gyomu-riyou)
 - [仕事のLINEグループのルール7つ](https://hokokukakumei.com/blog/line-group-shigoto-rule)

@@ -545,3 +545,18 @@ test("CSS：スクロール表示の印（.is-in）を、ほかの部品の色�
   const loose = selectors.filter((s) => /(^|\s)\.is-in\b/.test(s));
   assert.deepEqual(loose, [], `単独の .is-in：${loose.join(" / ")}`);
 });
+
+test("実際の画面の章：画像一覧・掲示板・タスク・期限切れのお知らせ・ノウハウの画面がそろい、遅れて読み込み、架空の名前に置き換えた旨を書く", () => {
+  const section = html.match(/<section class="section flow" id="flow"[\s\S]*?<\/section>/);
+  assert.ok(section, "#flow の章がない");
+  const body = section[0];
+  for (const name of ["flow-gallery-pc", "flow-gallery", "flow-bulletin", "flow-task", "flow-overdue", "flow-knowledge-pc", "flow-knowledge"]) {
+    const img = body.match(new RegExp(`<img\\b[^>]*src="\\./assets/screens/${name}\\.webp"[^>]*>`));
+    assert.ok(img, `${name} の画面がない`);
+    assert.match(img[0], /loading="lazy"/, `${name} は遅れて読み込む`);
+  }
+  for (const id of ["flow-gather", "flow-tell", "flow-keep"]) assert.match(body, new RegExp(`id="${id}"`));
+  assert.match(body, /人名・お客様名などは、架空のものに置き換えています。/);
+  assert.match(html, /<a href="#flow">実際の画面<\/a>/);
+  assert.match(html, /「実際の画面で見る」のアプリ画面は、株式会社カノエで使っている画面です/);
+});

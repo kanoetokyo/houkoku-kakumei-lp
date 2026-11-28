@@ -130,6 +130,9 @@
               "日報のひな形",
               "確認した人がわかる掲示板",
               "期限と完了がわかるタスク依頼",
+              "期限を過ぎた掲示・タスクのお知らせ",
+              "現場の写真を月ごとに見返せる画像一覧",
+              "現場のコツを写真・動画つきで残すノウハウ",
               "個別のやりとりができるDM",
               "スタンプ・コメントでの返事",
               "サンクスカード",
@@ -170,6 +173,14 @@
                 "acceptedAnswer": {
                   "@type": "Answer",
                   "text": "SlackやChatworkは、多くの機能をそなえたビジネスチャットです。報告革命は、パソコンを持たないスタッフが自分のスマホで使うことを前提に、「写真とひと言で報告する」「お知らせを確認する」「お願いする」に絞っています。覚えることが少ないので、LINEが使える方ならすぐに使えます。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "連絡を読んだか、お願いが終わったかを確かめられますか？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "はい。掲示板のお知らせは「確認しました」を押した人とまだの人が名前でわかり、タスクは担当者ごとに完了したかがわかります。期限を過ぎてもまだの人がいると、アプリを開いたときに、本人と出した人の両方にお知らせが出ます。"
                 }
               },
               {
@@ -296,6 +307,7 @@
           <a href="#problem">お悩み</a>
           <a href="#compare">LINEとの違い</a>
           <a href="#how">できること</a>
+          <a href="#flow">実際の画面</a>
           <a href="#cases">業種別の例</a>
           <a href="#price">料金</a>
           <a href="#faq">よくある質問</a>
@@ -712,6 +724,173 @@
         </div>
       </section>
 
+      <!-- 集まる・伝わる・残る（カノエで使っている実際の画面。人名・お客様名などは架空のものに置き換えた） -->
+      <section class="section flow" id="flow" aria-labelledby="flow-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="eyebrow">実際の画面で見る</p>
+            <h2 id="flow-title">情報が、<br class="sp-only" /><span class="marker">集まり、伝わり、残る。</span></h2>
+            <p class="section-lead"><span class="nw">報告革命を作っている</span><span class="nw">カノエ（ハウスクリーニング）で、</span><span class="nw">毎日使っている画面です。</span></p>
+            <p class="flow-note">人名・お客様名などは、架空のものに置き換えています。</p>
+          </div>
+
+          <ol class="flow-map reveal" aria-label="報告革命での情報の流れ">
+            <li>
+              <a href="#flow-gather">
+                <span class="flow-map-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-camera" /></svg></span>
+                <b>集まる</b><small>写真が1か所に</small>
+              </a>
+            </li>
+            <li>
+              <a href="#flow-tell">
+                <span class="flow-map-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-check" /></svg></span>
+                <b>伝わる</b><small>確認・完了がわかる</small>
+              </a>
+            </li>
+            <li>
+              <a href="#flow-keep">
+                <span class="flow-map-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-book" /></svg></span>
+                <b>残る</b><small>コツが会社に残る</small>
+              </a>
+            </li>
+          </ol>
+
+          <!-- 01 集まる：画像一覧 -->
+          <article class="flow-block reveal" id="flow-gather" aria-labelledby="flow-gather-title">
+            <div class="flow-text">
+              <p class="feature-step"><span>01</span>集まる</p>
+              <h3 id="flow-gather-title">現場の写真が、<br />1か所に集まる。</h3>
+              <p>投稿された写真は「画像一覧」に月ごとに並び、押すとその報告が開きます。トークをさかのぼって探す必要はありません。</p>
+            </div>
+            <div class="flow-visual">
+              <figure class="browser">
+                <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>app.hokokukakumei.com/gallery</span></div>
+                <img
+                  src="./assets/screens/flow-gallery-pc.webp"
+                  alt="画像一覧の画面（パソコン）。エアコンや洗濯機の分解洗浄、マットレス、床などの現場写真が、投稿した人と日付つきでグリッドに並んでいる"
+                  width="1600"
+                  height="1000"
+                  loading="lazy"
+                />
+              </figure>
+              <figure class="phone flow-phone">
+                <div class="phone-screen">
+                  <div class="status-bar" aria-hidden="true"><span>9:41</span><i></i></div>
+                  <img
+                    src="./assets/screens/flow-gallery.webp"
+                    alt="スマホで見た画像一覧。洗濯槽の洗浄前と洗浄後の写真などが3列で並んでいる"
+                    width="780"
+                    height="1688"
+                    loading="lazy"
+                  />
+                </div>
+              </figure>
+            </div>
+          </article>
+
+          <!-- 02 伝わる：掲示板・タスク・期限切れのお知らせ -->
+          <article class="flow-block flow-tell reveal" id="flow-tell" aria-labelledby="flow-tell-title">
+            <div class="flow-text">
+              <p class="feature-step"><span>02</span>伝わる</p>
+              <h3 id="flow-tell-title">「伝えたつもり」を、<br />しくみでなくす。</h3>
+              <p><span class="nw">お知らせは掲示板、</span><span class="nw">お願いはタスクに。</span><span class="nw">期限を過ぎても終わっていなければ、</span><span class="nw">アプリが知らせます。</span></p>
+            </div>
+            <ol class="tell-list">
+              <li class="tell-item">
+                <figure class="phone">
+                  <div class="phone-screen">
+                    <div class="status-bar" aria-hidden="true"><span>9:41</span><i></i></div>
+                    <img
+                      src="./assets/screens/flow-bulletin.webp"
+                      alt="掲示板の画面。車両の出庫についてのお知らせに、確認済み3人・まだ2人と、確認した人の名前が表示されている"
+                      width="780"
+                      height="1688"
+                      loading="lazy"
+                    />
+                  </div>
+                </figure>
+                <div class="tell-text">
+                  <p class="tell-tag">掲示板</p>
+                  <h4>確認したかが、<br />名前でわかる</h4>
+                  <p><span class="nw">「確認しました」を押した人と、</span><span class="nw">まだの人がひと目でわかります。</span></p>
+                </div>
+              </li>
+              <li class="tell-item">
+                <figure class="phone">
+                  <div class="phone-screen">
+                    <div class="status-bar" aria-hidden="true"><span>9:41</span><i></i></div>
+                    <img
+                      src="./assets/screens/flow-task.webp"
+                      alt="タスクの画面。入金確認のお願いに、期限と担当者、担当者がまだ完了していないことが表示されている"
+                      width="780"
+                      height="1688"
+                      loading="lazy"
+                    />
+                  </div>
+                </figure>
+                <div class="tell-text">
+                  <p class="tell-tag">タスク</p>
+                  <h4>終わったかが、<br />担当ごとにわかる</h4>
+                  <p><span class="nw">担当と期限をつけて頼め、</span><span class="nw">完了すると表示が変わります。</span></p>
+                </div>
+              </li>
+              <li class="tell-item">
+                <figure class="phone">
+                  <div class="phone-screen">
+                    <div class="status-bar" aria-hidden="true"><span>9:41</span><i></i></div>
+                    <img
+                      src="./assets/screens/flow-overdue.webp"
+                      alt="期限切れのお知らせ。期限を過ぎたタスクと掲示板が2件あり、まだ確認・完了していない人数が画面の真ん中に表示されている"
+                      width="780"
+                      height="1688"
+                      loading="lazy"
+                    />
+                  </div>
+                </figure>
+                <div class="tell-text">
+                  <p class="tell-tag">期限切れのお知らせ</p>
+                  <h4>期限を過ぎたら、<br />画面の真ん中に</h4>
+                  <p><span class="nw">まだの人には毎日、</span><span class="nw">出した人にも</span><span class="nw">「まだの人がいます」と</span><span class="nw">知らせます。</span></p>
+                </div>
+              </li>
+            </ol>
+          </article>
+
+          <!-- 03 残る：ノウハウ -->
+          <article class="flow-block flow-block-reverse reveal" id="flow-keep" aria-labelledby="flow-keep-title">
+            <div class="flow-text">
+              <p class="feature-step"><span>03</span>残る</p>
+              <h3 id="flow-keep-title">現場のコツが、<br />会社のノウハウになる。</h3>
+              <p>役に立った投稿は「ノウハウ」に保存。手順書や動画のマニュアルも写真・動画つきでまとめ、新人もいつでも見返せます。</p>
+            </div>
+            <div class="flow-visual">
+              <figure class="browser">
+                <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>app.hokokukakumei.com/knowledge</span></div>
+                <img
+                  src="./assets/screens/flow-knowledge-pc.webp"
+                  alt="ノウハウの画面（パソコン）。施工マニュアルの動画、作業動画、洗剤の使い方などのノウハウが、写真や動画のサムネイルつきのカードで並んでいる"
+                  width="1600"
+                  height="1000"
+                  loading="lazy"
+                />
+              </figure>
+              <figure class="phone flow-phone">
+                <div class="phone-screen">
+                  <div class="status-bar" aria-hidden="true"><span>9:41</span><i></i></div>
+                  <img
+                    src="./assets/screens/flow-knowledge.webp"
+                    alt="スマホで見たノウハウ。追い焚き配管洗浄の施工マニュアルに、再生できる動画と手順が載っている"
+                    width="780"
+                    height="1688"
+                    loading="lazy"
+                  />
+                </div>
+              </figure>
+            </div>
+          </article>
+        </div>
+      </section>
+
       <!-- 動画（導入企業の使い方） -->
       <section class="section video" id="video" aria-labelledby="video-title">
         <div class="container">
@@ -1026,6 +1205,10 @@
               <p>SlackやChatworkは、多くの機能をそなえたビジネスチャットです。報告革命は、パソコンを持たないスタッフが自分のスマホで使うことを前提に、「写真とひと言で報告する」「お知らせを確認する」「お願いする」に絞っています。覚えることが少ないので、LINEが使える方ならすぐに使えます。</p>
             </details>
             <details class="reveal">
+              <summary><span class="nw">連絡を読んだか、</span><span class="nw">お願いが終わったかを</span><span class="nw">確かめられますか？</span></summary>
+              <p>はい。掲示板のお知らせは「確認しました」を押した人とまだの人が名前でわかり、タスクは担当者ごとに完了したかがわかります。期限を過ぎてもまだの人がいると、アプリを開いたときに、本人と出した人の両方にお知らせが出ます。</p>
+            </details>
+            <details class="reveal">
               <summary><span class="nw">日報アプリや社内SNSとしても</span><span class="nw">使えますか？</span></summary>
               <p>はい。写真つきの日報を送れる<a href="/nippo-app">日報アプリ</a>としても、確認がわかる掲示板やサンクスカードのある<a href="/shanai-sns">社内SNS</a>としても使えます。</p>
             </details>
@@ -1109,7 +1292,7 @@
           <a href="https://lin.ee/RuumZrp" target="_blank" rel="noopener" data-line-cta="footer">お問い合わせ（LINE）</a>
         </nav>
         <p class="copyright">© KANOE Inc.</p>
-        <p class="footer-note">サイト内のアプリ画面は、架空のデータを使った表示例です。</p>
+        <p class="footer-note">「実際の画面で見る」のアプリ画面は、株式会社カノエで使っている画面です（人名・お客様名などは架空のものに置き換えています）。そのほかのアプリ画面は、架空のデータを使った表示例です。</p>
         <p class="footer-note">
           このサイトは広告の効果を測るため、Meta Platforms, Inc. の計測タグ（Metaピクセル）を使い、見たページやボタンの操作の情報をMetaへ送っています。詳しくは<a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener">Metaのプライバシーポリシー</a>をご覧ください。
         </p>
@@ -1171,6 +1354,10 @@
       <symbol id="i-person" viewBox="0 0 24 24">
         <circle cx="12" cy="7.5" r="4" fill="currentColor" />
         <path fill="currentColor" d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5Z" />
+      </symbol>
+      <symbol id="i-book" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 6.5C10.2 5 7.6 4.5 4 4.5v13c3.6 0 6.2.5 8 2 1.8-1.5 4.4-2 8-2v-13c-3.6 0-6.2.5-8 2Z" />
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 6.5v13" />
       </symbol>
       <symbol id="i-board" viewBox="0 0 24 24">
         <rect x="3.5" y="4" width="17" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2" />

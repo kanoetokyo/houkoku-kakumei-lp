@@ -50,6 +50,10 @@ test("ページ内で参照するローカル画像・ファイルがすべて�
 
 test("見出し・画像・ページ内リンクの構造が保たれている", () => {
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
+  // h1 にはサービス名を含める（小見出しの帯と大見出しを1つの h1 にまとめている）
+  const h1 = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)[1].replace(/<[^>]+>/g, "");
+  assert.match(h1, /報告革命/);
+  assert.match(h1, /いつまでLINEで？/);
   for (const img of html.matchAll(/<img\b[^>]*>/g)) {
     assert.match(img[0], /\balt="/, `alt がない: ${img[0].slice(0, 80)}`);
     assert.match(img[0], /\bwidth="\d+"\s+height="\d+"/, `寸法がない: ${img[0].slice(0, 80)}`);
@@ -439,17 +443,22 @@ test("構造化データのFAQが、ページに見えている質問と答え�
 test("SEO：タイトル・説明文・canonical・www の転送・llms.txt がそろっている", () => {
   const title = html.match(/<title>([^<]+)<\/title>/)[1];
   assert.match(title, /業務連絡/);
-  assert.match(title, /報告革命/);
+  // 「報告革命」で検索されたときに見つけてもらえるよう、サービス名はタイトルの先頭に置く
+  assert.match(title, /^報告革命｜/);
   const description = html.match(/<meta name="description" content="([^"]+)"/)[1];
   assert.ok(description.length >= 70 && description.length <= 130, `説明文は ${description.length} 文字`);
+  assert.match(description, /^報告革命（ほうこくかくめい）は/);
   assert.match(html, /<link rel="canonical" href="https:\/\/hokokukakumei\.com\/" \/>/);
   const config = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
-  // www はトップ（/）とそれ以外の両方を本ドメインへ転送する（/:path* だけではトップが転送されなかった）
-  const www = config.redirects.filter((r) => r.has && r.has.some((h) => h.value === "www.hokokukakumei.com"));
-  assert.deepEqual(www.map((r) => [r.source, r.destination, r.permanent]), [
-    ["/", "https://hokokukakumei.com/", true],
-    ["/:path+", "https://hokokukakumei.com/:path+", true],
-  ]);
+  // www と Vercel の本番用URL（vercel.app）は、トップ（/）とそれ以外の両方を本ドメインへ転送する
+  // （/:path* だけではトップが転送されなかった。vercel.app で同じページが見えると、検索での評価が2つのURLに分かれる）
+  for (const host of ["www.hokokukakumei.com", "houkoku-kakumei-lp.vercel.app"]) {
+    const rules = config.redirects.filter((r) => r.has && r.has.some((h) => h.type === "host" && h.value === host));
+    assert.deepEqual(rules.map((r) => [r.source, r.destination, r.permanent]), [
+      ["/", "https://hokokukakumei.com/", true],
+      ["/:path+", "https://hokokukakumei.com/:path+", true],
+    ], host);
+  }
   const llms = fs.readFileSync(path.join(root, "llms.txt"), "utf8");
   assert.match(llms, /^# 報告革命/);
   assert.match(llms, /https:\/\/lin\.ee\/RuumZrp/);

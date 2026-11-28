@@ -9,13 +9,20 @@ const BLOG_NAME = "報告革命ブログ";
 const GA_ID = "G-C5X5KD0WKV";
 const BLOG_DESCRIPTION = "店舗・現場をもつ経営者のための、報告・日報・情報共有のヒント。スタッフからの報告が自然に集まる仕組みづくりを、現場目線で紹介します。";
 const DEFAULT_IMAGE = `${SITE_ORIGIN}/assets/og-image.png`;
+// 運営会社。LP（index.html）の構造化データと同じ @id なので、名前・URL・ロゴも LP とそろえる
+// （食い違うと、Google がどちらを運営会社の情報とみなすか定まらない）。
 const ORGANIZATION = {
   "@type": "Organization",
   "@id": `${SITE_ORIGIN}/#organization`,
   name: "株式会社カノエ",
-  url: `${SITE_ORIGIN}/`,
-  logo: { "@type": "ImageObject", url: `${SITE_ORIGIN}/assets/app-icon.webp` },
+  alternateName: "KANOE Inc.",
+  url: "https://www.kanoebiz.com/",
+  logo: { "@type": "ImageObject", url: `${SITE_ORIGIN}/assets/apple-touch-icon.png`, width: 180, height: 180 },
+  sameAs: ["https://www.kanoebiz.com/"],
 };
+// パンくずの先頭（トップページ）は「ホーム」ではなくサービス名にする。
+// 記事から LP へのリンクの文字と、検索結果のパンくず表示がサービス名になる。
+const HOME_CRUMB = ["/", "報告革命"];
 
 const dateFormat = new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", year: "numeric", month: "long", day: "numeric" });
 const dayKey = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tokyo" });
@@ -255,7 +262,7 @@ function renderListPage({ posts, category = "", unavailable = false }) {
   const active = categories.find((item) => item.slug === category);
   const visible = active ? posts.filter((post) => post.categories.some((item) => item.slug === category)) : posts;
   const filtered = Boolean(category);
-  const crumbs = [["/", "ホーム"], ["/blog", "ブログ"]];
+  const crumbs = [HOME_CRUMB, ["/blog", "ブログ"]];
 
   const filters = categories.length
     ? `<nav class="blog-cats" aria-label="カテゴリ">
@@ -296,6 +303,8 @@ function renderListPage({ posts, category = "", unavailable = false }) {
         description: BLOG_DESCRIPTION,
         url: `${SITE_ORIGIN}/blog`,
         inLanguage: "ja",
+        isPartOf: { "@id": `${SITE_ORIGIN}/#website` },
+        about: { "@id": `${SITE_ORIGIN}/#software` },
         publisher: { "@id": ORGANIZATION["@id"] },
         blogPost: posts.slice(0, 20).map((post) => ({
           "@type": "BlogPosting",
@@ -329,7 +338,7 @@ function relatedPosts(post, posts) {
 
 function renderArticlePage({ post, html, headings, posts }) {
   const canonical = `${SITE_ORIGIN}/blog/${post.slug}`;
-  const crumbs = [["/", "ホーム"], ["/blog", "ブログ"], [`/blog/${post.slug}`, post.title]];
+  const crumbs = [HOME_CRUMB, ["/blog", "ブログ"], [`/blog/${post.slug}`, post.title]];
   const published = formatDate(post.publishedAt);
   const updated = isoDay(post.updatedAt) > isoDay(post.publishedAt) ? formatDate(post.updatedAt) : "";
   const related = relatedPosts(post, posts);

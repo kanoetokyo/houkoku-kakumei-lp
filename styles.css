@@ -2809,3 +2809,350 @@ b {
     display: none;
   }
 }
+
+/* ============================================================
+   集まる・伝わる・残る（株式会社カノエで使っている実際の画面。2026-11-29）
+   ・画像一覧とノウハウはパソコンの画面にスマホを重ね、掲示板・タスク・期限切れのお知らせはスマホを3つ並べる
+   ・スマホ幅では「できること」と同じく、小さな画面と文章を横に並べて縦を短くする
+   ============================================================ */
+.flow {
+  background:
+    radial-gradient(55% 35% at 92% 6%, rgb(255 205 170 / 0.5), transparent 70%),
+    var(--brand-soft);
+}
+
+.flow-note {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* 3つの流れ（押すとその章へ） */
+.flow-map {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  max-width: 720px;
+  margin: 0 auto 8px;
+}
+
+.flow-map li {
+  position: relative;
+}
+
+/* 流れの矢印 */
+.flow-map li + li::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -11px;
+  width: 8px;
+  height: 8px;
+  border-top: 2.5px solid var(--brand);
+  border-right: 2.5px solid var(--brand);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.flow-map a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+  padding: 14px 6px 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+  text-decoration: none;
+}
+
+.flow-map-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+}
+
+.flow-map-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.flow-map b {
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+}
+
+.flow-map small {
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* 各章 */
+.flow-block {
+  display: grid;
+  gap: 28px;
+  align-items: center;
+  padding: 48px 0;
+}
+
+.flow-block + .flow-block {
+  border-top: 1px solid rgb(241 90 25 / 0.14);
+}
+
+.flow-text h3 {
+  font-size: clamp(23px, 5.8vw, 34px);
+  font-weight: 900;
+}
+
+.flow-text > p:last-child {
+  margin-top: 16px;
+  color: var(--ink-2);
+}
+
+/* パソコンの画面（ブラウザの枠）にスマホを重ねる */
+.flow-visual {
+  position: relative;
+  padding: 0 8% 40px 0;
+}
+
+.browser {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow:
+    0 44px 80px -44px rgb(60 25 0 / 0.55),
+    0 0 0 1px rgb(80 40 10 / 0.08);
+}
+
+.browser-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  background: #f6eee7;
+}
+
+.browser-bar i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e2d3c6;
+}
+
+.browser-bar span {
+  overflow: hidden;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: 8px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.browser img {
+  width: 100%;
+}
+
+.flow-phone {
+  --pw: min(96px, 26vw);
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+
+/* 重ねる小さいスマホは時計の帯を出さない */
+.flow-phone .phone-screen .status-bar {
+  display: none;
+}
+
+.flow-block-reverse .flow-visual {
+  padding: 0 0 40px 8%;
+}
+
+.flow-block-reverse .flow-phone {
+  right: auto;
+  left: 0;
+}
+
+/* 伝わる：スマホを3つ */
+.flow-tell .flow-text {
+  max-width: 680px;
+}
+
+.tell-list {
+  display: grid;
+  gap: 20px;
+}
+
+.tell-item {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 16px;
+  align-items: center;
+}
+
+.tell-item .phone {
+  --pw: 112px;
+}
+
+.tell-tag {
+  display: inline-block;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.8;
+}
+
+.tell-text h4 {
+  margin: 8px 0 0;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.45;
+  letter-spacing: 0.04em;
+  font-feature-settings: "palt";
+}
+
+.tell-text > p:last-child {
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+@media (max-width: 767px) {
+  .flow-map {
+    gap: 12px;
+  }
+  .flow-map li + li::before {
+    left: -9px;
+    width: 7px;
+    height: 7px;
+  }
+  .flow-map a {
+    padding: 12px 4px 10px;
+  }
+  .flow-block {
+    gap: 20px;
+    padding: 36px 0;
+  }
+  .flow-text h3 {
+    font-size: 22px;
+  }
+  .flow-text > p:last-child {
+    margin-top: 10px;
+    font-size: 15px;
+    line-height: 1.75;
+  }
+  /* アドレス欄の文字は小さくなるので、スマホ幅では点だけにする */
+  .browser-bar span {
+    display: none;
+  }
+  /* 小さい画面の時計の帯は出さない（「できること」と同じ） */
+  .tell-item .phone-screen .status-bar {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .flow-visual {
+    padding: 0 10% 72px 0;
+  }
+  .flow-block-reverse .flow-visual {
+    padding: 0 0 72px 10%;
+  }
+  .flow-phone {
+    --pw: 140px;
+  }
+  .tell-list {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+  }
+  .tell-item {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 22px;
+    text-align: center;
+  }
+  .tell-item .phone {
+    --pw: min(232px, 27vw);
+  }
+  .flow-tell .flow-text {
+    margin: 0 auto;
+    text-align: center;
+  }
+}
+
+@media (min-width: 960px) {
+  .flow-block {
+    grid-template-columns: 5fr 7fr;
+    gap: 56px;
+    padding: 64px 0;
+  }
+  .flow-block-reverse {
+    grid-template-columns: 7fr 5fr;
+  }
+  .flow-block-reverse .flow-text {
+    order: 2;
+  }
+  .flow-tell {
+    grid-template-columns: 1fr;
+    gap: 44px;
+  }
+  .flow-visual {
+    padding: 0 10% 96px 0;
+  }
+  .flow-block-reverse .flow-visual {
+    padding: 0 0 96px 10%;
+  }
+  .flow-phone {
+    --pw: 150px;
+  }
+  .browser-bar {
+    height: 30px;
+  }
+  .browser-bar i {
+    width: 10px;
+    height: 10px;
+  }
+  .browser-bar span {
+    font-size: 12px;
+    line-height: 18px;
+  }
+}
+
+/* ヘッダーのナビ：「実際の画面」を足して8つになったので、1024〜1199pxでは間と文字を詰めて1行に収める */
+.header-nav a {
+  white-space: nowrap;
+}
+
+.brand span {
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .header-nav {
+    gap: 16px;
+    font-size: 13px;
+  }
+}

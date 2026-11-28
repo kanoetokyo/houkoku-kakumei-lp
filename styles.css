@@ -337,9 +337,18 @@ b {
   align-items: center;
 }
 
+/* h1 の中に小見出しの帯（.hero-kicker）と大見出し（.hero-title）を並べる。h1 共通の字間・行間は帯には効かせない */
+.hero-heading {
+  display: block;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
 .hero-kicker {
   display: inline-flex;
   flex-wrap: wrap;
+  letter-spacing: 0.02em;
+  text-wrap: wrap;
   gap: 0 0.3em;
   padding: 6px 16px;
   border: 1px solid var(--brand-tint);
@@ -358,6 +367,7 @@ b {
 }
 
 .hero-title {
+  display: block;
   margin-top: 20px;
   font-size: clamp(31px, 9.6vw, 68px);
   font-weight: 900;

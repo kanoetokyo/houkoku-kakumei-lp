@@ -287,6 +287,21 @@ test("記事ページ：本文・目次・canonical・BlogPostingを出し、ア
   const body = res.body.slice(res.body.indexOf('<div class="post-body">'), res.body.indexOf('<aside class="post-cta"'));
   assert.doesNotMatch(body, new RegExp(IMAGE_ID), "本文ではアイキャッチの画像を重ねない");
   assert.match(body, /はじめに/);
+
+  // パンくずの先頭はサービス名でトップへ（記事から LP へのリンクの文字と、検索結果のパンくず表示になる）
+  assert.match(res.body, /<nav class="breadcrumb" aria-label="パンくずリスト"><ol><li><a href="\/">報告革命<\/a><\/li>/);
+  const graph = JSON.parse(res.body.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];
+  const crumbs = graph.find((item) => item["@type"] === "BreadcrumbList").itemListElement;
+  assert.deepEqual([crumbs[0].name, crumbs[0].item], ["報告革命", "https://hokokukakumei.com/"]);
+  // 運営会社は LP と同じ @id なので、中身も LP の構造化データと一致させる
+  const lp = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  const lpOrganization = JSON.parse(lp.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"].find(
+    (item) => item["@type"] === "Organization",
+  );
+  const blogOrganization = graph.find((item) => item["@type"] === "Organization");
+  for (const key of ["@id", "name", "alternateName", "url", "logo", "sameAs"]) {
+    assert.deepEqual(blogOrganization[key], lpOrganization[key], key);
+  }
   assert.match(res.body, /あわせて読みたい記事/);
 });
 

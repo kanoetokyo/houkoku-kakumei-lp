@@ -105,8 +105,8 @@ test("ヒーローは掲示板の画面を出し、先読み（preload）と src
   const hero = html.match(/<section class="hero" id="top"[\s\S]*?<\/section>/)[0];
   const img = hero.match(/<img\b[^>]*fetchpriority="high"[^>]*>/)[0];
   const attrs = attributes(img);
-  assert.equal(attrs.src, "./assets/screens/flow-bulletin.webp");
-  assert.equal(attrs.srcset, "./assets/screens/flow-bulletin-600.webp 600w, ./assets/screens/flow-bulletin.webp 780w");
+  assert.equal(attrs.src, "./assets/screens/flow-bulletin-hero.webp");
+  assert.equal(attrs.srcset, "./assets/screens/flow-bulletin-hero-600.webp 600w, ./assets/screens/flow-bulletin-hero.webp 780w");
   const preload = attributes(html.match(/<link\s+rel="preload"[\s\S]*?\/>/)[0]);
   assert.equal(preload.href, attrs.src);
   assert.equal(preload.imagesrcset, attrs.srcset);

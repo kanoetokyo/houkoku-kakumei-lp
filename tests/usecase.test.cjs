@@ -53,8 +53,14 @@ for (const page of PAGES) {
   });
 
   test(`${page.path}：フッター・計測タグ・アイコンが LP と同じで、画像・CSS・JSがそろっている`, () => {
-    // フッターは LP と同じ（ロゴの行き先だけトップ、画像は / からのパス）
-    const footer = (text) => block(text, '<footer class="site-footer">', "</footer>").replace('href="#top"', 'href="/"').replaceAll('"./assets/', '"/assets/');
+    // フッターは LP と同じ（ロゴの行き先だけトップ、画像は / からのパス）。
+    // 画面の注記（LP は「ページの最初にある掲示板の画面」に触れる）と商標の注記は、LP の作り直し（2026-11-29）で LP にだけ入れたので除いて比べる
+    const footer = (text) =>
+      block(text, '<footer class="site-footer">', "</footer>")
+        .replace('href="#top"', 'href="/"')
+        .replaceAll('"./assets/', '"/assets/')
+        .replace(/\n\s*<p class="footer-note">「実際の画面で見る」[^<]*<\/p>/, "")
+        .replace(/\n\s*<p class="footer-note">LINEはLINEヤフー株式会社の商標[^<]*<\/p>/, "");
     assert.equal(footer(html), footer(lp));
     assert.equal(block(html, "<!-- Google アナリティクス", "</script>"), block(lp, "<!-- Google アナリティクス", "</script>"));
     for (const name of ["/styles.css", "/usecase.css", "/script.js", "/meta-pixel.js"]) {

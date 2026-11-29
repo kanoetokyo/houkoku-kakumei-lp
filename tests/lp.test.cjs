@@ -18,14 +18,14 @@ function attributes(tag) {
 test("LINEの問い合わせ導線がすべて同じURLを新しいタブで開く", () => {
   const anchors = [...html.matchAll(/<a\b[^>]*>/g)].map((m) => attributes(m[0]));
   const lineLinks = anchors.filter((a) => a.href && a.href.includes("lin.ee"));
-  assert.ok(lineLinks.length >= 5, "ヘッダー・ヒーロー・最終CTA・固定ボタン・フッターに置く");
+  assert.ok(lineLinks.length >= 7, "ヘッダー・ヒーロー・実際の画面の章・料金・最終CTA・固定ボタン・フッターに置く");
   for (const link of lineLinks) {
     assert.equal(link.href, LINE_URL);
     assert.equal(link.target, "_blank");
     assert.match(link.rel, /noopener/);
   }
   const placements = lineLinks.map((a) => a["data-line-cta"]).filter(Boolean);
-  for (const place of ["header", "hero", "final", "sticky"]) assert.ok(placements.includes(place), place);
+  for (const place of ["header", "hero", "flow", "price", "final", "sticky", "footer"]) assert.ok(placements.includes(place), place);
 });
 
 test("フォームと送信APIへの依存が残っていない", () => {
@@ -52,8 +52,9 @@ test("見出し・画像・ページ内リンクの構造が保たれている",
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
   // h1 にはサービス名を含める（小見出しの帯と大見出しを1つの h1 にまとめている）
   const h1 = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)[1].replace(/<[^>]+>/g, "");
+  assert.match(h1, /グループLINEの次に使う業務連絡アプリ/);
   assert.match(h1, /報告革命/);
-  assert.match(h1, /いつまでLINEで？/);
+  assert.match(h1, /まだ確認していない人が名前で分かる/);
   for (const img of html.matchAll(/<img\b[^>]*>/g)) {
     assert.match(img[0], /\balt="/, `alt がない: ${img[0].slice(0, 80)}`);
     assert.match(img[0], /\bwidth="\d+"\s+height="\d+"/, `寸法がない: ${img[0].slice(0, 80)}`);
@@ -74,6 +75,44 @@ test("構造化データが料金と問い合わせ先に一致する", () => {
   assert.match(software.operatingSystem, /Android/);
   assert.equal(organization.contactPoint.url, LINE_URL);
   assert.match(html, /550<\/b>/);
+  for (const feature of ["スマホへの通知（掲示板の確認依頼・タスク・DMなど。種類ごとにオン・オフ）", "二段階認証"]) {
+    assert.ok(software.featureList.includes(feature), feature);
+  }
+});
+
+test("章の並びと id が原稿（2026-11-29）どおりで、外した章が残っていない", () => {
+  const ids = [...html.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids, [
+    "top", "problem", "timing", "concept", "compare", "flow", "how", "privacy",
+    "video", "cases", "price", "steps", "faq", "contact", "reading",
+  ]);
+  // 導入実績の帯は id なしでヒーローの次に置く
+  assert.match(html, /<\/section>\s*<!-- 導入実績 -->\s*<section class="proof" aria-label="導入実績">/);
+  // 「アプリ」の章（#app）はなくし、ストアへのリンクは「はじめ方」へ移した
+  assert.doesNotMatch(html, /id="app"/);
+  const steps = html.match(/<section class="section steps" id="steps"[\s\S]*?<\/section>/)[0];
+  assert.match(steps, /apps\.apple\.com\/jp\/app\/%E5%A0%B1%E5%91%8A%E9%9D%A9%E5%91%BD\/id6804531486/);
+  assert.match(steps, /play\.google\.com\/store\/apps\/details\?id=jp\.co\.kanoe\.houkokukakumei/);
+  // 外した文言
+  for (const removed of ["いつまでLINEで？", "ちょっと大げさ", "LINE以上、", "LINEはプライベートに。", "LINEで問い合わせる"]) {
+    assert.ok(!html.includes(removed), removed);
+  }
+  // よくある質問は15問
+  assert.equal((html.match(/<summary>/g) || []).length, 15);
+});
+
+test("ヒーローは掲示板の画面を出し、先読み（preload）と srcset が同じ画像を指す", () => {
+  const hero = html.match(/<section class="hero" id="top"[\s\S]*?<\/section>/)[0];
+  const img = hero.match(/<img\b[^>]*fetchpriority="high"[^>]*>/)[0];
+  const attrs = attributes(img);
+  assert.equal(attrs.src, "./assets/screens/flow-bulletin.webp");
+  assert.equal(attrs.srcset, "./assets/screens/flow-bulletin-600.webp 600w, ./assets/screens/flow-bulletin.webp 780w");
+  const preload = attributes(html.match(/<link\s+rel="preload"[\s\S]*?\/>/)[0]);
+  assert.equal(preload.href, attrs.src);
+  assert.equal(preload.imagesrcset, attrs.srcset);
+  assert.equal(preload.imagesizes, attrs.sizes);
+  // 通知の札はアプリが実際に送る文面（スマホの通知には本文を出さない）
+  assert.match(hero, /<p class="push-text">掲示板の確認依頼があります<\/p>/);
 });
 
 test("業種タブとパネルが対応し、最初のパネルだけ表示する", () => {

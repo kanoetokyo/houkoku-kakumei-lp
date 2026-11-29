@@ -368,3 +368,20 @@ LP 本体の訴求（グループLINEの卒業）は変えず、検索語ごと�
 - スマホ幅の比較表は横に動かさず、行ごとのカードにした（表の役割は role で保つ）
 
 確認：`node --test tests/*.cjs` 58件成功（h1 の新しい大見出し、章の並びと id、外した文言、FAQ 15問、ヒーローの画像と preload の一致、LINE導線の flow・price を追加）。ヘッドレス Chrome で 320・360・375・390・414・768・1024・1280px を測り、横はみ出しなし、文節（`.nw`）の途中での折り返しなし。パソコン幅（960px 以上）で大見出しが2行に収まることを確認。
+
+## 1分の紹介動画「1分でわかる報告革命」を載せる（2026年11月29日・日本時間）
+
+導入実績の帯のすぐ下（#problem の前）に、新しい章 `#movie`「1分の動画で見る」を足した。マーケティング担当（marketing-os）の計画 `cc_workwork/marketing-os/plans/2026-11-29_hokokukakumei-intro-video/plan.md` の 7章のとおり。
+
+| 項目 | 中身 |
+| --- | --- |
+| 動画 | `assets/movie/intro-1min-wide.mp4`（1600×900）と `intro-1min-tall.mp4`（720×1280）、59秒。ポスターは `intro-1min-wide.jpg`・`intro-1min-tall.jpg`（冒頭の「1分でわかる 報告革命」のコマ） |
+| 出し分け | 幅767px以下は縦型、それより広い画面は横長（script.js で `data-*-src` を選ぶ。JS が無いときは横長） |
+| 読み込み | `preload="none"`。押すまで動画は読み込まない。再生ボタン（オレンジの丸）を押すと操作バーを出して音ありで再生 |
+| ボタン | 動画の下に「LINEで無料デモを頼む」（`data-line-cta="movie"`）と「30分のオンラインデモ（無料）で、実際の画面をお見せします。」 |
+| 計測 | GA4 に `video_play`（video_id は `1min_wide`・`1min_tall`）と、最後まで見たら `video_complete`。Vercel Web Analytics に `Movie Play`。章は `section_view`（`movie`）で自動的に数える |
+| 構造化データ | VideoObject `#video-1min`（contentUrl・thumbnailUrl・PT59S）を AX の動画の後ろに追加。llms.txt の「動画」にも追加 |
+
+動画の中身：グループLINEで仕事を回して限界を感じている経営者向けに、「既読9でも読んでいない2人がだれか分からない」→「LINE以上、Slack・Chatwork未満」→ 実際のアプリの掲示板（確認 6/11 → 9/11、まだの2人が名前で出る）・タスクの完了通知・写真とひと言の投稿・メダルのお祝い → 7名を超えたら始めどき・1人 月550円 → LINEで「画面を見たい」。アプリの画面は、アプリのリポジトリを手元で動かし、架空の会社「サンプル株式会社」のデータで操作して撮ったもの（本番にはつないでいない）。制作データは kanoetokyo/hokokukakumei の `marketing/kanoe-short-ad`。
+
+次に試すこと（計画の 7章）：この位置で #problem 以降の section_view が大きく落ちたら、#concept のすぐ下に移して比べる。

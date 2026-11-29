@@ -25,7 +25,7 @@ test("LINEの問い合わせ導線がすべて同じURLを新しいタブで開�
     assert.match(link.rel, /noopener/);
   }
   const placements = lineLinks.map((a) => a["data-line-cta"]).filter(Boolean);
-  for (const place of ["header", "hero", "flow", "price", "final", "sticky", "footer"]) assert.ok(placements.includes(place), place);
+  for (const place of ["header", "hero", "movie", "flow", "price", "final", "sticky", "footer"]) assert.ok(placements.includes(place), place);
 });
 
 test("フォームと送信APIへの依存が残っていない", () => {
@@ -83,7 +83,7 @@ test("構造化データが料金と問い合わせ先に一致する", () => {
 test("章の並びと id が原稿（2026-11-29）どおりで、外した章が残っていない", () => {
   const ids = [...html.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(ids, [
-    "top", "problem", "timing", "concept", "compare", "flow", "how", "privacy",
+    "top", "movie", "problem", "timing", "concept", "compare", "flow", "how", "privacy",
     "video", "cases", "price", "steps", "faq", "contact", "reading",
   ]);
   // 導入実績の帯は id なしでヒーローの次に置く
@@ -156,6 +156,9 @@ class FakeElement {
   setAttribute(name, value) {
     this.attrs.set(name, String(value));
   }
+  removeAttribute(name) {
+    this.attrs.delete(name);
+  }
   addEventListener(type, handler) {
     (this.listeners[type] ||= []).push(handler);
   }
@@ -176,7 +179,7 @@ class FakeElement {
   scrollIntoView() {}
 }
 
-function setup({ observer, search = "", sessionStorage, va, gtag, fbq, stamp, video, reduceMotion = false, readyState = "loading" } = {}) {
+function setup({ observer, search = "", sessionStorage, va, gtag, fbq, stamp, video, movie, narrow = false, media, reduceMotion = false, readyState = "loading" } = {}) {
   const names = ["seitai", "nail", "hair"];
   const labels = { seitai: "整体・マッサージ", nail: "ネイルサロン", hair: "美容室" };
   const tabs = names.map((name, i) => new FakeElement({ role: "tab", "aria-controls": `case-${name}`, "aria-selected": String(i === 0), text: labels[name] }));
@@ -212,7 +215,7 @@ function setup({ observer, search = "", sessionStorage, va, gtag, fbq, stamp, vi
     addEventListener(type, handler) {
       (windowListeners[type] ||= []).push(handler);
     },
-    matchMedia: (query) => ({ matches: reduceMotion && query.includes("reduce") }),
+    matchMedia: (query) => (media && query.includes("max-width: 767px") ? media : { matches: (reduceMotion && query.includes("reduce")) || (narrow && query.includes("max-width: 767px")) }),
     setTimeout: (handler) => {
       timerId += 1;
       timers.set(timerId, handler);
@@ -250,6 +253,7 @@ function setup({ observer, search = "", sessionStorage, va, gtag, fbq, stamp, vi
         ".faq-list details": faqs,
         "main > section[id]": sections,
         "[data-youtube]": video ? [video] : [],
+        "[data-movie]": movie ? [movie] : [],
       })[selector] || [],
     getElementById: (id) => panels[id] || null,
     createElement: (tag) => new FakeElement({ tag }),
@@ -598,4 +602,102 @@ test("実際の画面の章：画像一覧・掲示板・タスク・期限切�
   assert.match(body, /人名・お客様名などは、架空のものに置き換えています。/);
   assert.match(html, /<a href="#flow">実際の画面<\/a>/);
   assert.match(html, /「実際の画面で見る」のアプリ画面は、株式会社カノエで使っている画面です/);
+});
+
+test("1分の動画：導入実績の帯のすぐ下に置き、押すまで読み込まず、縦型・横長の動画とポスターがそろっている", () => {
+  assert.match(html, /<section class="proof" aria-label="導入実績">[\s\S]*?<\/section>\s*<!-- 1分の動画[^>]*-->\s*<section class="section movie" id="movie"/);
+  const section = html.match(/<section class="section movie" id="movie"[\s\S]*?<\/section>/)[0];
+  const video = section.match(/<video\b[^>]*>/)[0];
+  assert.match(video, /preload="none"/);
+  assert.match(video, /playsinline/);
+  const frame = attributes(section.match(/<div\s+class="movie-frame"[\s\S]*?>/)[0]);
+  for (const key of ["data-wide-src", "data-wide-poster", "data-tall-src", "data-tall-poster"]) {
+    assert.ok(frame[key], key);
+    assert.ok(fs.existsSync(path.join(root, frame[key].replace(/^\.\//, ""))), `${frame[key]} がない`);
+  }
+  // LP に置く動画は軽くする（1本 12MB まで）
+  for (const key of ["data-wide-src", "data-tall-src"]) {
+    const size = fs.statSync(path.join(root, frame[key].replace(/^\.\//, ""))).size;
+    assert.ok(size < 12 * 1024 * 1024, `${frame[key]} が重い（${size}バイト）`);
+  }
+  assert.match(section, /data-line-cta="movie"/);
+  const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1];
+  const movie = JSON.parse(json)["@graph"].find((item) => item["@id"] === "https://hokokukakumei.com/#video-1min");
+  assert.equal(movie["@type"], "VideoObject");
+  assert.equal(movie.duration, "PT59S");
+  for (const url of [movie.contentUrl, movie.thumbnailUrl]) {
+    assert.ok(fs.existsSync(path.join(root, url.replace("https://hokokukakumei.com/", ""))), url);
+  }
+});
+
+function movieFrame() {
+  const frame = new FakeElement({
+    "data-movie": "",
+    "data-kind": "wide",
+    "data-wide-src": "./assets/movie/intro-1min-wide.mp4",
+    "data-wide-poster": "./assets/movie/intro-1min-wide.jpg",
+    "data-tall-src": "./assets/movie/intro-1min-tall.mp4",
+    "data-tall-poster": "./assets/movie/intro-1min-tall.jpg",
+  });
+  const video = new FakeElement({ src: "./assets/movie/intro-1min-wide.mp4", controls: "" });
+  video.plays = 0;
+  video.play = () => {
+    video.plays += 1;
+    return { catch() {} };
+  };
+  const button = new FakeElement();
+  button.hidden = true;
+  frame.selectors = { video, ".movie-play": button };
+  return { frame, video, button };
+}
+
+test("1分の動画：広い画面は横長。押すと操作バーを出して再生し、再生と最後まで見たことをGA4に送る", () => {
+  const ga = gaRecorder();
+  const { frame, video, button } = movieFrame();
+  setup({ gtag: ga.gtag, movie: frame });
+  assert.equal(video.getAttribute("src"), "./assets/movie/intro-1min-wide.mp4");
+  assert.equal(video.getAttribute("poster"), "./assets/movie/intro-1min-wide.jpg");
+  assert.equal(frame.getAttribute("data-kind"), "wide");
+  assert.equal(button.hidden, false, "再生ボタンを出す");
+  assert.equal(video.getAttribute("controls"), null, "押す前は操作バーを隠す");
+  button.fire("click");
+  assert.equal(button.hidden, true);
+  assert.equal(video.getAttribute("controls"), "");
+  assert.equal(video.plays, 1);
+  video.fire("play");
+  video.fire("pause");
+  video.fire("play");
+  video.fire("ended");
+  assert.deepEqual(ga.events, [
+    ["event", "video_play", { video_id: "1min_wide", video_start: 0 }],
+    ["event", "video_complete", { video_id: "1min_wide" }],
+  ]);
+});
+
+test("1分の動画：スマホの幅では縦型の動画とポスターに切り替える", () => {
+  const ga = gaRecorder();
+  const { frame, video } = movieFrame();
+  setup({ gtag: ga.gtag, movie: frame, narrow: true });
+  assert.equal(video.getAttribute("src"), "./assets/movie/intro-1min-tall.mp4");
+  assert.equal(video.getAttribute("poster"), "./assets/movie/intro-1min-tall.jpg");
+  assert.equal(frame.getAttribute("data-kind"), "tall");
+  video.fire("play");
+  assert.deepEqual(ga.events, [["event", "video_play", { video_id: "1min_tall", video_start: 0 }]]);
+});
+
+test("1分の動画：再生する前に画面の幅が変わったら縦型・横長を選び直し、再生した後は変えない", () => {
+  const ga = gaRecorder();
+  const { frame, video } = movieFrame();
+  const media = { matches: false, handlers: [], addEventListener(type, handler) { this.handlers.push(handler); } };
+  setup({ gtag: ga.gtag, movie: frame, media });
+  assert.equal(frame.getAttribute("data-kind"), "wide");
+  media.matches = true;
+  media.handlers.forEach((handler) => handler());
+  assert.equal(frame.getAttribute("data-kind"), "tall");
+  assert.equal(video.getAttribute("src"), "./assets/movie/intro-1min-tall.mp4");
+  video.fire("play");
+  media.matches = false;
+  media.handlers.forEach((handler) => handler());
+  assert.equal(video.getAttribute("src"), "./assets/movie/intro-1min-tall.mp4", "再生中は差し替えない");
+  assert.deepEqual(ga.events, [["event", "video_play", { video_id: "1min_tall", video_start: 0 }]]);
 });

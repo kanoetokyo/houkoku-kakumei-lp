@@ -69,6 +69,53 @@
     });
   });
 
+  // 1分の紹介動画。スマホ（幅767px以下）は縦型、それより広い画面は横長を出す。
+  // preload="none" なので、押されるまで動画は読み込まない。再生と最後まで見たことを送る。
+  document.querySelectorAll("[data-movie]").forEach((frame) => {
+    const video = frame.querySelector("video");
+    const button = frame.querySelector(".movie-play");
+    if (!video) return;
+    const query = typeof window.matchMedia === "function" ? window.matchMedia("(max-width: 767px)") : null;
+    let kind = "wide";
+    let started = false;
+    const choose = () => {
+      kind = query && query.matches ? "tall" : "wide";
+      const src = frame.getAttribute(`data-${kind}-src`);
+      const poster = frame.getAttribute(`data-${kind}-poster`);
+      if (src && video.getAttribute("src") !== src) video.setAttribute("src", src);
+      if (poster) video.setAttribute("poster", poster);
+      frame.setAttribute("data-kind", kind);
+    };
+    choose();
+    // 再生する前に画面の幅が変わったら（スマホの向き・ウィンドウの大きさ）、縦型と横長を選び直す
+    if (query && typeof query.addEventListener === "function") {
+      query.addEventListener("change", () => {
+        if (!started) choose();
+      });
+    }
+    if (button) {
+      // 再生ボタンを出している間は、動画の操作バーを隠す（押したら出す）
+      video.removeAttribute("controls");
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        button.hidden = true;
+        video.setAttribute("controls", "");
+        const played = video.play();
+        if (played && typeof played.catch === "function") played.catch(() => {});
+      });
+    }
+    video.addEventListener("play", () => {
+      if (started) return;
+      started = true;
+      if (button) button.hidden = true;
+      gaEvent("video_play", { video_id: `1min_${kind}`, video_start: 0 });
+      track("Movie Play", { kind, source: source || "(none)" });
+    });
+    video.addEventListener("ended", () => {
+      gaEvent("video_complete", { video_id: `1min_${kind}` });
+    });
+  });
+
   // よくある質問を開いたら、どの質問かを送る（閉じたときは送らない）。
   document.querySelectorAll(".faq-list details").forEach((item) => {
     item.addEventListener("toggle", () => {

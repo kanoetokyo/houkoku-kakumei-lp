@@ -3708,3 +3708,139 @@ b {
 .lp .faq details {
   background: var(--bg);
 }
+
+/* 1分の動画（実際のアプリを操作した紹介動画）。スマホは縦型、広い画面は横長。押すまで読み込まない */
+.lp .movie {
+  background: var(--bg);
+}
+
+.movie-lead {
+  max-width: 720px;
+  margin: -8px auto 24px;
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.movie-box {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.movie-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
+  background: #111;
+  box-shadow: var(--shadow-soft);
+}
+
+.movie-frame[data-kind="tall"] {
+  aspect-ratio: 9 / 16;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.movie-frame video,
+.movie-play {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.movie-frame video {
+  object-fit: cover;
+  background: #111;
+}
+
+.movie-play {
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.movie-play[hidden] {
+  display: none;
+}
+
+.movie-play-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: rgb(241 90 25 / 0.94);
+  box-shadow: 0 10px 30px rgb(120 40 0 / 0.35);
+  transform: translate(-50%, -50%);
+  transition: transform 0.2s ease;
+}
+
+.movie-play-icon::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 54%;
+  border-width: 15px 0 15px 24px;
+  border-style: solid;
+  border-color: transparent transparent transparent #fff;
+  transform: translate(-50%, -50%);
+}
+
+.movie-play:hover .movie-play-icon,
+.movie-play:focus-visible .movie-play-icon {
+  transform: translate(-50%, -50%) scale(1.07);
+}
+
+.movie-badge {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.72);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.movie-badge b {
+  color: #ffb08a;
+}
+
+.movie-box figcaption {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.movie-cta {
+  margin-top: 28px;
+  text-align: center;
+}
+
+.movie-cta .btn {
+  width: 100%;
+}
+
+@media (min-width: 960px) {
+  .movie-cta .btn {
+    width: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .movie-lead {
+    font-size: 15px;
+    text-align: left;
+  }
+}

@@ -6,7 +6,7 @@
     "node": "24.x"
   },
   "scripts": {
-    "test": "node --test tests/*.cjs"
+    "test": "node --test tests/*.cjs tests/*.mjs"
   },
   "dependencies": {
     "@notionhq/client": "5.16.0"

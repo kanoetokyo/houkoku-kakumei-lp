@@ -489,5 +489,6 @@ test("Vercelの設定：ブログとサイトマップを関数へ流し、静�
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   assert.equal(pkg.dependencies["@notionhq/client"], "5.16.0");
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal((html.match(/<a href="\/blog">ブログ<\/a>/g) || []).length, 2, "ヘッダーとフッター");
+  assert.equal((html.match(/<a href="\/blog">ブログ<\/a>/g) || []).length, 1, "フッター（ヘッダーは LP の区切りへのリンクだけ）");
+  assert.match(html, /<a href="\/blog">ブログの記事をすべて見る<\/a>/);
 });

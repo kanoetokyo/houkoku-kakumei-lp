@@ -53,15 +53,10 @@ for (const page of PAGES) {
   });
 
   test(`${page.path}：フッター・計測タグ・アイコンが LP と同じで、画像・CSS・JSがそろっている`, () => {
-    // フッターは LP と同じ（ロゴの行き先だけトップ、画像は / からのパス）。
-    // 画面の注記（LP は「ページの最初にある掲示板の画面」に触れる）と商標の注記は、LP の作り直し（2026-11-29）で LP にだけ入れたので除いて比べる
-    const footer = (text) =>
-      block(text, '<footer class="site-footer">', "</footer>")
-        .replace('href="#top"', 'href="/"')
-        .replaceAll('"./assets/', '"/assets/')
-        .replace(/\n\s*<p class="footer-note">「実際の画面で見る」[^<]*<\/p>/, "")
-        .replace(/\n\s*<p class="footer-note">LINEはLINEヤフー株式会社の商標[^<]*<\/p>/, "");
-    assert.equal(footer(html), footer(lp));
+    // フッターのリンクと注記（画面・商標・Metaピクセル）は LP と同じ。ロゴの並べ方は用途別ページの styles.css のまま
+    for (const [start, end] of [['<nav class="footer-nav"', "</nav>"], ['<div class="footer-legal">', "</div>"]]) {
+      assert.equal(block(html, start, end), block(lp, start, end), start);
+    }
     assert.equal(block(html, "<!-- Google アナリティクス", "</script>"), block(lp, "<!-- Google アナリティクス", "</script>"));
     for (const name of ["/styles.css", "/usecase.css", "/script.js", "/meta-pixel.js"]) {
       assert.ok(html.includes(`"${name}"`), `${name} を読み込んでいない`);
@@ -79,9 +74,9 @@ for (const page of PAGES) {
     }
   });
 
-  test(`${page.path}：LINEの問い合わせ導線は同じURLを新しいタブで開き、押した場所を送る`, () => {
+  test(`${page.path}：LINEの相談（2つ目の窓口）は同じURLを新しいタブで開き、押した場所を送る`, () => {
     const links = [...html.matchAll(/<a\b[^>]*href="https:\/\/lin\.ee[^"]*"[^>]*>/g)].map((m) => m[0]);
-    assert.ok(links.length >= 4);
+    assert.ok(links.length >= 3);
     for (const link of links) {
       assert.ok(link.includes(`href="${LINE_URL}"`), link);
       assert.match(link, /target="_blank"/);

@@ -1,5 +1,7 @@
 # 報告革命 LP デザインQA
 
+> 2026-12-04 にトップページを CMO AI 型・0円版で作り直した（設計は docs/lp-plan.md）。以下はそれより前の版の記録で、ファイル名などは当時のもの。
+
 - 実施日: 2026-09-05 JST
 - source visual truth: /Users/shoteshigahara/.codex/generated_images/01a06e79-1c41-7291-9727-e635c782118a/exec-162e4747-73d4-4951-bbc4-985399abf4c8.png
 - implementation: http://127.0.0.1:4173/

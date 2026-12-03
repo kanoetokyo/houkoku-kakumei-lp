@@ -3844,3 +3844,58 @@ b {
     text-align: left;
   }
 }
+
+/* 0円版（2026-12-04）：用途別ページ・ブログの申し込み「無料ではじめる」（アプリの /signup）。
+   トップページの CTA（lp-base.css の --cta）と同じ青。LINE は2つ目の窓口なので、ボタンにせず文字のリンクにする */
+.btn-cta {
+  background: #1d4ed8;
+  color: #fff;
+  box-shadow: 0 14px 28px -14px rgb(15 30 90 / 0.7), inset 0 -3px 0 rgb(0 0 0 / 0.14);
+}
+
+.btn-cta:hover {
+  background: #1e40af;
+  transform: translateY(-2px);
+}
+
+.btn-cta:hover .icon-arrow {
+  transform: translateX(3px);
+}
+
+.btn-cta:active {
+  transform: translateY(0);
+}
+
+.cta-note a {
+  display: inline-block;
+  padding-block: 8px;
+  margin-left: 0.4em;
+  color: var(--brand-text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cta-note-light a {
+  color: #fff;
+}
+
+.price-note a {
+  color: var(--brand-text);
+  font-weight: 700;
+}
+
+/* フッターの注記（トップページと同じ書き方） */
+.footer-legal {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+  color: rgb(255 255 255 / 0.72);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.footer-legal a {
+  color: #fff;
+  text-decoration: underline;
+}

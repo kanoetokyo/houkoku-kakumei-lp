@@ -1,6 +1,14 @@
 <!doctype html>
 <html lang="ja">
   <head>
+    <!--
+      報告革命のトップページ（2026-12-04 に CMO AI 型・0円版で作り直し。設計は docs/lp-plan.md）
+      - 区切りの <section> の data-section は順番の確認に使う（tests/lp-cmo.test.mjs の EXPECTED_SECTIONS）
+      - 色は lp-base.css の :root だけで変える。CTA 色（--cta・青）は .btn-cta と .mobile-cta 以外で使わない
+      - 主な行動は「無料ではじめる」（セルフ登録 /signup）。LINE は相談の窓口として文字のリンクと枠線のボタンだけ
+      - よくある質問を変えたら、下の構造化データ（FAQPage）も同じ文にする（tests/lp.test.cjs が突き合わせる）
+      - 料金・容量の数字はアプリの src/lib/plans.ts・利用規約と同じにする
+    -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!-- Google アナリティクス（GA4）。本番のドメインだけで送る（ローカル・プレビューの閲覧を混ぜない） -->
@@ -16,10 +24,10 @@
         gtag("config", "G-C5X5KD0WKV");
       }
     </script>
-    <title>報告革命｜確認した人が名前で分かる業務連絡・日報アプリ</title>
-    <meta name="description" content="報告革命（ほうこくかくめい）は、グループLINEの次に使う業務連絡・日報アプリ。お知らせを確認した人とまだの人が名前で分かり、頼んだことの完了も見えます。スタッフは自分のスマホだけで使えます。1人月額550円（税込）。" />
+    <title>報告革命｜確認した人が名前で分かる業務連絡・日報アプリ（フリープラン0円）</title>
+    <meta name="description" content="報告革命（ほうこくかくめい）は、グループLINEの次に使う業務連絡・日報アプリ。お知らせを確認した人とまだの人が名前で分かり、頼んだことの完了も見えます。フリープランは0円・人数の制限なし。スタッフは自分のスマホだけで使えます。" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="theme-color" content="#f15a19" />
+    <meta name="theme-color" content="#c2410c" />
     <link rel="canonical" href="https://hokokukakumei.com/" />
     <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
@@ -27,26 +35,20 @@
     <meta property="og:locale" content="ja_JP" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="報告革命" />
-    <meta property="og:title" content="報告革命｜まだ確認していない人が名前で分かる" />
-    <meta
-      property="og:description"
-      content="グループLINEの次に使う業務連絡アプリ。お知らせを確認した人とまだの人が名前で並びます。スタッフは自分のスマホで使えます。"
-    />
+    <meta property="og:title" content="報告革命｜まだ確認していない人が名前で分かる（フリープラン0円）" />
+    <meta property="og:description" content="グループLINEの次に使う業務連絡アプリ。お知らせを確認した人とまだの人が名前で並びます。フリープランは0円・人数の制限なし。" />
     <meta property="og:url" content="https://hokokukakumei.com/" />
-    <!-- OG画像は見出しを変えたので別のファイル名にした（同じ名前だと、SNSや閲覧側に残った前の画像が出続けるため） -->
-    <meta property="og:image" content="https://hokokukakumei.com/assets/og-image-20261129.png" />
+    <!-- OG画像は 0円 を入れたので別のファイル名にした（同じ名前だと、SNSや閲覧側に残った前の画像が出続けるため） -->
+    <meta property="og:image" content="https://hokokukakumei.com/assets/og-image-20261204.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="報告革命 まだ確認していない人が名前で分かる グループLINEの次に使う業務連絡アプリ" />
+    <meta property="og:image:alt" content="報告革命 まだ確認していない人が名前で分かる フリープラン0円・人数の制限なし" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="報告革命｜まだ確認していない人が名前で分かる" />
-    <meta
-      name="twitter:description"
-      content="グループLINEの次に使う業務連絡アプリ。お知らせを確認した人とまだの人が名前で並びます。スタッフは自分のスマホで使えます。"
-    />
-    <meta name="twitter:image" content="https://hokokukakumei.com/assets/og-image-20261129.png" />
-    <meta name="twitter:image:alt" content="報告革命 まだ確認していない人が名前で分かる グループLINEの次に使う業務連絡アプリ" />
+    <meta name="twitter:title" content="報告革命｜まだ確認していない人が名前で分かる（フリープラン0円）" />
+    <meta name="twitter:description" content="グループLINEの次に使う業務連絡アプリ。お知らせを確認した人とまだの人が名前で並びます。フリープランは0円・人数の制限なし。" />
+    <meta name="twitter:image" content="https://hokokukakumei.com/assets/og-image-20261204.png" />
+    <meta name="twitter:image:alt" content="報告革命 まだ確認していない人が名前で分かる フリープラン0円・人数の制限なし" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -87,11 +89,11 @@
           {
             "@type": "WebPage",
             "@id": "https://hokokukakumei.com/#webpage",
-            "name": "報告革命｜確認した人が名前で分かる業務連絡・日報アプリ",
-            "description": "報告革命（ほうこくかくめい）は、グループLINEの次に使う業務連絡・日報アプリ。お知らせを確認した人とまだの人が名前で分かり、頼んだことの完了も見えます。スタッフは自分のスマホだけで使えます。1人月額550円（税込）。",
+            "name": "報告革命｜確認した人が名前で分かる業務連絡・日報アプリ（フリープラン0円）",
+            "description": "報告革命（ほうこくかくめい）は、グループLINEの次に使う業務連絡・日報アプリ。お知らせを確認した人とまだの人が名前で分かり、頼んだことの完了も見えます。フリープランは0円・人数の制限なし。スタッフは自分のスマホだけで使えます。",
             "url": "https://hokokukakumei.com/",
             "inLanguage": "ja",
-            "dateModified": "2026-11-29",
+            "dateModified": "2026-12-04",
             "isPartOf": {
               "@id": "https://hokokukakumei.com/#website"
             },
@@ -100,7 +102,7 @@
             },
             "primaryImageOfPage": {
               "@type": "ImageObject",
-              "url": "https://hokokukakumei.com/assets/og-image-20261129.png",
+              "url": "https://hokokukakumei.com/assets/og-image-20261204.png",
               "width": 1200,
               "height": 630
             }
@@ -115,7 +117,7 @@
             "operatingSystem": "iOS, Android, Web",
             "inLanguage": "ja",
             "url": "https://hokokukakumei.com/",
-            "image": "https://hokokukakumei.com/assets/og-image-20261129.png",
+            "image": "https://hokokukakumei.com/assets/og-image-20261204.png",
             "screenshot": "https://hokokukakumei.com/assets/screens/timeline.webp",
             "installUrl": [
               "https://apps.apple.com/jp/app/%E5%A0%B1%E5%91%8A%E9%9D%A9%E5%91%BD/id6804531486",
@@ -125,35 +127,48 @@
               "https://apps.apple.com/jp/app/%E5%A0%B1%E5%91%8A%E9%9D%A9%E5%91%BD/id6804531486",
               "https://play.google.com/store/apps/details?id=jp.co.kanoe.houkokukakumei"
             ],
-            "description": "仕事の連絡をグループLINEから移すための業務連絡・日報アプリです。お知らせを確認した人とまだの人が名前で分かり、お願いはタスクで完了まで見えます。報告はタイムラインに写真つきで残り、パソコンを持たないスタッフも自分のスマホで使えます。",
+            "description": "仕事の連絡をグループLINEから移すための業務連絡・日報アプリです。お知らせを確認した人とまだの人が名前で分かり、お願いはタスクで完了まで見えます。報告はタイムラインに写真つきで残り、パソコンを持たないスタッフも自分のスマホで使えます。フリープランは0円・人数の制限なしで、すべての機能を使えます。",
             "featureList": [
-              "写真・動画つきの日報と報告",
-              "日報のひな形",
               "確認した人がわかる掲示板",
               "期限と完了がわかるタスク依頼",
+              "写真・動画つきの日報と報告",
+              "日報のひな形",
+              "事務所ごとの引き継ぎボード",
               "期限を過ぎた掲示・タスクのお知らせ",
               "現場の写真を月ごとに見返せる画像一覧",
               "現場のコツを写真・動画つきで残すノウハウ",
               "個別のやりとりができるDM",
-              "スタンプ・コメントでの返事",
+              "スタンプ・コメント・メダルでの返事",
               "サンクスカード",
-              "投稿数などのランキング",
+              "AI連携（Claude Code・Codex など）",
               "iPhone・Androidアプリ",
-              "スマホへの通知（掲示板の確認依頼・タスク・DMなど。種類ごとにオン・オフ）",
+              "スマホへの通知（種類ごとにオン・オフ）",
               "二段階認証"
             ],
             "audience": {
               "@type": "BusinessAudience",
               "audienceType": "スタッフが7名を超え、パソコンを持たないスタッフが多い100名以下の中小企業の経営者"
             },
-            "offers": {
-              "@type": "Offer",
-              "url": "https://hokokukakumei.com/#price",
-              "price": "550",
-              "priceCurrency": "JPY",
-              "description": "1アカウントあたりの月額料金（税込）。初期費用・契約条件はLINEでご案内します。",
-              "availability": "https://schema.org/InStock"
-            },
+            "offers": [
+              {
+                "@type": "Offer",
+                "name": "フリープラン",
+                "url": "https://hokokukakumei.com/#price",
+                "price": "0",
+                "priceCurrency": "JPY",
+                "description": "すべての機能を0円で使えるプラン。人数の制限なし、保存容量は会社で5GB。",
+                "availability": "https://schema.org/InStock"
+              },
+              {
+                "@type": "Offer",
+                "name": "プロプラン",
+                "url": "https://hokokukakumei.com/#price",
+                "price": "550",
+                "priceCurrency": "JPY",
+                "description": "1アカウントあたりの月額料金（税込）。保存容量は1人10GB×人数。",
+                "availability": "https://schema.org/InStock"
+              }
+            ],
             "publisher": {
               "@id": "https://hokokukakumei.com/#organization"
             }
@@ -162,6 +177,46 @@
             "@type": "FAQPage",
             "@id": "https://hokokukakumei.com/#faq",
             "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "本当に0円で使えますか？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "はい。フリープランは0円で、人数の制限もありません。掲示板・タスク・日報・引き継ぎボード・DM・AI連携まで、すべての機能を使えます。申し込みにクレジットカードの登録はいりません。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "この先も0円で使えますか？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "フリープランに料金はかかりません。分析・人事評価など「プロ機能」の印がある機能は、いまはフリープランでも使えます。これをプロプランだけの機能にするときは、3か月前までにお知らせします。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "保存容量の5GBを超えたらどうなりますか？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "新しい写真・動画・書類を付けられなくなるだけで、今までのデータは消えません。投稿・確認・タスクはそのまま使えます。80%を超えると管理者にお知らせが出ます。容量を増やすには、プロプランにするか、容量の追加（100GBごとに月1,100円・税込）を申し込みます。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "フリープランとプロプランは何が違いますか？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "使える機能は同じです。違うのは保存容量（フリーは会社で5GB、プロは1人10GB×人数）、メールの通知（フリーはDM・メンション・タスクの依頼・掲示板の確認依頼・通報の5種類で、スマホの通知が届く人には送りません。プロはすべての種類）、サポート（プロはチャットで受け付け）です。プロプランは1人月額550円（税込）です。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "使わなくなった会社のデータはどうなりますか？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "フリープランの会社で12か月だれも使っていないときは、削除の90日前・30日前・7日前にオーナーと管理者へメールでお知らせしたうえで、削除することがあります（利用規約 第11条）。お知らせのあとに一度でも使えば、削除は取りやめます。"
+                }
+              },
               {
                 "@type": "Question",
                 "name": "LINEと何が違うのですか？",
@@ -223,7 +278,7 @@
                 "name": "いきなりLINEグループをやめないといけませんか？",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "いいえ。まずは日報や報告だけを報告革命に移し、慣れてきたらお知らせやお願いも移す、という進め方もできます。どこから移すかもご相談ください。"
+                  "text": "いいえ。まずは日報や報告だけを報告革命に移し、慣れてきたらお知らせやお願いも移す、という進め方もできます。どこから移すかは、LINEでもご相談いただけます。"
                 }
               },
               {
@@ -231,31 +286,15 @@
                 "name": "何人くらいの会社に向いていますか？",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "スタッフが7名を超えたころが、導入のタイミングです。ひとりで目を配れるのは7人くらいまでと言われ、それを超えると、グループLINEだけでは報告や連絡が回らなくなりがちです。20〜30名ほど、100名以下の会社を想定しています。いまは5名から22名の会社でご利用いただいています（2026年9月時点）。料金は使う人数分だけなので、少人数でも始めやすくなっています。"
+                  "text": "スタッフが7名を超えたころが、導入のタイミングです。ひとりで目を配れるのは7人くらいまでと言われ、それを超えると、グループLINEだけでは報告や連絡が回らなくなりがちです。20〜30名ほど、100名以下の会社を想定しています。いまは5名から22名の会社でご利用いただいています（2026年9月時点）。フリープランは人数の制限がないので、少人数でも始めやすくなっています。"
                 }
               },
               {
                 "@type": "Question",
-                "name": "アルバイト・パートも使えますか？",
+                "name": "AIとつなげられますか？",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "使えます。短い投稿でも参加できるので、雇用形態を問わず、現場の気づきや感謝を共有できます。"
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "料金はいくらですか？",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "1アカウントあたり月額550円（税込）です。10名なら月5,500円です。初期費用・契約条件はLINEでご案内します。画面のご案内（30分のオンラインデモ）は無料です。"
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "ログインの安全対策はありますか？",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "パスワードに加えて、スマホの認証アプリで本人確認する二段階認証を設定できます。管理者もスタッフも設定できます。"
+                  "text": "はい。マイページの「AI連携」で鍵を発行すると、Claude Code・Codex など鍵でつなぐAIから、報告・タスク・掲示板・引き継ぎボードを、本人の権限の範囲で読み書きできます。ChatGPT・claude.ai の画面からは、まだつなげません。フリープランでも使えます。"
                 }
               },
               {
@@ -276,13 +315,33 @@
               },
               {
                 "@type": "Question",
-                "name": "LINEで問い合わせたら、しつこく営業されませんか？",
+                "name": "ログインの安全対策はありますか？",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "しつこい営業は行いません。「まず画面だけ見たい」「料金だけ知りたい」といったご相談も歓迎です。"
+                  "text": "パスワードに加えて、スマホの認証アプリで本人確認する二段階認証を設定できます。管理者もスタッフも設定できます。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "申し込む前に相談できますか？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "はい。LINEで「まず画面の説明を聞きたい」「移し方を相談したい」といったご相談を受け付けています（無料）。しつこい営業は行いません。"
                 }
               }
             ]
+          },
+          {
+            "@type": "VideoObject",
+            "@id": "https://hokokukakumei.com/#video-1min",
+            "name": "1分でわかる報告革命",
+            "description": "グループLINEで仕事の連絡を回している会社に向けた、約1分の紹介動画。掲示板（まだ確認していない人が名前で分かる）、タスク（終わったら通知が届く）、写真つきの日報とメダル・スタンプでの返事、フリープラン0円と「無料ではじめる」からの申し込みを、カノエくんが紹介する。字幕つき・音声なし。アプリの画面は架空の会社のデータ。",
+            "thumbnailUrl": "https://hokokukakumei.com/assets/movie/intro-1min-wide-20261204.jpg",
+            "contentUrl": "https://hokokukakumei.com/assets/movie/intro-1min-wide-20261204.mp4",
+            "uploadDate": "2026-12-04T18:00:00+09:00",
+            "duration": "PT1M0S",
+            "inLanguage": "ja",
+            "publisher": { "@id": "https://hokokukakumei.com/#organization" }
           },
           {
             "@type": "VideoObject",
@@ -310,38 +369,20 @@
                 "url": "https://www.youtube.com/watch?v=Fr8tt8u1sz8&t=1134s"
               }
             ]
-          },
-          {
-            "@type": "VideoObject",
-            "@id": "https://hokokukakumei.com/#video-1min",
-            "name": "1分でわかる報告革命",
-            "description": "グループLINEで仕事の連絡を回している会社向けに、報告革命でできることを1分で紹介する動画。スタッフの投稿とメダル、掲示板の確認（まだ確認していない人が名前で分かる）、タスクの完了を、架空の会社のデータで実際のアプリを操作して撮影。",
-            "thumbnailUrl": "https://hokokukakumei.com/assets/movie/intro-1min-wide.jpg",
-            "contentUrl": "https://hokokukakumei.com/assets/movie/intro-1min-wide.mp4",
-            "uploadDate": "2026-11-29T18:00:00+09:00",
-            "duration": "PT59S",
-            "inLanguage": "ja",
-            "publisher": { "@id": "https://hokokukakumei.com/#organization" }
           }
         ]
       }
     </script>
-    <link
-      rel="preload"
-      as="image"
-      href="./assets/screens/flow-bulletin-hero.webp"
-      imagesrcset="./assets/screens/flow-bulletin-hero-600.webp 600w, ./assets/screens/flow-bulletin-hero.webp 780w"
-      imagesizes="(min-width: 960px) 336px, 263px"
-      type="image/webp"
-    />
+    <link rel="preload" as="image" href="./assets/video/hero-bulletin-20261204-poster.webp" type="image/webp" fetchpriority="high" />
     <script>document.documentElement.classList.add("js");</script>
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./lp-base.css" />
+    <link rel="stylesheet" href="./lp.css" />
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
     <script src="/_vercel/insights/script.js" defer></script>
     <script src="./meta-pixel.js" defer></script>
-    <script src="./script.js" defer></script>
+    <script src="./lp.js" defer></script>
   </head>
-  <body class="lp">
+  <body>
     <a class="skip-link" href="#main">本文へ移動する</a>
 
     <header class="site-header" data-header>
@@ -351,1062 +392,658 @@
           <span>報告革命</span>
         </a>
         <nav class="header-nav" aria-label="ページ内">
-          <a href="#compare">LINEとの違い</a>
-          <a href="#flow">実際の画面</a>
+          <a href="#features">機能</a>
           <a href="#price">料金</a>
-          <a href="#steps">はじめ方</a>
+          <a href="#cases">活用例</a>
           <a href="#faq">よくある質問</a>
-          <a href="/blog">ブログ</a>
+          <a href="https://app.hokokukakumei.com/login">ログイン</a>
         </nav>
-        <a
-          class="btn btn-line btn-sm"
-          href="https://lin.ee/RuumZrp"
-          target="_blank"
-          rel="noopener"
-          data-line-cta="header"
-        >
-          <svg class="icon-chat" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat" /></svg>
-          <span>LINEで無料デモ</span>
+        <a class="btn btn-outline btn-sm header-movie" href="#movie">動画を見る</a>
+        <a class="btn btn-cta btn-sm header-cta" href="https://app.hokokukakumei.com/signup" data-cta="header">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-cta" /></svg>
+          <span>無料ではじめる</span>
         </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
+          <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+          <span class="sr-only">メニューを開く</span>
+        </button>
       </div>
+      <nav class="mobile-menu" id="mobile-menu" aria-label="メニュー" hidden data-menu>
+        <a href="#movie">動画で見る</a>
+        <a href="#features">機能</a>
+        <a href="#price">料金</a>
+        <a href="#cases">活用例</a>
+        <a href="#faq">よくある質問</a>
+        <a href="#steps">はじめ方</a>
+        <a href="https://app.hokokukakumei.com/login">ログイン</a>
+        <a href="https://lin.ee/RuumZrp" target="_blank" rel="noopener" data-line-cta="menu">LINEで相談する</a>
+        <a class="btn btn-cta btn-sm" href="https://app.hokokukakumei.com/signup" data-cta="menu">無料ではじめる</a>
+      </nav>
     </header>
 
     <main id="main">
-      <!-- ヒーロー -->
-      <section class="hero" id="top" aria-labelledby="hero-title">
+      <!-- 1. ファーストビュー（白）：誰向け → 何ができるか → CTA。右に掲示板の無音ループ動画 -->
+      <section class="hero" id="top" data-section="hero" aria-labelledby="hero-title">
         <div class="container hero-grid">
           <div class="hero-copy">
-            <!-- 見出し（h1）にサービス名を含める。小見出しの帯と大見出しを1つの h1 にまとめ、見た目は帯＋大見出しのまま -->
-            <h1 id="hero-title" class="hero-heading">
-              <span class="hero-kicker">
-                <span>グループLINEの次に使う業務連絡アプリ</span><span class="kicker-em">報告革命</span>
-              </span>
-              <span class="hero-title">
-                <span class="nw">まだ確認して</span><span class="nw">いない人が</span><br /><span class="marker nw">名前で分かる</span>
-              </span>
-            </h1>
-            <p class="hero-lead">
-              <span class="nw">お知らせを出すと、</span><span class="nw">確認した人とまだの人が</span><span class="nw">名前で並びます。</span><span class="nw">声をかけるのは、</span><span class="nw">まだの人だけで済みます。</span><br class="pc-only" /><span class="nw">スタッフは招待メールから</span><span class="nw">ログインして、</span><span class="nw">自分のスマホで使えます。</span>
+            <h1 id="hero-title" class="hero-label"><span class="nw">グループLINEの次に使う</span><span class="nw">業務連絡アプリ</span></h1>
+            <p class="hero-title"><span class="nw">まだ確認していない人が</span><br /><span class="nw">名前で<span class="marker">分かる</span></span></p>
+            <p class="hero-brand">
+              <img src="./assets/app-icon.webp" alt="" width="64" height="64" />
+              <span>報告革命</span>
             </p>
+            <ul class="hero-tags" aria-label="主な機能">
+              <li>掲示板</li>
+              <li>タスク</li>
+              <li>日報・報告</li>
+              <li>AI連携</li>
+            </ul>
+            <p class="hero-lead"><span class="nw">お知らせは、</span><span class="nw">確認した人とまだの人が</span><span class="nw">名前で並びます。</span><span class="nw">頼んだことは</span><span class="nw">完了まで見えます。</span><span class="nw">スタッフは</span><span class="nw">自分のスマホだけで</span><span class="nw">使えます。</span></p>
             <div class="hero-actions" data-hero-cta>
-              <a
-                class="btn btn-line btn-lg"
-                href="https://lin.ee/RuumZrp"
-                target="_blank"
-                rel="noopener"
-                data-line-cta="hero"
-              >
-                <svg class="icon-chat" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat" /></svg>
-                LINEで無料デモを頼む
+              <a class="btn btn-cta btn-lg" href="https://app.hokokukakumei.com/signup" data-cta="hero">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-cta" /></svg>
+                無料ではじめる
                 <svg class="icon-arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow" /></svg>
               </a>
-              <p class="cta-note"><span class="nw">30分のオンラインデモ（無料）で、</span><span class="nw">実際の画面をお見せします。</span></p>
+              <p class="cta-note"><span class="nw">会社名・お名前・</span><span class="nw">メールアドレスだけで</span><span class="nw">申し込めます。</span><span class="nw">クレジットカードの</span><span class="nw">登録はいりません。</span></p>
             </div>
-            <ul class="hero-badges" aria-label="報告革命の特長">
-              <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-phone" /></svg>スマホだけで使える</li>
-              <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-yen" /></svg>1人 月550円（税込）</li>
-              <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check" /></svg>デモは無料</li>
+            <ul class="hero-badges" aria-label="特長">
+              <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check" /></svg>フリープラン0円</li>
+              <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check" /></svg>人数の制限なし</li>
+              <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check" /></svg>スマホだけで使える</li>
             </ul>
           </div>
 
-          <div class="hero-visual">
-            <!-- アプリが実際に送る通知の文面（スマホの通知には本文を出さない） -->
-            <div class="push-card" aria-hidden="true">
-              <img src="./assets/app-icon.webp" alt="" width="40" height="40" />
-              <div>
-                <p class="push-meta"><b>報告革命</b><span>いま</span></p>
-                <p class="push-text">掲示板の確認依頼があります</p>
-              </div>
+          <div class="hero-visual loop-video loop-video-portrait" data-loop-video>
+            <div class="loop-video-media">
+              <img src="./assets/video/hero-bulletin-20261204-poster.webp" alt="報告革命の掲示板で、お知らせを確認した3人に緑の ✓ が付き、まだの渡辺 翔太・佐藤 美咲の2人がオレンジの枠で名前で分かる画面（架空のデータ）" width="800" height="1000" fetchpriority="high" />
+              <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-start="0.5" data-src="./assets/video/hero-bulletin-20261204.mp4"></video>
             </div>
-            <figure class="phone phone-hero">
-              <div class="phone-screen">
-                <div class="status-bar" aria-hidden="true"><span>9:41</span><i></i></div>
-                <img
-                  src="./assets/screens/flow-bulletin-hero.webp"
-                  srcset="./assets/screens/flow-bulletin-hero-600.webp 600w, ./assets/screens/flow-bulletin-hero.webp 780w"
-                  sizes="(min-width: 960px) 336px, 263px"
-                  alt="掲示板のお知らせに、確認済み3人・まだ2人と、確認した人の名前が表示されている報告革命の画面"
-                  width="780"
-                  height="1688"
-                  fetchpriority="high"
-                />
-              </div>
-            </figure>
-            <!-- 最初は静止画（約20KB）。ページを読み込み終えてから動くスタンプ（約250KB）に差し替える（script.js） -->
-            <img
-              class="hero-stamp"
-              src="./assets/stamp-kanoe-sugoi-still.webp"
-              data-animated-src="./assets/stamp-kanoe-sugoi.webp"
-              alt=""
-              width="228"
-              height="270"
-              aria-hidden="true"
-            />
+            <div class="loop-video-foot">
+              <p class="visual-note">画面は架空のデータによる表示例です。</p>
+              <button type="button" class="loop-video-toggle" data-loop-video-toggle aria-label="動画を一時停止する" hidden>
+                <svg class="icon-pause" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-pause" /></svg>
+                <svg class="icon-play" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-play" /></svg>
+              </button>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- 導入実績 -->
-      <section class="proof" aria-label="導入実績">
-        <div class="container proof-inner">
-          <dl class="proof-stats">
-            <div><dt>導入企業</dt><dd><b>4</b>社</dd></div>
-            <div><dt><span class="nw">運用中の</span><span class="nw">アカウント</span></dt><dd><b>47</b></dd></div>
-            <div><dt><span class="nw">1社あたりの</span><span class="nw">利用人数</span></dt><dd><b>5〜22</b>名</dd></div>
+      <!-- 2. 信頼の帯（淡い灰）：作った会社の事実＋機能名の横流れ（他社のロゴは出さない） -->
+      <section class="trust" data-section="trust" aria-label="開発元と主な機能">
+        <div class="container">
+          <p class="proof-lead"><span class="nw"><b>ハウスクリーニングの</b></span><span class="nw"><b>会社</b>が</span><span class="nw">自分たちのために作り、</span><span class="nw">毎日の報告・連絡に使っています</span></p>
+        </div>
+        <div class="marquee trust-marquee" aria-hidden="true">
+          <ul class="marquee-track">
+            <li>確認が名前で分かる掲示板</li><li>完了が分かるタスク</li><li>写真つきの日報</li><li>引き継ぎボード</li><li>DM</li><li>ノウハウ</li><li>画像一覧</li><li>サンクスカード</li><li>AI連携</li><li>iPhone・Androidアプリ</li>
+            <li>確認が名前で分かる掲示板</li><li>完了が分かるタスク</li><li>写真つきの日報</li><li>引き継ぎボード</li><li>DM</li><li>ノウハウ</li><li>画像一覧</li><li>サンクスカード</li><li>AI連携</li><li>iPhone・Androidアプリ</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 3. 数字の帯（ブランド色）：フリープランの中身（アプリの src/lib/plans.ts・利用規約 第5条と同じ数字） -->
+      <section class="stats" data-section="stats" aria-label="フリープラン">
+        <div class="container">
+          <dl class="stats-grid">
+            <div class="reveal"><dt>フリープランの料金</dt><dd><b>0</b><small>円</small></dd></div>
+            <div class="reveal"><dt>使える人数</dt><dd class="stats-text"><b>制限なし</b></dd></div>
+            <div class="reveal"><dt>保存容量（会社で）</dt><dd><b>5</b><small>GB</small></dd></div>
           </dl>
-          <p class="proof-note">ハウスクリーニング事業者での実績（2026年9月時点）</p>
+          <p class="stats-note">すべての機能をフリープランで使えます。保存容量は写真・動画・書類の合計です。</p>
         </div>
       </section>
 
-      <!-- 1分の動画（架空の会社のデータで、実際のアプリを操作して撮った紹介動画。制作データは kanoetokyo/hokokukakumei の marketing/kanoe-short-ad） -->
-      <section class="section movie" id="movie" aria-labelledby="movie-title">
+      <!-- 4. 実物のギャラリー（白）：スマホの画面を2段で逆向きに流す。2回目の並びは aria-hidden -->
+      <section class="section screens" id="screens" data-section="screens" aria-labelledby="screens-title">
         <div class="container">
           <div class="section-head reveal">
-            <p class="eyebrow">1分の動画で見る</p>
-            <h2 id="movie-title"><span class="nw">アプリを実際に</span><span class="nw">動かしたところを</span><br class="pc-only" /><span class="nw">1分の動画で</span><span class="nw">お見せします</span></h2>
+            <p class="eyebrow">SCREENS</p>
+            <h2 id="screens-title"><span class="nw">LINEを使えている</span><span class="nw">人なら</span><span class="nw">迷わない画面です</span></h2>
           </div>
-          <p class="movie-lead reveal"><span class="nw">スタッフの投稿とメダル、</span><span class="nw">掲示板の確認、</span><span class="nw">タスクの完了を、</span><span class="nw">実際のアプリで操作して撮りました。</span><span class="nw">会社名と人名は架空です。</span></p>
-          <figure class="movie-box reveal">
-            <div
-              class="movie-frame"
-              data-movie
-              data-kind="wide"
-              data-wide-src="./assets/movie/intro-1min-wide.mp4"
-              data-wide-poster="./assets/movie/intro-1min-wide.jpg"
-              data-tall-src="./assets/movie/intro-1min-tall.mp4"
-              data-tall-poster="./assets/movie/intro-1min-tall.jpg"
-            >
-              <video
-                src="./assets/movie/intro-1min-wide.mp4"
-                poster="./assets/movie/intro-1min-wide.jpg"
-                width="1920"
-                height="1080"
-                controls
-                playsinline
-                preload="none"
-                title="1分でわかる報告革命（スタッフの投稿、メダル、掲示板の確認、タスクの完了を、実際のアプリで操作した動画）"
-              ></video>
-              <button type="button" class="movie-play" aria-label="1分でわかる報告革命の動画を再生する（音が出ます）" hidden>
-                <span class="movie-play-icon" aria-hidden="true"></span>
-                <span class="movie-badge"><b>59秒</b>音が出ます</span>
-              </button>
+        </div>
+        <div class="marquee gallery">
+          <ul class="marquee-track">
+            <li class="shot"><img src="./assets/screens/timeline.webp" alt="タイムライン。スタッフの日報が写真つきで並んでいる" width="780" height="1688" loading="lazy" /><span>タイムライン</span></li>
+            <li class="shot"><img src="./assets/screens/flow-bulletin.webp" alt="掲示板の画面。車両の出庫についてのお知らせに、確認済み3人・まだ2人と、確認した人の名前が表示されている" width="780" height="1688" loading="lazy" /><span>掲示板</span></li>
+            <li class="shot"><img src="./assets/screens/flow-task.webp" alt="タスクの画面。入金確認のお願いに、期限と担当者、担当者がまだ完了していないことが表示されている" width="780" height="1688" loading="lazy" /><span>タスク</span></li>
+            <li class="shot"><img src="./assets/screens/composer.webp" alt="日報のひな形に書き込み、写真を添付している投稿画面" width="780" height="1688" loading="lazy" /><span>日報のひな形</span></li>
+            <li class="shot"><img src="./assets/screens/flow-overdue.webp" alt="期限切れのお知らせ。期限を過ぎたタスクと掲示板が2件あり、まだ確認・完了していない人数が画面の真ん中に表示されている" width="780" height="1688" loading="lazy" /><span>期限切れのお知らせ</span></li>
+            <li class="shot" aria-hidden="true"><img src="./assets/screens/timeline.webp" alt="" width="780" height="1688" loading="lazy" /><span>タイムライン</span></li>
+            <li class="shot" aria-hidden="true"><img src="./assets/screens/flow-bulletin.webp" alt="" width="780" height="1688" loading="lazy" /><span>掲示板</span></li>
+            <li class="shot" aria-hidden="true"><img src="./assets/screens/flow-task.webp" alt="" width="780" height="1688" loading="lazy" /><span>タスク</span></li>
+            <li class="shot" aria-hidden="true"><img src="./assets/screens/composer.webp" alt="" width="780" height="1688" loading="lazy" /><span>日報のひな形</span></li>
+            <li class="shot" aria-hidden="true"><img src="./assets/screens/flow-overdue.webp" alt="" width="780" height="1688" loading="lazy" /><span>期限切れのお知らせ</span></li>
+          </ul>
+        </div>
+        <div class="marquee gallery gallery-reverse">
+          <ul class="marquee-track">
+            <li class="shot"><img src="./assets/screens/reply.webp" alt="オーナーがスタンプとコメントで日報に返事をしている画面" width="780" height="1688" loading="lazy" /><span>スタンプ・コメント</span></li>
+            <li class="shot"><img src="./assets/screens/flow-gallery.webp" alt="スマホで見た画像一覧。洗濯槽の洗浄前と洗浄後の写真などが3列で並んでいる" width="780" height="1688" loading="lazy" /><span>画像一覧</span></li>
+            <li class="shot"><img src="./assets/screens/flow-knowledge.webp" alt="スマホで見たノウハウ。追い焚き配管洗浄の施工マニュアルに、再生できる動画と手順が載っている" width="780" height="1688" loading="lazy" /><span>ノウハウ</span></li>
+            <li class="shot"><img src="./assets/screens/stamps.webp" alt="返事に使うスタンプを選ぶ画面" width="780" height="1688" loading="lazy" /><span>スタンプ</span></li>
+            <li class="shot"><img src="./assets/screens/ranking.webp" alt="スタッフごとの今月の投稿数ランキング画面" width="780" height="1688" loading="lazy" /><span>ランキング</span></li>
+            <li class="shot" aria-hidden="true"><img src="./assets/screens/reply.webp" alt="" width="780" height="1688" loading="lazy" /><span>スタンプ・コメント</span></li>
+            <li class="shot" aria-hidden="true"><img src="./assets/screens/flow-gallery.webp" alt="" width="780" height="1688" loading="lazy" /><span>画像一覧</span></li>
+            <li class="shot" aria-hidden="true"><img src="./assets/screens/flow-knowledge.webp" alt="" width="780" height="1688" loading="lazy" /><span>ノウハウ</span></li>
+            <li class="shot" aria-hidden="true"><img src="./assets/screens/stamps.webp" alt="" width="780" height="1688" loading="lazy" /><span>スタンプ</span></li>
+            <li class="shot" aria-hidden="true"><img src="./assets/screens/ranking.webp" alt="" width="780" height="1688" loading="lazy" /><span>ランキング</span></li>
+          </ul>
+        </div>
+        <p class="visual-note">画面は表示例です（人名・お客様名などは架空のものです）。</p>
+      </section>
+
+      <!-- 5. 悩み（淡い色）：グループLINEで仕事を回している会社の困りごと3つ -->
+      <section class="section problem" id="problem" data-section="problem" aria-labelledby="problem-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="eyebrow">PROBLEM</p>
+            <h2 id="problem-title"><span class="nw">グループLINEで</span><span class="nw">仕事を回していると</span><span class="nw">起きること</span></h2>
+          </div>
+          <ul class="grid-3">
+            <li class="card reveal"><div class="card-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-eye" /></svg></div><h3>お知らせを読んだ人が分からない</h3><p>既読は人数で出るだけです。まだ読んでいない人がだれかは、1人ずつ聞いて確かめるしかありません。</p></li>
+            <li class="card reveal"><div class="card-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-clock" /></svg></div><h3>頼んだことを聞き直している</h3><p>お願いが雑談に埋もれ、終わったかどうかの報告もまちまちです。結局、社長や店長が聞いて回ります。</p></li>
+            <li class="card reveal"><div class="card-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-camera" /></svg></div><h3>報告の写真があとから探せない</h3><p>作業の写真や日報がトークに流れていきます。見返したいときに、さかのぼっても見つかりません。</p></li>
+          </ul>
+          <p class="problem-bridge reveal"><span class="nw">原因は、</span><span class="nw"><b>仕事の連絡と雑談が</b></span><span class="nw"><b>1つのトークに</b></span><span class="nw"><b>混ざっている</b>ことです</span></p>
+          <p class="problem-note reveal"><span class="nw">ひとりで目を配れるのは</span><span class="nw">7人くらいまでと</span><span class="nw">言われます。</span><span class="nw">スタッフが7名を超えたら、</span><span class="nw">移りどきです。</span></p>
+        </div>
+      </section>
+
+      <!-- 6. 比較（白）：物差しは「確認と完了が見えるか」 -->
+      <section class="section compare" id="compare" data-section="compare" aria-labelledby="compare-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="eyebrow">COMPARE</p>
+            <h2 id="compare-title"><span class="nw">同じ0円でも、</span><span class="nw">確認と完了が見えます</span></h2>
+          </div>
+          <div class="compare-table reveal" role="table" aria-label="グループLINEと報告革命の比較">
+            <div class="compare-row compare-row-head" role="row">
+              <span class="compare-label-head" role="columnheader">連絡</span>
+              <span class="compare-before-head" role="columnheader">グループLINE</span>
+              <span class="compare-after-head" role="columnheader">報告革命</span>
             </div>
-            <figcaption>字幕つきなので、音を出さなくても内容が分かります。</figcaption>
-          </figure>
-          <div class="movie-cta reveal">
-            <a
-              class="btn btn-line btn-lg"
-              href="https://lin.ee/RuumZrp"
-              target="_blank"
-              rel="noopener"
-              data-line-cta="movie"
-            >
-              <svg class="icon-chat" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat" /></svg>
-              LINEで無料デモを頼む
-              <svg class="icon-arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow" /></svg>
-            </a>
-            <p class="cta-note"><span class="nw">30分のオンラインデモ（無料）で、</span><span class="nw">実際の画面をお見せします。</span></p>
+            <div class="compare-row" role="row"><span role="rowheader">全員へのお知らせ</span><span role="cell">既読の人数だけ分かる</span><span role="cell">確認した人・まだの人が名前で分かる</span></div>
+            <div class="compare-row" role="row"><span role="rowheader">お願いごと</span><span role="cell">トークに流れて埋もれる</span><span role="cell">担当・期限つきで、完了が担当ごとに分かる</span></div>
+            <div class="compare-row" role="row"><span role="rowheader">日報・作業の報告</span><span role="cell">雑談と混ざって探しにくい</span><span role="cell">写真つきで残り、人・日付で探せる</span></div>
+            <div class="compare-row" role="row"><span role="rowheader">期限を過ぎたとき</span><span role="cell">自分で気づいて声をかける</span><span role="cell">本人と出した人の両方にお知らせが出る</span></div>
+            <div class="compare-row" role="row"><span role="rowheader">連絡先</span><span role="cell">個人のLINEを交換する</span><span role="cell">仕事用のアカウントで分けられる</span></div>
+            <div class="compare-row" role="row"><span role="rowheader">料金</span><span role="cell">0円</span><span role="cell">フリープラン0円（人数の制限なし）</span></div>
           </div>
         </div>
       </section>
 
-      <!-- 既読9の場面 -->
-      <section class="section problem" id="problem" aria-labelledby="problem-title">
+      <!-- 7. 説明動画（ブランド色）：押してから読み込む。字幕つき・音声なし（音ありにするときは <video> に data-has-audio） -->
+      <section class="movie" id="movie" data-section="movie" aria-labelledby="movie-title">
+        <div class="container movie-inner">
+          <div class="movie-copy reveal">
+            <p class="eyebrow eyebrow-light">MOVIE</p>
+            <h2 id="movie-title"><span class="nw">1分でわかる</span><span class="nw">報告革命</span></h2>
+            <p><span class="nw">グループLINEで</span><span class="nw">仕事を回している会社に向けて、</span><span class="nw">掲示板・タスク・日報で</span><span class="nw">何が変わるかを、</span><span class="nw">カノエくんが紹介します。</span><span class="nw">字幕つきで、</span><span class="nw">音は出ません。</span></p>
+          </div>
+          <div class="movie-player reveal">
+            <button class="movie-poster" type="button" data-movie-open aria-haspopup="dialog" aria-controls="movie-dialog">
+              <img src="./assets/movie/intro-1min-wide-20261204.jpg" alt="" width="1600" height="900" loading="lazy" decoding="async" />
+              <span class="movie-pill">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-play" /></svg>
+                <span>動画を見る</span>
+                <span class="movie-time">1:00</span>
+              </span>
+              <span class="sr-only">「1分でわかる報告革命」を再生する（1分）</span>
+            </button>
+          </div>
+        </div>
+        <dialog class="movie-dialog" id="movie-dialog" aria-label="1分でわかる報告革命" data-movie-dialog>
+          <button type="button" class="movie-dialog-close" data-movie-close>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            <span>閉じる</span>
+          </button>
+          <video class="movie-video" controls playsinline preload="none" width="1600" height="900"
+                 data-src-pc="./assets/movie/intro-1min-wide-20261204.mp4" data-poster-pc="./assets/movie/intro-1min-wide-20261204.jpg"
+                 data-src-sp="./assets/movie/intro-1min-tall-20261204.mp4" data-poster-sp="./assets/movie/intro-1min-tall-20261204.jpg"></video>
+        </dialog>
+      </section>
+
+      <!-- 8. 仕組み（淡い色）：グループLINEに混ざっていた4種類の連絡 → 報告革命 → 4つの場所 -->
+      <section class="section workflow" id="workflow" data-section="workflow" aria-labelledby="workflow-title">
         <div class="container">
           <div class="section-head reveal">
-            <p class="eyebrow">グループLINEで起きていること</p>
-            <h2 id="problem-title">
-              <span class="nw">既読が9ついても</span><br /><span class="nw">読んでいない2人が</span><span class="nw">だれか分からない</span>
-            </h2>
+            <p class="eyebrow">WORKFLOW</p>
+            <h2 id="workflow-title"><span class="nw">混ざっていた連絡を</span><span class="nw">4つの場所に分けます</span></h2>
           </div>
-          <div class="problem-grid">
-            <!-- 12人のグループで、送った本人を除く11人のうち既読9。読んでいないのは2人（人名・内容は架空） -->
-            <figure class="talk reveal">
-              <div
-                class="talk-screen"
-                role="img"
-                aria-label="店長が出した【重要】のお知らせに既読9がついたあと、雑談やスタンプ、写真が続いてお知らせが上へ流れていくグループトークのイメージ（架空の会話）"
-              >
-                <div class="talk-head" aria-hidden="true">
-                  <span class="talk-back"></span>
-                  <b>店舗スタッフ全体（12）</b>
-                </div>
-                <ol class="talk-log" aria-hidden="true">
-                  <li class="is-mine is-important"><p><small>既読 9</small><span><b>【重要】</b>来週から鍵の受け渡し方法が変わります。必ず読んでください</span></p></li>
-                  <li><i class="talk-avatar"></i><p><small>田中</small><span>明日15時から入れる人いますか？</span></p></li>
-                  <li><i class="talk-avatar"></i><p><small>鈴木</small><span class="talk-stamp">OK!</span></p></li>
-                  <li class="talk-extra"><i class="talk-avatar"></i><p><small>山本</small><span>おつかれさまです！</span></p></li>
-                  <li><i class="talk-avatar"></i><p><small>佐藤</small><span class="talk-photo"></span></p></li>
-                  <li><i class="talk-avatar"></i><p><small>高橋</small><span>さっきの件、だれか対応しました？</span></p></li>
-                </ol>
-              </div>
-              <figcaption class="talk-caption">
-                <span class="nw">当日の朝になって</span><span class="nw">「見てませんでした」と</span><span class="nw">言われる。</span><span class="nw">だれが読んでいないのか</span><span class="nw">分からないので、</span><span class="nw">全員に確かめることになる。</span>
-              </figcaption>
-            </figure>
-            <ul class="worry-list reveal">
-              <li><span class="nw">【重要】と書いた</span><span class="nw">お知らせが、</span><span class="nw"><strong>雑談やスタンプの下</strong>に</span><span class="nw">流れていく</span></li>
-              <li><span class="nw">頼んだことが</span><span class="nw">終わったのか、</span><span class="nw"><strong>聞くまで分からない</strong></span></li>
-              <li><span class="nw">あの日の写真を探して、</span><span class="nw"><strong>トークを何日分も</strong></span><span class="nw">さかのぼる</span></li>
-              <li><span class="nw">連絡のために、</span><span class="nw">スタッフと</span><span class="nw"><strong>個人のLINEを交換</strong>している</span></li>
+          <div class="flow reveal">
+            <ul class="flow-col" aria-label="グループLINEに混ざっていた連絡">
+              <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-camera" /></svg>日報・作業の報告</li>
+              <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-board" /></svg>全員へのお知らせ</li>
+              <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-memo" /></svg>スタッフへのお願い</li>
+              <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat" /></svg>個別のやりとり</li>
+            </ul>
+            <span class="flow-arrow" aria-hidden="true"></span>
+            <div class="flow-core">
+              <img src="./assets/app-icon.webp" alt="" width="56" height="56" loading="lazy" />
+              <b>報告革命</b>
+              <p>仕事の連絡を、種類ごとの場所に分けて残します</p>
+            </div>
+            <span class="flow-arrow" aria-hidden="true"></span>
+            <ul class="flow-col" aria-label="報告革命での置き場所">
+              <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check" /></svg>タイムライン（写真つきで残る）</li>
+              <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check" /></svg>掲示板（確認した人が名前で分かる）</li>
+              <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check" /></svg>タスク（完了が担当ごとに分かる）</li>
+              <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-check" /></svg>DM（1対1・グループ）</li>
             </ul>
           </div>
+          <p class="flow-caption reveal">いきなり全部を移さなくてもかまいません。まずは日報だけ、お知らせだけ、と少しずつ移せます。</p>
         </div>
       </section>
 
-      <!-- 7名の時期 -->
-      <section class="section timing" id="timing" aria-labelledby="timing-title">
+      <!-- 9. 機能（白・タブ）：JS が無いときはパネルが縦に並ぶ。/#feature-task のように直接開ける -->
+      <section class="section features" id="features" data-section="features" aria-labelledby="features-title">
         <div class="container">
           <div class="section-head reveal">
-            <p class="eyebrow">連絡のしかたを見直す時期</p>
-            <h2 id="timing-title">
-              <span class="nw">スタッフが</span><span class="nw marker">7名を超えたら</span><br /><span class="nw">連絡のしかたを</span><span class="nw">変える時期です</span>
-            </h2>
-            <p class="section-lead"><span class="nw">ひとりで目を配れるのは、</span><span class="nw">7人くらいまでと言われます。</span><span class="nw">それより多くなると、</span><span class="nw">だれに伝わっていないかを</span><span class="nw">社長や店長が</span><span class="nw">覚えておけなくなります。</span></p>
+            <p class="eyebrow">FEATURES</p>
+            <h2 id="features-title"><span class="nw">現場の連絡に</span><span class="nw">要るものだけを</span><span class="nw">そろえました</span></h2>
           </div>
-          <figure class="span reveal">
-            <div
-              class="span-chart"
-              role="img"
-              aria-label="社長や店長ひとりで目が届くのは7人まで。8人目からは目が届かず、無理がかかることを表した図"
-            >
-              <div class="span-boss" aria-hidden="true">
-                <span class="span-avatar"><svg viewBox="0 0 24 24"><use href="#i-person" /></svg></span>
-                <b>社長・店長</b>
-              </div>
-              <div class="span-group is-in" aria-hidden="true">
-                <p class="span-label">ひとりで目が届くのは<b>7人</b>まで</p>
-                <ul><li><svg viewBox="0 0 24 24"><use href="#i-person" /></svg></li><li><svg viewBox="0 0 24 24"><use href="#i-person" /></svg></li><li><svg viewBox="0 0 24 24"><use href="#i-person" /></svg></li><li><svg viewBox="0 0 24 24"><use href="#i-person" /></svg></li><li><svg viewBox="0 0 24 24"><use href="#i-person" /></svg></li><li><svg viewBox="0 0 24 24"><use href="#i-person" /></svg></li><li><svg viewBox="0 0 24 24"><use href="#i-person" /></svg></li></ul>
-              </div>
-              <div class="span-group is-out" aria-hidden="true">
-                <p class="span-label">8人目から無理がかかる</p>
-                <ul><li><svg viewBox="0 0 24 24"><use href="#i-person" /></svg></li><li><svg viewBox="0 0 24 24"><use href="#i-person" /></svg></li><li><svg viewBox="0 0 24 24"><use href="#i-person" /></svg></li><li><svg viewBox="0 0 24 24"><use href="#i-person" /></svg></li><li><svg viewBox="0 0 24 24"><use href="#i-person" /></svg></li></ul>
-              </div>
+          <div data-tabs>
+            <div class="tab-list" role="tablist" aria-label="機能">
+              <button class="tab" type="button" role="tab" id="tab-bulletin" aria-controls="feature-bulletin" aria-selected="true"><span>01</span>掲示板</button>
+              <button class="tab" type="button" role="tab" id="tab-task" aria-controls="feature-task" aria-selected="false" tabindex="-1"><span>02</span>タスク</button>
+              <button class="tab" type="button" role="tab" id="tab-report" aria-controls="feature-report" aria-selected="false" tabindex="-1"><span>03</span>日報・報告</button>
+              <button class="tab" type="button" role="tab" id="tab-handover" aria-controls="feature-handover" aria-selected="false" tabindex="-1"><span>04</span>引き継ぎ</button>
+              <button class="tab" type="button" role="tab" id="tab-photo" aria-controls="feature-photo" aria-selected="false" tabindex="-1"><span>05</span>写真・ノウハウ</button>
+              <button class="tab" type="button" role="tab" id="tab-ai" aria-controls="feature-ai" aria-selected="false" tabindex="-1"><span>06</span>AI連携</button>
             </div>
-          </figure>
-          <ol class="stage-list">
-            <li class="stage reveal">
-              <p class="stage-num">〜7名</p>
-              <h3>社長の目と声で回る</h3>
-              <p>グループLINEでも回ります。</p>
-            </li>
-            <li class="stage is-now reveal">
-              <p class="stage-badge">ここが導入のタイミング</p>
-              <p class="stage-num">8〜30名</p>
-              <h3>全員の確認を追いきれなくなる</h3>
-              <p>だれがまだ読んでいないかを、出した人が覚えておけません。</p>
-            </li>
-            <li class="stage reveal">
-              <p class="stage-num">31〜100名</p>
-              <h3>店舗や部署ごとに届け分ける</h3>
-              <p>お知らせの宛先を、店舗や部署のグループごとに分けて出します。</p>
-            </li>
-          </ol>
-        </div>
-      </section>
 
-      <!-- 提案（コンセプト） -->
-      <section class="section concept" id="concept" aria-labelledby="concept-title">
-        <div class="container concept-inner">
-          <div class="concept-head reveal">
-            <p class="concept-lead"><span class="nw">既読の数で分かるのは、</span><span class="nw">開いた人の人数です。</span><br class="pc-only" /><span class="nw">伝わったかを確かめるには、</span><span class="nw">確認した人の名前が要ります。</span></p>
-            <h2 id="concept-title">
-              <span class="nw">報告革命は</span><br /><span class="marker"><span class="nw">まだ確認して</span><span class="nw">いない人が</span><span class="nw">名前で分かる</span></span><br /><span class="nw">業務連絡アプリです</span>
-            </h2>
-          </div>
-          <!-- アプリの掲示板の確認欄を大きくした絵（名前は画面 flow-bulletin.webp と同じ架空の名前） -->
-          <figure class="check-card reveal">
-            <div
-              class="check-card-inner"
-              role="img"
-              aria-label="お知らせの確認欄の拡大図。確認済みは前田さん・田中さん・鈴木さんの3人、まだは渡辺さんと佐藤さんの2人と、名前で分かれている（架空の名前）"
-            >
-              <div class="check-head" aria-hidden="true"><b>確認</b><span>3/5</span></div>
-              <div class="check-bar" aria-hidden="true"><i></i></div>
-              <div class="check-box" aria-hidden="true">
-                <p class="check-count">確認済み 3人・まだ 2人</p>
-                <ul class="check-names">
-                  <li class="is-done"><svg viewBox="0 0 24 24"><use href="#i-check" /></svg>前田 楓</li>
-                  <li class="is-done"><svg viewBox="0 0 24 24"><use href="#i-check" /></svg>田中 健太</li>
-                  <li class="is-done"><svg viewBox="0 0 24 24"><use href="#i-check" /></svg>鈴木 大輔</li>
-                </ul>
-                <div class="check-wait">
-                  <ul class="check-names">
-                    <li>渡辺 翔太</li>
-                    <li>佐藤 美咲</li>
+            <div class="tab-panel" id="feature-bulletin" role="tabpanel" aria-labelledby="tab-bulletin">
+              <div class="feature">
+                <div class="feature-copy">
+                  <p class="feature-num">FEATURE 01</p>
+                  <h3>確認した人とまだの人が、名前で分かる</h3>
+                  <p>全員に伝えたいお知らせは掲示板へ。読んだ人が「確認しました」を押すと、確認した人とまだの人が名前で並びます。声をかけるのは、まだの人だけで済みます。</p>
+                  <ul class="check-list">
+                    <li>宛先と確認の期限を決めて出せる</li>
+                    <li>期限を過ぎてもまだの人がいると、本人と出した人にお知らせ</li>
+                    <li>タイムラインの投稿を、そのまま確認のお願いにできる</li>
                   </ul>
-                  <p class="check-pointer">声をかけるのはこの2人だけ</p>
+                </div>
+                <div class="feature-visual">
+                  <figure class="phone-shot">
+                    <img src="./assets/screens/flow-bulletin.webp" alt="掲示板の画面。車両の出庫についてのお知らせに、確認済み3人・まだ2人と、確認した人の名前が表示されている" width="780" height="1688" loading="lazy" />
+                  </figure>
+                  <p class="visual-note">画面は表示例です（人名は架空のものです）。</p>
                 </div>
               </div>
             </div>
-          </figure>
-          <p class="concept-text reveal"><span class="nw">お知らせには「確認しました」の</span><span class="nw">ボタンが付きます。</span><span class="nw">押した人の名前には印が付き、</span><span class="nw">押していない人は</span><span class="nw">「まだ」に残ります。</span></p>
+
+            <div class="tab-panel" id="feature-task" role="tabpanel" aria-labelledby="tab-task" hidden>
+              <div class="feature">
+                <div class="feature-copy">
+                  <p class="feature-num">FEATURE 02</p>
+                  <h3>頼んだことが終わったか、担当ごとに分かる</h3>
+                  <p>お願いは担当と期限を付けてタスクに。担当が「完了」を押すと、頼んだ人に通知が届きます。</p>
+                  <ul class="check-list">
+                    <li>写真・PDF・Excel などを付けて頼める</li>
+                    <li>担当ごとに完了・まだが分かる</li>
+                    <li>返信で、やりとりもタスクに残る</li>
+                  </ul>
+                </div>
+                <div class="feature-visual loop-video loop-video-portrait" data-loop-video>
+                  <div class="loop-video-media">
+                    <img src="./assets/video/feature-task-20261204-poster.webp" alt="報告革命で店長が担当と期限を付けてタスクを頼み、担当の田中 健太さんが「完了にする」を押すと、頼んだ店長のスマホに通知が届いてタスクが完了に変わる画面（架空のデータ）" width="800" height="1000" loading="lazy" />
+                    <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-start="0.5" data-src="./assets/video/feature-task-20261204.mp4"></video>
+                  </div>
+                  <div class="loop-video-foot">
+                    <p class="visual-note">画面は架空のデータによる表示例です。</p>
+                    <button type="button" class="loop-video-toggle" data-loop-video-toggle aria-label="動画を一時停止する" hidden>
+                      <svg class="icon-pause" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-pause" /></svg>
+                      <svg class="icon-play" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-play" /></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-panel" id="feature-report" role="tabpanel" aria-labelledby="tab-report" hidden>
+              <div class="feature">
+                <div class="feature-copy">
+                  <p class="feature-num">FEATURE 03</p>
+                  <h3>写真とひと言で、日報が届く</h3>
+                  <p>スタッフは写真を撮ってひと言書くだけ。日報のひな形を会社で用意できるので、書くことに迷いません。</p>
+                  <ul class="check-list">
+                    <li>写真・動画つきで投稿できる</li>
+                    <li>スタンプ・コメント・メダルで返事ができる</li>
+                    <li>人・日付・言葉で、あとから探せる</li>
+                  </ul>
+                </div>
+                <div class="feature-visual loop-video loop-video-portrait" data-loop-video>
+                  <div class="loop-video-media">
+                    <img src="./assets/video/feature-report-20261204-poster.webp" alt="報告革命でスタッフが写真とひと言の日報を投稿すると、タイムラインに 👍 などのリアクション、店長のコメント、金メダルが返ってくる画面（架空のデータ）" width="800" height="1000" loading="lazy" />
+                    <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-start="0.5" data-src="./assets/video/feature-report-20261204.mp4"></video>
+                  </div>
+                  <div class="loop-video-foot">
+                    <p class="visual-note">画面は架空のデータによる表示例です。</p>
+                    <button type="button" class="loop-video-toggle" data-loop-video-toggle aria-label="動画を一時停止する" hidden>
+                      <svg class="icon-pause" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-pause" /></svg>
+                      <svg class="icon-play" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-play" /></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-panel" id="feature-handover" role="tabpanel" aria-labelledby="tab-handover" hidden>
+              <div class="feature">
+                <div class="feature-copy">
+                  <p class="feature-num">FEATURE 04</p>
+                  <h3>事務所の引き継ぎを、ボードで渡す</h3>
+                  <p>事務所やチームごとのボードに、引き継ぎや申し送りを上げます。チェックされたら消えるので、残っているものがまだの仕事です。</p>
+                  <ul class="check-list">
+                    <li>誰か1人か全員か、チェックで消える条件を選べる</li>
+                    <li>写真を5枚まで付けられる</li>
+                    <li>消えた項目も「完了した項目」から見返せる</li>
+                  </ul>
+                </div>
+                <div class="feature-visual loop-video loop-video-portrait" data-loop-video>
+                  <div class="loop-video-media">
+                    <img src="./assets/video/feature-handover-20261204-poster.webp" alt="報告革命の引き継ぎボードで、本社事務所の全員あての引き継ぎにメンバー4人のチェックがそろうと一覧から消え、「完了した項目」に「4/4人チェック」で残る画面（架空のデータ）" width="800" height="1000" loading="lazy" />
+                    <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-start="0.5" data-src="./assets/video/feature-handover-20261204.mp4"></video>
+                  </div>
+                  <div class="loop-video-foot">
+                    <p class="visual-note">画面は架空のデータによる表示例です。</p>
+                    <button type="button" class="loop-video-toggle" data-loop-video-toggle aria-label="動画を一時停止する" hidden>
+                      <svg class="icon-pause" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-pause" /></svg>
+                      <svg class="icon-play" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-play" /></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-panel" id="feature-photo" role="tabpanel" aria-labelledby="tab-photo" hidden>
+              <div class="feature">
+                <div class="feature-copy">
+                  <p class="feature-num">FEATURE 05</p>
+                  <h3>現場の写真とコツが、会社にたまる</h3>
+                  <p>投稿の写真は画像一覧に月ごとに並び、あとから見返せます。作業のコツは、写真や動画つきでノウハウに残せます。</p>
+                  <ul class="check-list">
+                    <li>画像一覧で、現場の写真を月ごとに見返せる</li>
+                    <li>ノウハウに、動画やリンクも残せる</li>
+                    <li>パソコンの大きな画面でも見られる</li>
+                  </ul>
+                </div>
+                <div class="feature-visual">
+                  <figure class="browser">
+                    <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+                    <img src="./assets/screens/flow-gallery-pc.webp" alt="画像一覧の画面（パソコン）。エアコンや洗濯機の分解洗浄、マットレス、床などの現場写真が、投稿した人と日付つきでグリッドに並んでいる" width="1600" height="1000" loading="lazy" />
+                  </figure>
+                  <p class="visual-note">画面は表示例です（人名は架空のものです）。</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-panel" id="feature-ai" role="tabpanel" aria-labelledby="tab-ai" hidden>
+              <div class="feature">
+                <div class="feature-copy">
+                  <p class="feature-num">FEATURE 06</p>
+                  <h3>AIに、報告のまとめを頼める</h3>
+                  <p>マイページの「AI連携」で鍵を発行すると、Claude Code・Codex などのAIから報告革命を読み書きできます。週の報告のまとめや、残っているタスクの洗い出しを頼めます。</p>
+                  <ul class="check-list">
+                    <li>報告・タスク・掲示板・引き継ぎボードを読める</li>
+                    <li>AIから投稿やタスクの依頼もできる（本人の権限の範囲だけ）</li>
+                    <li>ChatGPT・claude.ai の画面からは、まだつなげません</li>
+                  </ul>
+                </div>
+                <div class="feature-visual loop-video loop-video-portrait" data-loop-video>
+                  <div class="loop-video-media">
+                    <img src="./assets/video/feature-ai-20261204-poster.webp" alt="ふだん使っている AI に頼むと、報告革命の日報とタスクを読んで要点をまとめ、田中 健太さんへのタスクも内容を見せて確かめてから依頼する画面（架空のデータ）" width="800" height="1000" loading="lazy" />
+                    <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-start="0.5" data-src="./assets/video/feature-ai-20261204.mp4"></video>
+                  </div>
+                  <div class="loop-video-foot">
+                    <p class="visual-note">画面は架空のデータによる表示例です。</p>
+                    <button type="button" class="loop-video-toggle" data-loop-video-toggle aria-label="動画を一時停止する" hidden>
+                      <svg class="icon-pause" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-pause" /></svg>
+                      <svg class="icon-play" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-play" /></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- 今のやり方との比較 -->
-      <section class="section compare" id="compare" aria-labelledby="compare-title">
-        <div class="container">
-          <div class="section-head reveal">
-            <p class="eyebrow">今のやり方と比べると</p>
-            <h2 id="compare-title"><span class="nw">グループLINEの</span><span class="nw">手軽さのまま</span><br /><span class="nw">確認と完了が見えます</span></h2>
-          </div>
-          <!-- スマホ幅では横に動かさず、行ごとのカードにする（styles.css）。表の役割は role で保つ -->
-          <div class="compare-wrap reveal">
-            <table class="compare-table" role="table" aria-labelledby="compare-title">
-              <thead role="rowgroup">
-                <tr role="row">
-                  <th scope="col" role="columnheader">比べること</th>
-                  <th scope="col" role="columnheader">グループLINE</th>
-                  <th scope="col" role="columnheader">電話・口頭</th>
-                  <th scope="col" role="columnheader">紙の掲示</th>
-                  <th scope="col" role="columnheader" class="is-us"><img src="./assets/app-icon.webp" alt="" width="24" height="24" loading="lazy" />報告革命</th>
-                </tr>
-              </thead>
-              <tbody role="rowgroup">
-                <tr role="row">
-                  <th scope="row" role="rowheader">だれが確認したか</th>
-                  <td role="cell" data-label="グループLINE">既読の人数だけ分かる</td>
-                  <td role="cell" data-label="電話・口頭">話した相手だけ分かる。1人ずつ連絡が要る</td>
-                  <td role="cell" data-label="紙の掲示">分からない</td>
-                  <td role="cell" data-label="報告革命" class="is-us">確認した人とまだの人が名前で分かる</td>
-                </tr>
-                <tr role="row">
-                  <th scope="row" role="rowheader">頼んだことが終わったか</th>
-                  <td role="cell" data-label="グループLINE">返事を待つか聞き直す</td>
-                  <td role="cell" data-label="電話・口頭">聞き直す</td>
-                  <td role="cell" data-label="紙の掲示">分からない</td>
-                  <td role="cell" data-label="報告革命" class="is-us">タスクの完了が担当ごとに分かる</td>
-                </tr>
-                <tr role="row">
-                  <th scope="row" role="rowheader">期限を過ぎたとき</th>
-                  <td role="cell" data-label="グループLINE">自分で気づいて声をかける</td>
-                  <td role="cell" data-label="電話・口頭">自分で気づいて声をかける</td>
-                  <td role="cell" data-label="紙の掲示">自分で気づいて声をかける</td>
-                  <td role="cell" data-label="報告革命" class="is-us">アプリを開いたとき、本人と出した人に知らせが出る</td>
-                </tr>
-                <tr role="row">
-                  <th scope="row" role="rowheader">あとから探すとき</th>
-                  <td role="cell" data-label="グループLINE">トークをさかのぼる</td>
-                  <td role="cell" data-label="電話・口頭">残らない</td>
-                  <td role="cell" data-label="紙の掲示">貼り替えると残らない</td>
-                  <td role="cell" data-label="報告革命" class="is-us">掲示板・タスク・画像一覧に分かれて残り、キーワードで探せる</td>
-                </tr>
-                <tr role="row">
-                  <th scope="row" role="rowheader">スタッフの使いやすさ</th>
-                  <td role="cell" data-label="グループLINE">みんな使い慣れている</td>
-                  <td role="cell" data-label="電話・口頭">慣れている</td>
-                  <td role="cell" data-label="紙の掲示">見に行く手間がある</td>
-                  <td role="cell" data-label="報告革命" class="is-us">自分のスマホで、写真とひと言で使える</td>
-                </tr>
-                <tr role="row">
-                  <th scope="row" role="rowheader">料金</th>
-                  <td role="cell" data-label="グループLINE">無料</td>
-                  <td role="cell" data-label="電話・口頭">無料</td>
-                  <td role="cell" data-label="紙の掲示">ほぼかからない</td>
-                  <td role="cell" data-label="報告革命" class="is-us">1人 月550円（税込）</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h3 class="compare-sub reveal"><span class="nw">グループLINEで</span><span class="nw">していた連絡は</span><br /><span class="nw">4つの場所に</span><span class="nw">分けて移せます</span></h3>
-          <ol class="move-list">
-            <li class="move reveal">
-              <div class="move-from">
-                <h4>毎日の報告・日報</h4>
-                <p>雑談やスタンプにまぎれて流れる</p>
-              </div>
-              <span class="move-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-arrow" /></svg></span>
-              <div class="move-to">
-                <p class="move-name"><span class="move-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-camera" /></svg></span>タイムライン</p>
-                <p>写真つきで残り、あとから探せる</p>
-              </div>
-            </li>
-            <li class="move reveal">
-              <div class="move-from">
-                <h4>全員へのお知らせ</h4>
-                <p>だれが読んだか分からない</p>
-              </div>
-              <span class="move-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-arrow" /></svg></span>
-              <div class="move-to">
-                <p class="move-name"><span class="move-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-board" /></svg></span>掲示板</p>
-                <p>だれが確認したか名前で分かる</p>
-              </div>
-            </li>
-            <li class="move reveal">
-              <div class="move-from">
-                <h4>「〇〇さん、これお願い」</h4>
-                <p>終わったかどうか分からない</p>
-              </div>
-              <span class="move-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-arrow" /></svg></span>
-              <div class="move-to">
-                <p class="move-name"><span class="move-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-check" /></svg></span>タスク</p>
-                <p>期限をつけて頼め、完了が分かる</p>
-              </div>
-            </li>
-            <li class="move reveal">
-              <div class="move-from">
-                <h4>1対1のやりとり</h4>
-                <p>個人のLINEの交換が要る</p>
-              </div>
-              <span class="move-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-arrow" /></svg></span>
-              <div class="move-to">
-                <p class="move-name"><span class="move-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-chat" /></svg></span>DM</p>
-                <p>個人の連絡先を教え合わなくていい</p>
-              </div>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <!-- 伝わる・集まる・残る（カノエで使っている実際の画面。人名・お客様名などは架空のものに置き換えた） -->
-      <section class="section flow" id="flow" aria-labelledby="flow-title">
-        <div class="container">
-          <div class="section-head reveal">
-            <p class="eyebrow">実際の画面で見る</p>
-            <h2 id="flow-title"><span class="nw">カノエで</span><span class="nw">毎日使っている画面で</span><br /><span class="nw">ご説明します</span></h2>
-            <p class="section-lead"><span class="nw">報告革命を作っているカノエは、</span><span class="nw">ハウスクリーニングの会社です。</span></p>
-            <p class="flow-note">人名・お客様名などは、架空のものに置き換えています。</p>
-          </div>
-
-          <ol class="flow-map reveal" aria-label="報告革命での情報の流れ">
-            <li>
-              <a href="#flow-tell">
-                <span class="flow-map-icon flow-map-num" aria-hidden="true">01</span>
-                <b>伝わる</b><small><span class="nw">確認・完了が</span><span class="nw">分かる</span></small>
-              </a>
-            </li>
-            <li>
-              <a href="#flow-gather">
-                <span class="flow-map-icon flow-map-num" aria-hidden="true">02</span>
-                <b>集まる</b><small>写真が1か所に</small>
-              </a>
-            </li>
-            <li>
-              <a href="#flow-keep">
-                <span class="flow-map-icon flow-map-num" aria-hidden="true">03</span>
-                <b>残る</b><small><span class="nw">コツが</span><span class="nw">会社に残る</span></small>
-              </a>
-            </li>
-          </ol>
-
-          <!-- 01 伝わる：掲示板・タスク・期限切れのお知らせ -->
-          <article class="flow-block flow-tell reveal" id="flow-tell" aria-labelledby="flow-tell-title">
-            <div class="flow-text">
-              <p class="feature-step"><span>01</span>伝わる</p>
-              <h3 id="flow-tell-title"><span class="nw">お知らせとお願いが</span><span class="nw">届いたかを</span><br /><span class="nw">アプリの中で</span><span class="nw">確かめられます</span></h3>
-              <p><span class="nw">お知らせは掲示板、</span><span class="nw">お願いはタスクで出します。</span><span class="nw">出すと、</span><span class="nw">相手のスマホに通知が届きます。</span></p>
-              <p class="flow-example">たとえば金曜の朝に、日曜の車の出庫時間を掲示板で出します。土曜の夕方に開くと、まだの2人の名前が出ています。その2人にだけ連絡すれば済みます。</p>
-            </div>
-            <ol class="tell-list">
-              <li class="tell-item">
-                <figure class="phone">
-                  <div class="phone-screen">
-                    <div class="status-bar" aria-hidden="true"><span>9:41</span><i></i></div>
-                    <img
-                      src="./assets/screens/flow-bulletin.webp"
-                      alt="掲示板の画面。車両の出庫についてのお知らせに、確認済み3人・まだ2人と、確認した人の名前が表示されている"
-                      width="780"
-                      height="1688"
-                      loading="lazy"
-                    />
-                  </div>
-                </figure>
-                <div class="tell-text">
-                  <p class="tell-tag">掲示板</p>
-                  <h4><span class="nw">確認したかが</span><span class="nw">名前で分かる</span></h4>
-                  <p><span class="nw">「確認しました」を</span><span class="nw">押した人と、</span><span class="nw">まだの人が</span><span class="nw">ひと目で分かります。</span></p>
-                </div>
-              </li>
-              <li class="tell-item">
-                <figure class="phone">
-                  <div class="phone-screen">
-                    <div class="status-bar" aria-hidden="true"><span>9:41</span><i></i></div>
-                    <img
-                      src="./assets/screens/flow-task.webp"
-                      alt="タスクの画面。入金確認のお願いに、期限と担当者、担当者がまだ完了していないことが表示されている"
-                      width="780"
-                      height="1688"
-                      loading="lazy"
-                    />
-                  </div>
-                </figure>
-                <div class="tell-text">
-                  <p class="tell-tag">タスク</p>
-                  <h4><span class="nw">終わったかが</span><span class="nw">担当ごとに</span><span class="nw">分かる</span></h4>
-                  <p><span class="nw">担当と期限をつけて</span><span class="nw">頼めます。</span><span class="nw">終わると</span><span class="nw">表示が変わり、</span><span class="nw">頼んだ人に</span><span class="nw">通知が届きます。</span></p>
-                </div>
-              </li>
-              <li class="tell-item">
-                <figure class="phone">
-                  <div class="phone-screen">
-                    <div class="status-bar" aria-hidden="true"><span>9:41</span><i></i></div>
-                    <img
-                      src="./assets/screens/flow-overdue.webp"
-                      alt="期限切れのお知らせ。期限を過ぎたタスクと掲示板が2件あり、まだ確認・完了していない人数が画面の真ん中に表示されている"
-                      width="780"
-                      height="1688"
-                      loading="lazy"
-                    />
-                  </div>
-                </figure>
-                <div class="tell-text">
-                  <p class="tell-tag">期限切れのお知らせ</p>
-                  <h4><span class="nw">期限を過ぎたら</span><span class="nw">画面の真ん中に</span><span class="nw">出る</span></h4>
-                  <p><span class="nw">期限を過ぎても</span><span class="nw">まだの人がいると、</span><span class="nw">アプリを</span><span class="nw">開いたときに</span><span class="nw">知らせが出ます。</span><span class="nw">まだの本人にも、</span><span class="nw">出した人にも出ます。</span></p>
-                </div>
-              </li>
-            </ol>
-          </article>
-
-          <!-- 02 集まる：画像一覧 -->
-          <article class="flow-block reveal" id="flow-gather" aria-labelledby="flow-gather-title">
-            <div class="flow-text">
-              <p class="feature-step"><span>02</span>集まる</p>
-              <h3 id="flow-gather-title"><span class="nw">現場の写真が</span><span class="nw">1か所に集まります</span></h3>
-              <p>投稿された写真は画像一覧に月ごとに並びます。押すと、その写真の報告が開きます。トークをさかのぼって探す必要はありません。</p>
-              <p class="flow-example">たとえばお客様に先月の作業のことを聞かれても、画像一覧からその日の報告にたどれます。</p>
-            </div>
-            <div class="flow-visual">
-              <figure class="browser">
-                <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>app.hokokukakumei.com/gallery</span></div>
-                <img
-                  src="./assets/screens/flow-gallery-pc.webp"
-                  alt="画像一覧の画面（パソコン）。エアコンや洗濯機の分解洗浄、マットレス、床などの現場写真が、投稿した人と日付つきでグリッドに並んでいる"
-                  width="1600"
-                  height="1000"
-                  loading="lazy"
-                />
-              </figure>
-              <figure class="phone flow-phone">
-                <div class="phone-screen">
-                  <div class="status-bar" aria-hidden="true"><span>9:41</span><i></i></div>
-                  <img
-                    src="./assets/screens/flow-gallery.webp"
-                    alt="スマホで見た画像一覧。洗濯槽の洗浄前と洗浄後の写真などが3列で並んでいる"
-                    width="780"
-                    height="1688"
-                    loading="lazy"
-                  />
-                </div>
-              </figure>
-            </div>
-          </article>
-
-          <!-- 03 残る：ノウハウ -->
-          <article class="flow-block flow-block-reverse reveal" id="flow-keep" aria-labelledby="flow-keep-title">
-            <div class="flow-text">
-              <p class="feature-step"><span>03</span>残る</p>
-              <h3 id="flow-keep-title"><span class="nw">現場のコツを</span><span class="nw">会社のノウハウとして</span><span class="nw">残せます</span></h3>
-              <p>役に立った報告は、ノウハウに保存できます。手順や動画のマニュアルも写真・動画つきでまとめられるので、新しく入った人も自分で見返せます。</p>
-            </div>
-            <div class="flow-visual">
-              <figure class="browser">
-                <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>app.hokokukakumei.com/knowledge</span></div>
-                <img
-                  src="./assets/screens/flow-knowledge-pc.webp"
-                  alt="ノウハウの画面（パソコン）。施工マニュアルの動画、作業動画、洗剤の使い方などのノウハウが、写真や動画のサムネイルつきのカードで並んでいる"
-                  width="1600"
-                  height="1000"
-                  loading="lazy"
-                />
-              </figure>
-              <figure class="phone flow-phone">
-                <div class="phone-screen">
-                  <div class="status-bar" aria-hidden="true"><span>9:41</span><i></i></div>
-                  <img
-                    src="./assets/screens/flow-knowledge.webp"
-                    alt="スマホで見たノウハウ。追い焚き配管洗浄の施工マニュアルに、再生できる動画と手順が載っている"
-                    width="780"
-                    height="1688"
-                    loading="lazy"
-                  />
-                </div>
-              </figure>
-            </div>
-          </article>
-
-          <div class="flow-cta reveal">
-            <p class="flow-cta-lead"><span class="nw">この画面を、</span><span class="nw">御社の使い方に合わせて</span><span class="nw">お見せします。</span></p>
-            <a
-              class="btn btn-line btn-lg"
-              href="https://lin.ee/RuumZrp"
-              target="_blank"
-              rel="noopener"
-              data-line-cta="flow"
-            >
-              <svg class="icon-chat" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat" /></svg>
-              LINEで無料デモを頼む
+      <!-- 10. 中間 CTA（ブランド色）：カノエくん（今の LP で使っているスタンプの静止画） -->
+      <section class="cta-band" id="free" data-section="cta-band" aria-labelledby="free-title">
+        <div class="container cta-band-inner">
+          <img class="cta-band-chara" src="./assets/stamp-kanoe-sugoi-still.webp" alt="" width="228" height="270" loading="lazy" />
+          <div class="cta-band-copy reveal">
+            <p class="eyebrow eyebrow-light">FREE PLAN</p>
+            <h2 id="free-title"><span class="nw">まずは0円で、</span><span class="nw">次のお知らせから</span></h2>
+            <p>申し込んで、届いたメールから会社をつくるだけ。スタッフは管理画面から招待できます。</p>
+            <a class="btn btn-cta btn-lg" href="https://app.hokokukakumei.com/signup" data-cta="middle">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-cta" /></svg>
+              無料ではじめる
               <svg class="icon-arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow" /></svg>
             </a>
-            <p class="cta-note">オンラインで30分、無料でご案内します。</p>
+            <p class="cta-note cta-note-light"><span class="nw">人数の制限なし。</span><span class="nw">クレジットカードの</span><span class="nw">登録はいりません。</span></p>
+            <p class="line-note"><span class="nw">画面の説明を</span><span class="nw">聞いてから決めたい方は</span><a href="https://lin.ee/RuumZrp" target="_blank" rel="noopener" data-line-cta="middle">LINEで相談する（無料）</a></p>
           </div>
         </div>
       </section>
 
-      <!-- スタッフの使い方 -->
-      <section class="section how" id="how" aria-labelledby="how-title">
+      <!-- 11. 強み・開発の背景（淡い色 → 白） -->
+      <section class="section strengths" id="strengths" data-section="strengths" aria-labelledby="strengths-title">
         <div class="container">
           <div class="section-head reveal">
-            <p class="eyebrow">スタッフの使い方</p>
-            <h2 id="how-title"><span class="nw">スタッフは</span><span class="nw">写真を撮って</span><br /><span class="nw">ひと言書くだけです</span></h2>
+            <p class="eyebrow">STRENGTH</p>
+            <h2 id="strengths-title"><span class="nw">現場の会社が、</span><span class="nw">自分たちのために</span><span class="nw">作りました</span></h2>
           </div>
-
-          <article class="feature reveal">
-            <div class="feature-text">
-              <p class="feature-step"><span>01</span></p>
-              <h3><span class="nw">写真とひと言で</span><span class="nw">報告できます</span></h3>
-              <p>日報のひな形を会社で決めておけるので、書くことに迷いません。</p>
-            </div>
-            <div class="feature-visual">
-              <figure class="phone">
-                <div class="phone-screen">
-                  <div class="status-bar" aria-hidden="true"><span>9:41</span><i></i></div>
-                  <img
-                    src="./assets/screens/composer.webp"
-                    alt="日報のひな形に書き込み、写真を添付している投稿画面"
-                    width="780"
-                    height="1688"
-                    loading="lazy"
-                  />
-                </div>
-              </figure>
-            </div>
-          </article>
-
-          <article class="feature feature-reverse reveal">
-            <div class="feature-text">
-              <p class="feature-step"><span>02</span></p>
-              <h3><span class="nw">返事は</span><span class="nw">スタンプひとつで</span><span class="nw">済みます</span></h3>
-              <p>返事が返ってくると、見てもらえたことがスタッフに伝わります。</p>
-            </div>
-            <div class="feature-visual phone-pair">
-              <figure class="phone">
-                <div class="phone-screen">
-                  <div class="status-bar" aria-hidden="true"><span>9:41</span><i></i></div>
-                  <img
-                    src="./assets/screens/reply.webp"
-                    alt="オーナーがスタンプとコメントで日報に返事をしている画面"
-                    width="780"
-                    height="1688"
-                    loading="lazy"
-                  />
-                </div>
-              </figure>
-              <figure class="phone phone-back">
-                <div class="phone-screen">
-                  <div class="status-bar" aria-hidden="true"><span>9:41</span><i></i></div>
-                  <img
-                    src="./assets/screens/stamps.webp"
-                    alt="返事に使うスタンプを選ぶ画面"
-                    width="780"
-                    height="1688"
-                    loading="lazy"
-                  />
-                </div>
-              </figure>
-            </div>
-          </article>
-
-          <article class="feature reveal">
-            <div class="feature-text">
-              <p class="feature-step"><span>03</span></p>
-              <h3><span class="nw">頑張りに</span><span class="nw">気づけます</span></h3>
-              <p>投稿の数はランキングで見えます。メダルやサンクスカードで、お礼も伝えられます。</p>
-            </div>
-            <div class="feature-visual">
-              <figure class="phone">
-                <div class="phone-screen">
-                  <div class="status-bar" aria-hidden="true"><span>9:41</span><i></i></div>
-                  <img
-                    src="./assets/screens/ranking.webp"
-                    alt="スタッフごとの今月の投稿数ランキング画面"
-                    width="780"
-                    height="1688"
-                    loading="lazy"
-                  />
-                </div>
-              </figure>
-            </div>
-          </article>
+          <ul class="formula reveal" aria-label="報告革命を支える3つのこと">
+            <li>ハウスクリーニングの現場</li><li class="formula-x" aria-hidden="true">×</li><li>毎日の自社運用</li><li class="formula-x" aria-hidden="true">×</li><li>AI連携</li>
+          </ul>
+          <ul class="grid-3">
+            <li class="card reveal"><p class="strength-num">STRENGTH 01</p><h3>パソコンを持たないスタッフ向け</h3><p>写真を撮ってひと言書けば報告になります。投稿・確認・返事まで、すべてスマホだけで使えます。</p><p class="strength-fact">iPhone・Androidのアプリと、パソコンのブラウザで使えます</p></li>
+            <li class="card reveal"><p class="strength-num">STRENGTH 02</p><h3>毎日使いながら直しています</h3><p>開発した株式会社カノエのハウスクリーニングの現場で、毎日の報告・連絡に使っています。使いにくいところは、現場の声で直します。</p><p class="strength-fact"><a href="https://www.youtube.com/watch?v=Fr8tt8u1sz8&amp;t=1134s" target="_blank" rel="noopener" data-video-link="ax">株式会社AXのYouTubeで、社内での使い方が紹介されました（18:54〜）</a></p></li>
+            <li class="card reveal"><p class="strength-num">STRENGTH 03</p><h3>AIとつなげて、まとめを任せる</h3><p>Claude Code・Codex などのAIから、報告・タスク・掲示板を読み書きできます。週の報告のまとめや、タスクの洗い出しを頼めます。</p><p class="strength-fact">AI連携はフリープランでも使えます</p></li>
+          </ul>
         </div>
       </section>
 
-      <!-- スタッフの個人LINEから分ける -->
-      <section class="section benefits privacy" id="privacy" aria-labelledby="privacy-title">
+      <!-- 12. 使う人ごと（淡い色） -->
+      <section class="section benefits" id="benefits" data-section="benefits" aria-labelledby="benefits-title">
         <div class="container">
           <div class="section-head reveal">
-            <p class="eyebrow">スタッフにとっても</p>
-            <h2 id="privacy-title"><span class="nw">仕事の連絡を</span><br class="pc-only" /><span class="nw">スタッフの</span><span class="nw">個人のLINEから</span><span class="nw">分けられます</span></h2>
+            <p class="eyebrow">FOR TEAM</p>
+            <h2 id="benefits-title"><span class="nw">使う人ごとに</span><span class="nw">楽になる場面が</span><span class="nw">あります</span></h2>
           </div>
-          <div class="benefit-grid">
-            <article class="benefit reveal">
-              <span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-chat" /></svg></span>
-              <h3>個人の連絡先を教え合わずに済みます</h3>
-              <p>1対1のやりとりは報告革命のDMで。個人のLINEや電話番号の交換は要りません。</p>
+          <ul class="grid-3">
+            <li class="card reveal"><h3>社長・店長</h3><ul class="check-list"><li>まだ確認していない人にだけ声をかけられる</li><li>頼んだことの完了が担当ごとに分かる</li><li>現場の写真で仕上がりを確かめられる</li></ul></li>
+            <li class="card reveal"><h3>スタッフ</h3><ul class="check-list"><li>写真を撮ってひと言で報告できる</li><li>個人のLINEや電話番号を交換しなくてよい</li><li>スタンプ・コメント・メダルで返事が届く</li></ul></li>
+            <li class="card reveal"><h3>事務・管理</h3><ul class="check-list"><li>引き継ぎボードで事務所の申し送りを残せる</li><li>期限切れの掲示・タスクを自動でお知らせ</li><li>スタッフの招待・退職の手続きが管理画面でできる</li></ul></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 13. 料金（ブランド色）：数字はアプリの src/lib/plans.ts・管理画面の「料金プラン」・利用規約 第4〜6条と同じ -->
+      <section class="section price" id="price" data-section="price" aria-labelledby="price-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="eyebrow eyebrow-light">PRICE</p>
+            <h2 id="price-title"><span class="nw">0円ではじめて、</span><span class="nw">必要になったらプロへ</span></h2>
+          </div>
+          <div class="plan-grid">
+            <article class="plan plan-featured reveal">
+              <p class="plan-badge">まずはここから</p>
+              <h3>フリープラン</h3>
+              <p class="plan-for">すべての機能を0円で使えます</p>
+              <p class="plan-price"><span>月額</span><b>0</b><span>円</span></p>
+              <p class="plan-tax">人数の制限なし</p>
+              <ul class="check-list"><li>掲示板・タスク・日報・引き継ぎボード・DM・AI連携</li><li>保存容量は会社で5GB</li><li>iPhone・Androidのアプリとブラウザ</li></ul>
             </article>
-            <article class="benefit reveal">
-              <span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-bolt" /></svg></span>
-              <h3>通知は種類ごとに切り替えられます</h3>
-              <p>DM・タスク・掲示板などの通知を、スタッフが自分でオン・オフできます。</p>
-            </article>
-            <article class="benefit reveal">
-              <span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-shield" /></svg></span>
-              <h3>通知に仕事の中身を出しません</h3>
-              <p>スマホの通知には、DMや投稿の本文を出しません。</p>
-            </article>
-            <article class="benefit reveal">
-              <span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-person" /></svg></span>
-              <h3>辞めた人はログインできなくなります</h3>
-              <p>管理者がアカウントを無効にすると、その人はログインできなくなります。</p>
+            <article class="plan reveal">
+              <h3>プロプラン</h3>
+              <p class="plan-for">保存容量と通知を増やしたい会社に</p>
+              <p class="plan-price"><span>1人 月額</span><b>550</b><span>円</span></p>
+              <p class="plan-tax">税込</p>
+              <ul class="check-list"><li>保存容量は1人10GB×人数</li><li>すべての種類の通知をメールでも受け取れる</li><li>チャットでのサポート</li></ul>
             </article>
           </div>
-        </div>
-      </section>
-
-      <!-- 作った会社と動画 -->
-      <section class="section video" id="video" aria-labelledby="video-title">
-        <div class="container">
-          <div class="section-head reveal">
-            <p class="eyebrow">作っている会社</p>
-            <h2 id="video-title"><span class="nw">ハウスクリーニングの</span><span class="nw">会社が</span><br class="pc-only" /><span class="nw">自分たちのために</span><span class="nw">作りました</span></h2>
-          </div>
-          <!-- 出どころ：株式会社AXの動画 20:27ごろのオーナーの話 -->
-          <p class="video-story reveal">株式会社カノエは、ハウスクリーニングの会社です。報告革命を作る前は、仕事の連絡はグループLINEが中心で、日報もありませんでした。スタッフが増えて情報を共有しにくくなり、自分たちで報告革命を作りました。今も毎日使っています。</p>
-          <p class="video-intro reveal"><span class="nw">株式会社AXのYouTubeで、</span><span class="nw">カノエでの使い方が</span><span class="nw">紹介されました。</span><span class="nw"><strong>18:54〜25:26</strong> が</span><span class="nw">報告革命の場面です。</span></p>
-          <figure class="video-box reveal">
-            <div class="video-frame" data-youtube="Fr8tt8u1sz8" data-start="1134" data-title="採用ゼロで売上2倍｜ PC苦手な中小企業社長がAIで予約・集客を自動化した全手順">
-              <button type="button" class="video-play" aria-label="動画を再生する（18:54の報告革命の場面から）">
-                <img src="https://i.ytimg.com/vi_webp/Fr8tt8u1sz8/maxresdefault.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" />
-                <span class="video-play-icon" aria-hidden="true"></span>
-                <span class="video-badge"><b>18:54〜</b>報告革命の場面から再生</span>
-              </button>
-            </div>
-            <figcaption>
-              <span class="video-source">出典：株式会社AXのYouTube</span>
-              <a href="https://www.youtube.com/watch?v=Fr8tt8u1sz8&amp;t=1134s" target="_blank" rel="noopener">YouTubeで見る（18:54から）</a>
-            </figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <!-- 業種別の例 -->
-      <section class="section cases" id="cases" aria-labelledby="cases-title">
-        <div class="container">
-          <div class="section-head reveal">
-            <p class="eyebrow">業種別の使い方</p>
-            <h2 id="cases-title"><span class="nw">業種ごとに</span><br /><span class="nw">こんな報告が届きます</span></h2>
-          </div>
-          <div class="case-tabs" role="tablist" aria-label="業種を選ぶ" data-case-tabs>
-            <button type="button" role="tab" id="tab-seitai" aria-controls="case-seitai" aria-selected="true">整体・マッサージ</button>
-            <button type="button" role="tab" id="tab-nail" aria-controls="case-nail" aria-selected="false" tabindex="-1">ネイルサロン</button>
-            <button type="button" role="tab" id="tab-hair" aria-controls="case-hair" aria-selected="false" tabindex="-1">美容室</button>
-            <button type="button" role="tab" id="tab-cleaning" aria-controls="case-cleaning" aria-selected="false" tabindex="-1">ハウスクリーニング</button>
-            <button type="button" role="tab" id="tab-repair" aria-controls="case-repair" aria-selected="false" tabindex="-1">リペア</button>
-            <button type="button" role="tab" id="tab-restaurant" aria-controls="case-restaurant" aria-selected="false" tabindex="-1">飲食店</button>
-          </div>
-          <p class="cases-note">画面は架空のデータでつくった表示例です。</p>
-
-          <div class="case-panel" id="case-seitai" role="tabpanel" aria-labelledby="tab-seitai" tabindex="0">
-            <div class="case-text">
-              <h3><span class="nw">施術の様子と</span><br /><span class="nw">お客様の声が分かる</span></h3>
-              <ul class="check-list">
-                <li>施術人数・新規数・次回予約の状況</li>
-                <li>「楽になった」などのお客様の声</li>
-                <li>タオルや備品の在庫、院内の気づき</li>
-              </ul>
-            </div>
-            <div class="case-shot">
-              <img src="./assets/cases/seitai.webp" alt="整体院スタッフの日報。施術人数と次回予約、お客様の声を写真つきで報告している" width="780" height="1860" loading="lazy" />
-            </div>
-          </div>
-          <div class="case-panel" id="case-nail" role="tabpanel" aria-labelledby="tab-nail" tabindex="0" hidden>
-            <div class="case-text">
-              <h3><span class="nw">仕上がりの写真が</span><br /><span class="nw">お店にたまっていく</span></h3>
-              <ul class="check-list">
-                <li>デザインの仕上がり写真とお客様の反応</li>
-                <li>次回のご要望やリピートの見込み</li>
-                <li>SNSに載せたい作品のストック</li>
-              </ul>
-            </div>
-            <div class="case-shot">
-              <img src="./assets/cases/nail.webp" alt="ネイリストが仕上がりの写真とお客様の声を報告し、オーナーがコメントしている投稿" width="780" height="1696" loading="lazy" />
-            </div>
-          </div>
-          <div class="case-panel" id="case-hair" role="tabpanel" aria-labelledby="tab-hair" tabindex="0" hidden>
-            <div class="case-text">
-              <h3><span class="nw">カウンセリングと</span><br /><span class="nw">提案の様子が見える</span></h3>
-              <ul class="check-list">
-                <li>カラーやスタイルの仕上がり</li>
-                <li>メニュー提案・追加の成功例</li>
-                <li>新規のお客様の反応と次回予約</li>
-              </ul>
-            </div>
-            <div class="case-shot">
-              <img src="./assets/cases/hair.webp" alt="美容師がカラーの仕上がり写真と追加提案の成功を報告している投稿" width="780" height="1707" loading="lazy" />
-            </div>
-          </div>
-          <div class="case-panel" id="case-cleaning" role="tabpanel" aria-labelledby="tab-cleaning" tabindex="0" hidden>
-            <div class="case-text">
-              <h3><span class="nw">作業前後の写真で</span><br /><span class="nw">仕上がりが分かる</span></h3>
-              <ul class="check-list">
-                <li>作業前後の写真つき完了報告</li>
-                <li>お客様の反応と追加のご依頼</li>
-                <li>次回訪問時の注意点の共有</li>
-              </ul>
-            </div>
-            <div class="case-shot">
-              <img src="./assets/cases/cleaning.webp" alt="ハウスクリーニングのスタッフが、シンクの作業前後の写真で完了報告している投稿" width="780" height="1654" loading="lazy" />
-            </div>
-          </div>
-          <div class="case-panel" id="case-repair" role="tabpanel" aria-labelledby="tab-repair" tabindex="0" hidden>
-            <div class="case-text">
-              <h3><span class="nw">直行直帰の現場も</span><br /><span class="nw">仕上がりまで</span><span class="nw">確かめられる</span></h3>
-              <ul class="check-list">
-                <li>補修後の写真と作業内容</li>
-                <li>お客様・管理会社への報告状況</li>
-                <li>使った材料や次回の段取り</li>
-              </ul>
-            </div>
-            <div class="case-shot">
-              <img src="./assets/cases/repair.webp" alt="リペア職人がフローリングのキズ補修の完了を写真つきで報告している投稿" width="780" height="1920" loading="lazy" />
-            </div>
-          </div>
-          <div class="case-panel" id="case-restaurant" role="tabpanel" aria-labelledby="tab-restaurant" tabindex="0" hidden>
-            <div class="case-text">
-              <h3><span class="nw">開店前の準備から</span><br /><span class="nw">売り切れまで</span><span class="nw">共有できる</span></h3>
-              <ul class="check-list">
-                <li>仕込み・衛生チェックの完了報告</li>
-                <li>おすすめや売り切れの共有</li>
-                <li>クレームやヒヤリハットの早めの共有</li>
-              </ul>
-            </div>
-            <div class="case-shot">
-              <img src="./assets/cases/restaurant.webp" alt="飲食店スタッフが開店前の仕込み完了と売り切れの見込みを報告している投稿" width="780" height="1794" loading="lazy" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 料金 -->
-      <section class="section price" id="price" aria-labelledby="price-title">
-        <div class="container">
-          <div class="section-head reveal">
-            <p class="eyebrow">料金</p>
-            <h2 id="price-title"><span class="nw">料金は</span><span class="nw">使う人数分だけです</span></h2>
-          </div>
-          <div class="price-card reveal">
-            <div class="price-main">
-              <p class="price-label">1アカウントあたり</p>
-              <p class="price-value"><span>月額</span><b>550</b><span>円</span></p>
-              <p class="price-tax">税込・1日あたり約18円</p>
-            </div>
-            <ul class="price-examples" aria-label="人数別の月額料金の例">
-              <li><span>10名なら</span><b>5,500<small>円／月</small></b></li>
-              <li><span>20名なら</span><b>11,000<small>円／月</small></b></li>
-              <li><span>30名なら</span><b>16,500<small>円／月</small></b></li>
-            </ul>
-            <p class="price-note">初期費用・契約条件はLINEでご案内します。</p>
-          </div>
-          <div class="price-cta reveal">
-            <a
-              class="btn btn-line btn-lg"
-              href="https://lin.ee/RuumZrp"
-              target="_blank"
-              rel="noopener"
-              data-line-cta="price"
-            >
-              <svg class="icon-chat" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat" /></svg>
-              LINEで料金と初期費用を聞く
+          <p class="price-footnote reveal">保存容量は、写真・動画・書類の合計です。分析・人事評価などのプロ機能は、いまはフリープランでも使えます（プロプランだけの機能にするときは、3か月前にお知らせします）。オプションで、保存容量の追加（100GBごとに月1,100円・税込）と導入支援パック（55,000円・税込）を申し込めます。12か月だれも使っていないフリープランの会社は、事前にお知らせしたうえで削除することがあります（<a href="https://app.hokokukakumei.com/legal/terms" target="_blank" rel="noopener">利用規約</a> 第11条）。</p>
+          <div class="price-cta">
+            <a class="btn btn-cta btn-lg" href="https://app.hokokukakumei.com/signup" data-cta="price">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-cta" /></svg>
+              無料ではじめる
               <svg class="icon-arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow" /></svg>
             </a>
-            <p class="cta-note">料金だけのご相談も歓迎です。</p>
+            <p class="line-note"><span class="nw">プロプラン・オプションの</span><span class="nw">お申し込みとご相談は</span><a href="https://lin.ee/RuumZrp" target="_blank" rel="noopener" data-line-cta="price">LINEで相談する</a></p>
           </div>
         </div>
       </section>
 
-      <!-- はじめ方 -->
-      <section class="section steps" id="steps" aria-labelledby="steps-title">
+      <!-- 14. 活用例（淡い色）：導入事例が無いあいだは仮の活用例。data-placeholder・「活用例」・「準備中」を外さず、結果に数字を書かない -->
+      <section class="section cases" id="cases" data-section="cases" data-placeholder aria-labelledby="cases-title">
         <div class="container">
           <div class="section-head reveal">
-            <p class="eyebrow">はじめ方</p>
-            <h2 id="steps-title"><span class="nw">LINEでひと言</span><span class="nw">送るところから</span><br /><span class="nw">始められます</span></h2>
+            <p class="eyebrow">CASES</p>
+            <h2 id="cases-title"><span class="nw">業種ごとに、</span><span class="nw">こんな使い方が</span><span class="nw">できます</span></h2>
           </div>
-          <ol class="step-list">
-            <li class="reveal">
-              <span class="step-num" aria-hidden="true">1</span>
-              <h3>LINEで友だち追加する</h3>
-              <p><span class="nw">「画面を見たい」と</span><span class="nw">ひと言送ってください。</span></p>
+          <ul class="grid-3">
+            <li class="card case reveal">
+              <div class="case-photo"><img src="./assets/cases/cleaning.webp" alt="ハウスクリーニングのスタッフが、シンクの作業前後の写真で完了報告している投稿（架空のデータ）" width="780" height="1654" loading="lazy" /></div>
+              <div class="case-body">
+                <p class="placeholder-tag">活用例</p>
+                <p class="case-meta">ハウスクリーニング・直行直帰のスタッフ</p>
+                <h3>作業前後の写真で、仕上がりを確かめる</h3>
+                <dl><div><dt>使う前</dt><dd>完了の写真がグループLINEに流れ、仕上がりをあとから見返せない</dd></div><div><dt>使い方</dt><dd>作業前後の写真つきで完了を報告。次回の注意点はコメントで残す</dd></div></dl>
+              </div>
             </li>
-            <li class="reveal">
-              <span class="step-num" aria-hidden="true">2</span>
-              <h3>オンラインで画面を見る</h3>
-              <p><span class="nw">無料のデモ（30分）で、</span><span class="nw">実際の画面と</span><span class="nw">移し方をご案内します。</span></p>
+            <li class="card case reveal">
+              <div class="case-photo"><img src="./assets/cases/restaurant.webp" alt="飲食店スタッフが開店前の仕込み完了と売り切れの見込みを報告している投稿（架空のデータ）" width="780" height="1794" loading="lazy" /></div>
+              <div class="case-body">
+                <p class="placeholder-tag">活用例</p>
+                <p class="case-meta">飲食店・アルバイトが多いお店</p>
+                <h3>シフトが替わっても、連絡を全員に届ける</h3>
+                <dl><div><dt>使う前</dt><dd>シフトの入れ替わりで、連絡事項が全員に届いたか分からない</dd></div><div><dt>使い方</dt><dd>衛生や仕込みのお知らせを掲示板に出し、まだの人にだけ声をかける</dd></div></dl>
+              </div>
             </li>
-            <li class="reveal">
-              <span class="step-num" aria-hidden="true">3</span>
-              <h3>スタッフを招待して始める</h3>
-              <p><span class="nw">招待メールを送ると、</span><span class="nw">スタッフは自分のスマホから</span><span class="nw">ログインできます。</span><span class="nw">立ち上げもサポートします。</span></p>
-            </li>
-          </ol>
-          <p class="steps-note reveal"><span class="nw">最初は日報や報告だけを移し、</span><span class="nw">慣れてからお知らせやお願いを移す</span><span class="nw">進め方もできます。</span></p>
-          <div class="steps-app reveal">
-            <h3><span class="nw">アプリは</span><span class="nw">iPhone・Androidの</span><span class="nw">両方にあります</span></h3>
-            <div class="store-links">
-              <a
-                class="store-link"
-                href="https://apps.apple.com/jp/app/%E5%A0%B1%E5%91%8A%E9%9D%A9%E5%91%BD/id6804531486"
-                target="_blank"
-                rel="noopener"
-              >
-                <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-phone" /></svg>
-                <span><small>iPhone版</small>App Storeで見る</span>
-              </a>
-              <a
-                class="store-link"
-                href="https://play.google.com/store/apps/details?id=jp.co.kanoe.houkokukakumei"
-                target="_blank"
-                rel="noopener"
-              >
-                <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-phone" /></svg>
-                <span><small>Android版</small>Google Playで見る</span>
-              </a>
-            </div>
-            <p class="small-note"><span class="nw">ご利用には、</span><span class="nw">導入企業のアカウントが必要です。</span><span class="nw">パソコンのブラウザからも使えます。</span></p>
-          </div>
-        </div>
-      </section>
-
-      <!-- よくある質問（構造化データ FAQPage と同じ文） -->
-      <section class="section faq" id="faq" aria-labelledby="faq-title">
-        <div class="container faq-inner">
-          <div class="section-head reveal">
-            <p class="eyebrow">よくあるご質問</p>
-            <h2 id="faq-title"><span class="nw">導入の前に</span><span class="nw">よくいただく質問です</span></h2>
-          </div>
-          <div class="faq-list">
-            <details class="reveal">
-              <summary>LINEと何が違うのですか？</summary>
-              <p>グループLINEは、仕事の連絡も雑談も同じトークに流れていきます。既読は人数で出るので、まだ読んでいない人がだれかは分かりません。報告革命は仕事専用で、報告はタイムライン、全員へのお知らせは掲示板、お願いはタスクに分けて残せます。お知らせは「確認しました」を押した人とまだの人が名前で分かり、お願いは終わったかどうかが担当ごとに分かります。</p>
-            </details>
-            <details class="reveal">
-              <summary><span class="nw">連絡を読んだか、</span><span class="nw">お願いが終わったかを</span><span class="nw">確かめられますか？</span></summary>
-              <p>はい。掲示板のお知らせは、「確認しました」を押した人とまだの人が名前で分かります。タスクは、担当者ごとに完了したかが分かります。期限を過ぎてもまだの人がいると、アプリを開いたときに、本人と出した人の両方にお知らせが出ます。</p>
-            </details>
-            <details class="reveal">
-              <summary><span class="nw">スマホに通知は</span><span class="nw">届きますか？</span></summary>
-              <p>はい。スマホの通知を許可していれば、掲示板の確認のお願い、タスクの依頼と完了、DM、コメントなどが通知で届きます。どの通知を受け取るかは、スタッフが種類ごとに選べます。</p>
-            </details>
-            <details class="reveal">
-              <summary><span class="nw">ITが苦手なスタッフでも</span><span class="nw">使えますか？</span></summary>
-              <p>写真を撮ってひと言書けば、報告になります。日報のひな形を会社で用意できるので、書くことに迷いません。LINEを使えている方なら、すぐに慣れていただけます。</p>
-            </details>
-            <details class="reveal">
-              <summary><span class="nw">パソコンがなくても</span><span class="nw">使えますか？</span></summary>
-              <p>はい。投稿・確認・返事まで、すべてスマホだけで使えます。iPhone・Androidのアプリがあり、パソコンのブラウザからも利用できます。</p>
-            </details>
-            <details class="reveal">
-              <summary><span class="nw">スタッフ個人のスマホで</span><span class="nw">使っても大丈夫ですか？</span></summary>
-              <p>はい。仕事用のアカウントで使うので、個人のLINEや電話番号を交換する必要はありません。スマホの通知には、DMや投稿の本文を出しません。</p>
-            </details>
-            <details class="reveal">
-              <summary><span class="nw">スタッフが辞めたら、</span><span class="nw">アカウントは</span><span class="nw">どうなりますか？</span></summary>
-              <p>管理者がそのスタッフのアカウントを無効にすると、その人はログインできなくなります。あとから有効に戻すこともできます。</p>
-            </details>
-            <details class="reveal">
-              <summary><span class="nw">いきなりLINEグループを</span><span class="nw">やめないといけませんか？</span></summary>
-              <p>いいえ。まずは日報や報告だけを報告革命に移し、慣れてきたらお知らせやお願いも移す、という進め方もできます。どこから移すかもご相談ください。</p>
-            </details>
-            <details class="reveal">
-              <summary><span class="nw">何人くらいの会社に</span><span class="nw">向いていますか？</span></summary>
-              <p>スタッフが7名を超えたころが、導入のタイミングです。ひとりで目を配れるのは7人くらいまでと言われ、それを超えると、グループLINEだけでは報告や連絡が回らなくなりがちです。20〜30名ほど、100名以下の会社を想定しています。いまは5名から22名の会社でご利用いただいています（2026年9月時点）。料金は使う人数分だけなので、少人数でも始めやすくなっています。</p>
-            </details>
-            <details class="reveal">
-              <summary><span class="nw">アルバイト・パートも</span><span class="nw">使えますか？</span></summary>
-              <p>使えます。短い投稿でも参加できるので、雇用形態を問わず、現場の気づきや感謝を共有できます。</p>
-            </details>
-            <details class="reveal">
-              <summary>料金はいくらですか？</summary>
-              <p>1アカウントあたり月額550円（税込）です。10名なら月5,500円です。初期費用・契約条件はLINEでご案内します。画面のご案内（30分のオンラインデモ）は無料です。</p>
-            </details>
-            <details class="reveal">
-              <summary><span class="nw">ログインの</span><span class="nw">安全対策はありますか？</span></summary>
-              <p>パスワードに加えて、スマホの認証アプリで本人確認する二段階認証を設定できます。管理者もスタッフも設定できます。</p>
-            </details>
-            <details class="reveal">
-              <summary><span class="nw">SlackやChatworkとは</span><span class="nw">何が違いますか？</span></summary>
-              <p>SlackやChatworkは、多くの機能をそなえたビジネスチャットです。報告革命は、パソコンを持たないスタッフが自分のスマホで使うことを前提に、写真とひと言の報告、お知らせの確認、お願いを中心に作っています。LINEを使えている方なら、すぐに使い始められます。</p>
-            </details>
-            <details class="reveal">
-              <summary><span class="nw">日報アプリや</span><span class="nw">社内SNSとしても</span><span class="nw">使えますか？</span></summary>
-              <p>はい。写真つきの日報を送れる<a href="/nippo-app">日報アプリ</a>としても、確認が分かる掲示板やサンクスカードのある<a href="/shanai-sns">社内SNS</a>としても使えます。</p>
-            </details>
-            <details class="reveal">
-              <summary><span class="nw">LINEで問い合わせたら、</span><span class="nw">しつこく</span><span class="nw">営業されませんか？</span></summary>
-              <p>しつこい営業は行いません。「まず画面だけ見たい」「料金だけ知りたい」といったご相談も歓迎です。</p>
-            </details>
-          </div>
-        </div>
-      </section>
-
-      <!-- 最後の問い合わせ（data-final-cta はスマホ固定ボタンの出し入れに使う） -->
-      <section class="final-cta" id="contact" aria-labelledby="contact-title" data-final-cta>
-        <div class="container final-inner reveal">
-          <div class="final-copy">
-            <p class="eyebrow eyebrow-light">お問い合わせ</p>
-            <h2 id="contact-title"><span class="nw">次の大事な</span><span class="nw">お知らせから</span><br /><span class="nw">確認した人を名前で</span><span class="nw">確かめてみませんか</span></h2>
-            <p><span class="nw">LINEで「画面を見たい」と</span><span class="nw">送るだけです。</span><span class="nw">御社の人数や使い方に合わせて、</span><span class="nw">30分のオンラインデモで</span><span class="nw">ご案内します。</span><span class="nw">しつこい営業はしません。</span></p>
-            <a
-              class="btn btn-line btn-lg"
-              href="https://lin.ee/RuumZrp"
-              target="_blank"
-              rel="noopener"
-              data-line-cta="final"
-            >
-              <svg class="icon-chat" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat" /></svg>
-              LINEで無料デモを頼む
-              <svg class="icon-arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow" /></svg>
-            </a>
-            <p class="cta-note cta-note-light"><span class="nw">デモは無料です。</span><span class="nw">料金だけのご相談も歓迎です。</span></p>
-          </div>
-          <div class="final-qr">
-            <img src="./assets/line-qr.svg" alt="報告革命のLINE公式アカウントを友だち追加するQRコード" width="168" height="168" loading="lazy" />
-            <p>パソコンでご覧の方は<br />スマホで読み取ってください</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- ブログの記事 -->
-      <section class="section reading" id="reading" aria-labelledby="reading-title">
-        <div class="container">
-          <div class="section-head reveal">
-            <p class="eyebrow">ブログで詳しく</p>
-            <h2 id="reading-title"><span class="nw">連絡と報告の</span><span class="nw">困りごとを</span><br /><span class="nw">ブログで</span><span class="nw">解説しています</span></h2>
-          </div>
-          <ul class="reading-list">
-            <li class="reveal">
-              <a href="/blog/line-gyomu-riyou">
-                <b>LINEの業務利用のリスク6つ｜禁止の前に決めたいルールと移るタイミング</b>
-              </a>
-            </li>
-            <li class="reveal">
-              <a href="/blog/line-group-shigoto-rule">
-                <b>仕事のLINEグループのルール7つ｜報告が流れる・探せない問題の対策も</b>
-              </a>
-            </li>
-            <li class="reveal">
-              <a href="/blog/kaisha-10nin-no-kabe">
-                <b>会社の10人の壁とは？社長の目が届かなくなる前に整えたい5つのこと</b>
-              </a>
-            </li>
-            <li class="reveal">
-              <a href="/blog/shuchi-tettei">
-                <b>周知徹底の方法7つ｜店舗の連絡事項が全員に伝わるお知らせの書き方と例文</b>
-              </a>
+            <li class="card case reveal">
+              <div class="case-photo"><img src="./assets/cases/hair.webp" alt="美容師がカラーの仕上がり写真と追加提案の成功を報告している投稿（架空のデータ）" width="780" height="1707" loading="lazy" /></div>
+              <div class="case-body">
+                <p class="placeholder-tag">活用例</p>
+                <p class="case-meta">美容室・スタイリストとアシスタント</p>
+                <h3>仕上がりと提案のコツを、お店で共有する</h3>
+                <dl><div><dt>使う前</dt><dd>仕上がりの写真や提案の成功例が、個人のスマホに眠っている</dd></div><div><dt>使い方</dt><dd>仕上がりと提案の成功例をタイムラインに上げ、ノウハウに保存する</dd></div></dl>
+              </div>
             </li>
           </ul>
-          <p class="reading-more reveal"><a href="/blog">ブログの記事をすべて見る</a></p>
+          <p class="cases-note">導入事例は準備中です。上は使い方の例です（画面は架空のデータです）。</p>
+        </div>
+      </section>
+
+      <!-- 15. 作っている会社（白）：代表の写真・名前は確認待ちなので会社のカードだけ（docs/lp-plan.md の足りない情報） -->
+      <section class="section company" id="company" data-section="company" aria-labelledby="company-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="eyebrow">COMPANY</p>
+            <h2 id="company-title"><span class="nw">ハウスクリーニングの</span><span class="nw">会社が</span><span class="nw">作っています</span></h2>
+          </div>
+          <div class="company-card reveal">
+            <div>
+              <p class="company-name"><a href="https://www.kanoebiz.com/" target="_blank" rel="noopener">株式会社カノエ</a></p>
+              <p class="company-text">報告革命は、ハウスクリーニングを営む株式会社カノエが、自社の現場の報告・連絡のために作ったアプリです。いまも毎日の業務で使いながら、現場の声で直しています。</p>
+              <p class="company-link"><a href="https://www.youtube.com/watch?v=Fr8tt8u1sz8&amp;t=1134s" target="_blank" rel="noopener" data-video-link="ax">株式会社AXのYouTubeで、社内での使い方が紹介されました（18:54〜25:26）</a></p>
+            </div>
+            <dl class="company-tiles">
+              <div><dt>導入している会社</dt><dd>4<small>社</small></dd></div>
+              <div><dt>アカウント</dt><dd>47<small>人</small></dd></div>
+              <div><dt>1社の人数</dt><dd>5〜22<small>名</small></dd></div>
+              <div><dt>使っている業種</dt><dd class="company-tile-text"><span class="nw">ハウス</span><span class="nw">クリーニング</span></dd></div>
+            </dl>
+          </div>
+          <p class="company-note reveal">数字は2026年9月時点の、ハウスクリーニング事業者での実績です。</p>
+        </div>
+      </section>
+
+      <!-- 16. よくある質問（白）：0円・容量・プロとの違いを先に。構造化データ（FAQPage）と同じ文 -->
+      <section class="section faq" id="faq" data-section="faq" aria-labelledby="faq-title">
+        <div class="container faq-inner">
+          <div class="section-head reveal">
+            <p class="eyebrow">FAQ</p>
+            <h2 id="faq-title"><span class="nw">始める前に</span><span class="nw">よく聞かれること</span></h2>
+          </div>
+          <div class="faq-list">
+            <details class="reveal"><summary>本当に0円で使えますか？</summary><p>はい。フリープランは0円で、人数の制限もありません。掲示板・タスク・日報・引き継ぎボード・DM・AI連携まで、すべての機能を使えます。申し込みにクレジットカードの登録はいりません。</p></details>
+            <details class="reveal"><summary>この先も0円で使えますか？</summary><p>フリープランに料金はかかりません。分析・人事評価など「プロ機能」の印がある機能は、いまはフリープランでも使えます。これをプロプランだけの機能にするときは、3か月前までにお知らせします。</p></details>
+            <details class="reveal"><summary>保存容量の5GBを超えたらどうなりますか？</summary><p>新しい写真・動画・書類を付けられなくなるだけで、今までのデータは消えません。投稿・確認・タスクはそのまま使えます。80%を超えると管理者にお知らせが出ます。容量を増やすには、プロプランにするか、容量の追加（100GBごとに月1,100円・税込）を申し込みます。</p></details>
+            <details class="reveal"><summary>フリープランとプロプランは何が違いますか？</summary><p>使える機能は同じです。違うのは保存容量（フリーは会社で5GB、プロは1人10GB×人数）、メールの通知（フリーはDM・メンション・タスクの依頼・掲示板の確認依頼・通報の5種類で、スマホの通知が届く人には送りません。プロはすべての種類）、サポート（プロはチャットで受け付け）です。プロプランは1人月額550円（税込）です。</p></details>
+            <details class="reveal"><summary>使わなくなった会社のデータはどうなりますか？</summary><p>フリープランの会社で12か月だれも使っていないときは、削除の90日前・30日前・7日前にオーナーと管理者へメールでお知らせしたうえで、削除することがあります（利用規約 第11条）。お知らせのあとに一度でも使えば、削除は取りやめます。</p></details>
+            <details class="reveal"><summary>LINEと何が違うのですか？</summary><p>グループLINEは、仕事の連絡も雑談も同じトークに流れていきます。既読は人数で出るので、まだ読んでいない人がだれかは分かりません。報告革命は仕事専用で、報告はタイムライン、全員へのお知らせは掲示板、お願いはタスクに分けて残せます。お知らせは「確認しました」を押した人とまだの人が名前で分かり、お願いは終わったかどうかが担当ごとに分かります。</p></details>
+            <details class="reveal"><summary>連絡を読んだか、お願いが終わったかを確かめられますか？</summary><p>はい。掲示板のお知らせは、「確認しました」を押した人とまだの人が名前で分かります。タスクは、担当者ごとに完了したかが分かります。期限を過ぎてもまだの人がいると、アプリを開いたときに、本人と出した人の両方にお知らせが出ます。</p></details>
+            <details class="reveal"><summary>スマホに通知は届きますか？</summary><p>はい。スマホの通知を許可していれば、掲示板の確認のお願い、タスクの依頼と完了、DM、コメントなどが通知で届きます。どの通知を受け取るかは、スタッフが種類ごとに選べます。</p></details>
+            <details class="reveal"><summary>ITが苦手なスタッフでも使えますか？</summary><p>写真を撮ってひと言書けば、報告になります。日報のひな形を会社で用意できるので、書くことに迷いません。LINEを使えている方なら、すぐに慣れていただけます。</p></details>
+            <details class="reveal"><summary>パソコンがなくても使えますか？</summary><p>はい。投稿・確認・返事まで、すべてスマホだけで使えます。iPhone・Androidのアプリがあり、パソコンのブラウザからも利用できます。</p></details>
+            <details class="reveal"><summary>スタッフ個人のスマホで使っても大丈夫ですか？</summary><p>はい。仕事用のアカウントで使うので、個人のLINEや電話番号を交換する必要はありません。スマホの通知には、DMや投稿の本文を出しません。</p></details>
+            <details class="reveal"><summary>スタッフが辞めたら、アカウントはどうなりますか？</summary><p>管理者がそのスタッフのアカウントを無効にすると、その人はログインできなくなります。あとから有効に戻すこともできます。</p></details>
+            <details class="reveal"><summary>いきなりLINEグループをやめないといけませんか？</summary><p>いいえ。まずは日報や報告だけを報告革命に移し、慣れてきたらお知らせやお願いも移す、という進め方もできます。どこから移すかは、LINEでもご相談いただけます。</p></details>
+            <details class="reveal"><summary>何人くらいの会社に向いていますか？</summary><p>スタッフが7名を超えたころが、導入のタイミングです。ひとりで目を配れるのは7人くらいまでと言われ、それを超えると、グループLINEだけでは報告や連絡が回らなくなりがちです。20〜30名ほど、100名以下の会社を想定しています。いまは5名から22名の会社でご利用いただいています（2026年9月時点）。フリープランは人数の制限がないので、少人数でも始めやすくなっています。</p></details>
+            <details class="reveal"><summary>AIとつなげられますか？</summary><p>はい。マイページの「AI連携」で鍵を発行すると、Claude Code・Codex など鍵でつなぐAIから、報告・タスク・掲示板・引き継ぎボードを、本人の権限の範囲で読み書きできます。ChatGPT・claude.ai の画面からは、まだつなげません。フリープランでも使えます。</p></details>
+            <details class="reveal"><summary>SlackやChatworkとは何が違いますか？</summary><p>SlackやChatworkは、多くの機能をそなえたビジネスチャットです。報告革命は、パソコンを持たないスタッフが自分のスマホで使うことを前提に、写真とひと言の報告、お知らせの確認、お願いを中心に作っています。LINEを使えている方なら、すぐに使い始められます。</p></details>
+            <details class="reveal"><summary>日報アプリや社内SNSとしても使えますか？</summary><p>はい。写真つきの日報を送れる<a href="/nippo-app">日報アプリ</a>としても、確認が分かる掲示板やサンクスカードのある<a href="/shanai-sns">社内SNS</a>としても使えます。</p></details>
+            <details class="reveal"><summary>ログインの安全対策はありますか？</summary><p>パスワードに加えて、スマホの認証アプリで本人確認する二段階認証を設定できます。管理者もスタッフも設定できます。</p></details>
+            <details class="reveal"><summary>申し込む前に相談できますか？</summary><p>はい。LINEで「まず画面の説明を聞きたい」「移し方を相談したい」といったご相談を受け付けています（無料）。しつこい営業は行いません。</p></details>
+          </div>
+          <div class="faq-reading reveal">
+            <p class="faq-reading-title">ブログで詳しく</p>
+            <ul>
+              <li><a href="/blog/line-gyomu-riyou">LINEの業務利用のリスク6つ｜禁止の前に決めたいルールと移るタイミング</a></li>
+              <li><a href="/blog/line-group-shigoto-rule">仕事のLINEグループのルール7つ｜報告が流れる・探せない問題の対策も</a></li>
+              <li><a href="/blog/kaisha-10nin-no-kabe">会社の10人の壁とは？社長の目が届かなくなる前に整えたい5つのこと</a></li>
+              <li><a href="/blog/shuchi-tettei">周知徹底の方法7つ｜店舗の連絡事項が全員に伝わるお知らせの書き方と例文</a></li>
+            </ul>
+            <p><a href="/blog">ブログの記事をすべて見る</a>・<a href="/nippo-app">日報アプリとして使う</a>・<a href="/shanai-sns">社内SNSとして使う</a></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 17. はじめ方（淡い色）：セルフ登録の実際の手順（アプリの /signup） -->
+      <section class="section steps" id="steps" data-section="steps" aria-labelledby="steps-title">
+        <div class="container steps-grid">
+          <div class="steps-head reveal">
+            <p class="eyebrow">FLOW</p>
+            <h2 id="steps-title"><span class="nw">かんたん</span><span class="nw"><em>3ステップ</em>で</span><br /><span class="nw">はじめられます</span></h2>
+            <p>申し込みから会社をつくるまで、メールのやりとりだけで済みます。</p>
+            <ul class="app-links" aria-label="アプリ">
+              <li><a class="btn btn-outline btn-sm" href="https://apps.apple.com/jp/app/%E5%A0%B1%E5%91%8A%E9%9D%A9%E5%91%BD/id6804531486" target="_blank" rel="noopener" data-app-link="ios">App Store</a></li>
+              <li><a class="btn btn-outline btn-sm" href="https://play.google.com/store/apps/details?id=jp.co.kanoe.houkokukakumei" target="_blank" rel="noopener" data-app-link="android">Google Play</a></li>
+            </ul>
+          </div>
+          <ol class="step-list">
+            <li class="reveal"><div class="step-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-memo" /></svg></div><div><p class="step-num">STEP 01</p><h3>申し込む</h3><p>「無料ではじめる」から、会社名・お名前・メールアドレスを入れて申し込みます。</p></div></li>
+            <li class="reveal"><div class="step-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-mail" /></svg></div><div><p class="step-num">STEP 02</p><h3>メールから会社をつくる</h3><p>届いたメールのリンクを開いて「会社を作る」を押し、パスワードを決めます。</p></div></li>
+            <li class="reveal"><div class="step-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-person" /></svg></div><div><p class="step-num">STEP 03</p><h3>スタッフを招待する</h3><p>管理画面からスタッフを招待します。スタッフはメールのリンクからパスワードを決めて、アプリで使い始めます。</p></div></li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 18. 締めの CTA（白）：ここが見えている間はスマホの固定 CTA を隠す（data-final-cta） -->
+      <section class="final-cta" id="contact" data-section="final-cta" aria-labelledby="contact-title" data-final-cta>
+        <div class="final-scatter" aria-hidden="true">
+          <img src="./assets/screens/timeline.webp" alt="" width="780" height="1688" loading="lazy" />
+          <img src="./assets/screens/flow-task.webp" alt="" width="780" height="1688" loading="lazy" />
+          <img src="./assets/screens/flow-bulletin.webp" alt="" width="780" height="1688" loading="lazy" />
+          <img src="./assets/screens/reply.webp" alt="" width="780" height="1688" loading="lazy" />
+        </div>
+        <div class="container final-inner reveal">
+          <p class="final-brand"><img src="./assets/app-icon.webp" alt="" width="64" height="64" loading="lazy" /><span>報告革命</span></p>
+          <ul class="final-tags"><li>フリープラン0円</li><li>人数の制限なし</li><li>スマホだけで使える</li></ul>
+          <h2 id="contact-title"><span class="nw">次のお知らせから、</span><br /><span class="nw">確認した人を</span><span class="nw">名前で確かめませんか</span></h2>
+          <a class="btn btn-cta btn-lg" href="https://app.hokokukakumei.com/signup" data-cta="final">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-cta" /></svg>
+            無料ではじめる
+            <svg class="icon-arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow" /></svg>
+          </a>
+          <p class="cta-note"><span class="nw">クレジットカードの</span><span class="nw">登録はいりません。</span><span class="nw">すでにお使いの方は<a href="https://app.hokokukakumei.com/login">ログイン</a></span></p>
+          <p class="line-note line-note-dark"><span class="nw">まず画面の説明を</span><span class="nw">聞きたい方は</span><a href="https://lin.ee/RuumZrp" target="_blank" rel="noopener" data-line-cta="final">LINEで相談する（無料）</a></p>
         </div>
       </section>
     </main>
@@ -1414,10 +1051,7 @@
     <footer class="site-footer">
       <div class="container footer-inner">
         <div class="footer-brand">
-          <a class="brand" href="#top">
-            <img src="./assets/app-icon.webp" alt="" width="32" height="32" loading="lazy" />
-            <span>報告革命</span>
-          </a>
+          <a class="brand" href="#top"><img src="./assets/app-icon.webp" alt="" width="36" height="36" loading="lazy" /><span>報告革命</span></a>
           <p>運営：<a href="https://www.kanoebiz.com/" target="_blank" rel="noopener">株式会社カノエ</a></p>
         </div>
         <nav class="footer-nav" aria-label="サイト情報">
@@ -1431,78 +1065,38 @@
           <a href="https://lin.ee/RuumZrp" target="_blank" rel="noopener" data-line-cta="footer">お問い合わせ（LINE）</a>
         </nav>
         <p class="copyright">© KANOE Inc.</p>
-        <p class="footer-note">「実際の画面で見る」のアプリ画面は、株式会社カノエで使っている画面です（人名・お客様名などは架空のものに置き換えています）。ページの最初にある掲示板の画面も同じです。そのほかのアプリ画面は、架空のデータを使った表示例です。</p>
-        <p class="footer-note">LINEはLINEヤフー株式会社の商標または登録商標です。そのほか、記載の会社名・製品名・サービス名は、各社の商標または登録商標です。</p>
-        <p class="footer-note">
-          このサイトは広告の効果を測るため、Meta Platforms, Inc. の計測タグ（Metaピクセル）を使い、見たページやボタンの操作の情報をMetaへ送っています。詳しくは<a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener">Metaのプライバシーポリシー</a>をご覧ください。
-        </p>
+        <div class="footer-legal">
+          <p>アプリの画面は、株式会社カノエで使っている画面と、架空のデータでつくった表示例です（人名・お客様名などは架空のものに置き換えています）。</p>
+          <p>LINEはLINEヤフー株式会社の商標または登録商標です。そのほか、記載の会社名・製品名・サービス名は、各社の商標または登録商標です。</p>
+          <p>このサイトは広告の効果を測るため、Meta Platforms, Inc. の計測タグ（Metaピクセル）を使い、見たページやボタンの操作の情報をMetaへ送っています。詳しくは<a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener">Metaのプライバシーポリシー</a>をご覧ください。</p>
+        </div>
       </div>
     </footer>
 
+    <!-- スマホの画面下の固定 CTA（959px 以下。ファーストビューと締めの CTA が見えていない間だけ出る） -->
     <div class="mobile-cta" data-mobile-cta>
-      <a
-        class="btn btn-line"
-        href="https://lin.ee/RuumZrp"
-        target="_blank"
-        rel="noopener"
-        data-line-cta="sticky"
-      >
-        <svg class="icon-chat" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat" /></svg>
-        LINEで無料デモを頼む
+      <a class="btn btn-cta" href="https://app.hokokukakumei.com/signup" data-cta="mobile">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-cta" /></svg>
+        無料ではじめる
       </a>
     </div>
 
+    <!-- アイコン（currentColor で色が変わる） -->
     <svg class="sprite" aria-hidden="true" focusable="false">
-      <symbol id="i-chat" viewBox="0 0 24 24">
-        <path fill="currentColor" d="M12 3.2c-5.5 0-10 3.6-10 8 0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5 1.1-.4 5.9-3.4 8-5.9 1.4-1.6 2-3.2 2-4.9 0-4.4-4.5-8-10-8Z" />
-      </symbol>
-      <symbol id="i-arrow" viewBox="0 0 24 24">
-        <path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
-      </symbol>
-      <symbol id="i-check" viewBox="0 0 24 24">
-        <path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5" />
-      </symbol>
-      <symbol id="i-phone" viewBox="0 0 24 24">
-        <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2" />
-        <path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10.5 18.5h3" />
-      </symbol>
-      <symbol id="i-yen" viewBox="0 0 24 24">
-        <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m7 4 5 7 5-7M12 11v9M8 12.5h8M8 16h8" />
-      </symbol>
-      <symbol id="i-eye" viewBox="0 0 24 24">
-        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
-        <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2" />
-      </symbol>
-      <symbol id="i-bolt" viewBox="0 0 24 24">
-        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12l1-8Z" />
-      </symbol>
-      <symbol id="i-shield" viewBox="0 0 24 24">
-        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 2.8 4.5 5.6v5.8c0 4.6 3.1 8.4 7.5 9.8 4.4-1.4 7.5-5.2 7.5-9.8V5.6L12 2.8Z" />
-        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m8.8 12 2.2 2.2 4.3-4.4" />
-      </symbol>
-      <symbol id="i-heart" viewBox="0 0 24 24">
-        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 20.5s-8.5-5-8.5-11A4.8 4.8 0 0 1 12 6.6a4.8 4.8 0 0 1 8.5 2.9c0 6-8.5 11-8.5 11Z" />
-      </symbol>
-      <symbol id="i-mail" viewBox="0 0 24 24">
-        <rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2" />
-        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="m3.8 6.5 8.2 6.5 8.2-6.5" />
-      </symbol>
-      <symbol id="i-camera" viewBox="0 0 24 24">
-        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 7.5h3.2L9 5h6l1.8 2.5H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1Z" />
-        <circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2" />
-      </symbol>
-      <symbol id="i-person" viewBox="0 0 24 24">
-        <circle cx="12" cy="7.5" r="4" fill="currentColor" />
-        <path fill="currentColor" d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5Z" />
-      </symbol>
-      <symbol id="i-book" viewBox="0 0 24 24">
-        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 6.5C10.2 5 7.6 4.5 4 4.5v13c3.6 0 6.2.5 8 2 1.8-1.5 4.4-2 8-2v-13c-3.6 0-6.2.5-8 2Z" />
-        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 6.5v13" />
-      </symbol>
-      <symbol id="i-board" viewBox="0 0 24 24">
-        <rect x="3.5" y="4" width="17" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2" />
-        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M7.5 8.5h9M7.5 12.5h5M9 21l3-4 3 4" />
-      </symbol>
+      <!-- CTA のアイコン（すべての CTA が #i-cta を使う）：人を足す＝会社をつくって招待する -->
+      <symbol id="i-cta" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2.2" /><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M3 20.5a7 7 0 0 1 14 0M19.5 8v6M16.5 11h6" /></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3.2c-5.5 0-10 3.6-10 8 0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5 1.1-.4 5.9-3.4 8-5.9 1.4-1.6 2-3.2 2-4.9 0-4.4-4.5-8-10-8Z" /></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10-6.4c.6-.4.6-1.3 0-1.7l-10-6.4C8.9 4.3 8 4.8 8 5.6Z" /></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="3.8" height="14" rx="1.2" fill="currentColor" /><rect x="13.7" y="5" width="3.8" height="14" rx="1.2" fill="currentColor" /></symbol>
+      <symbol id="i-memo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M6 3.5h9l3.5 3.5v13.5H6z" /><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 11h6M9 15h6" /></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2" /><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="m4 7 8 6 8-6" /></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2" /><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 7.5V12l3 2" /></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2" /></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 7.5h3.2L9 5h6l1.8 2.5H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1Z" /><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2" /></symbol>
+      <symbol id="i-board" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2" /><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M7.5 8.5h9M7.5 12.5h5M9 21l3-4 3 4" /></symbol>
+      <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4" fill="currentColor" /><path fill="currentColor" d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5Z" /></symbol>
     </svg>
   </body>
 </html>

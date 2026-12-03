@@ -1,0 +1,644 @@
+/*
+ * 共通スタイル（LP・下層ページで共通）
+ * - 面は「白・淡い色（--pale）・ブランド色（--brand）」の3つと、紺（--navy）の文字
+ * - CTA 色（--cta）は問い合わせボタン（.btn-cta）と画面下の固定ボタン（.mobile-cta）だけに使う
+ * - 角丸はカード 12px（--radius）とピル型 999px の2つ。影は1種類（紺の影）
+ * LP だけの区切りのスタイルは lp.css
+ */
+:root {
+  /* ▼ 報告革命の色（docs/lp-plan.md の当てはめ表） */
+  /* 白い文字を載せる色（--brand・--cta）は、白との比 4.5:1 以上にする（check-layout.js の contrast で確かめる）。
+     アプリのオレンジ #f15a19 は白との比 3.4:1 なので、帯には濃くした #c2410c を使う（5.2:1） */
+  --brand: #c2410c; /* オレンジの帯・ラベル・強調 */
+  --brand-deep: #9a3412; /* ブランド色の濃い版（ホバー・おすすめの印） */
+  --brand-soft: #fff1e6; /* ブランド色のごく薄い版（チェックの丸・アイコンの下地） */
+  --brand-tint: #fed7aa; /* マーカー・枠 */
+  --navy: #1b2a41; /* 見出しの文字。黒（#000）は使わない */
+  --pale: #fff4ec; /* 淡い面 */
+  --cta: #1d4ed8; /* 押す場所だけの色（「無料ではじめる」）。オレンジの補色の青。ほかで使わない（白との比 6.7:1） */
+  --cta-deep: #1e40af; /* CTA のホバー */
+  --cta-shadow: rgb(15 30 90 / 0.32); /* CTA の下側の内側の影（押せる立体感） */
+  /* ▲ ここまで */
+
+  --ink: var(--navy);
+  --ink-2: #4d4540; /* 本文 */
+  --muted: #6b5f57; /* 注記（白との比 6.3:1・淡い面とも 5.7:1） */
+  --bg: #ffffff;
+  --gray: #f7f5f2; /* 信頼の帯だけ */
+  --line: #f0e4d8;
+  --radius: 12px;
+  --shadow-card: 0 14px 32px -16px rgb(27 42 65 / 0.24);
+  --container: 1180px;
+  --header-h: 68px;
+  /* 文字は端末の書体だけ（Web フォントを読み込まない。今の LP と同じ） */
+  --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, -apple-system, "Yu Gothic", "YuGothic", Meiryo, sans-serif;
+  --font-num: "Helvetica Neue", Arial, "Hiragino Sans", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 16px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.85;
+  letter-spacing: 0.04em;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-feature-settings: "palt";
+  letter-spacing: 0.06em;
+  line-height: 1.45;
+  word-break: auto-phrase;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+}
+
+p,
+li,
+dd,
+summary {
+  text-wrap: pretty;
+}
+
+main {
+  overflow-x: clip;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+strong,
+b {
+  font-weight: 700;
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* 文節の途中で折り返さない（iPhone の Safari は word-break: auto-phrase が効かないため）。
+   1つの文節が画面より長いときだけ中で折り返す */
+.nw {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding: 0 32px;
+  }
+}
+
+.pc-only {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .pc-only {
+    display: inline;
+  }
+  br.pc-only {
+    display: initial;
+  }
+  .sp-only {
+    display: none;
+  }
+}
+
+/* 見出しの強調（下半分に薄いブランド色） */
+.marker {
+  background-image: linear-gradient(transparent 66%, var(--brand-tint) 66%, var(--brand-tint) 94%, transparent 94%);
+  background-repeat: no-repeat;
+  padding: 0 0.04em;
+}
+
+/* ---------- ボタン ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  border: 0;
+  border-radius: 10px;
+  font-family: inherit;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.btn svg {
+  flex: none;
+  width: 1.35em;
+  height: 1.35em;
+}
+
+.btn .icon-arrow {
+  width: 1.05em;
+  height: 1.05em;
+  margin-left: 0.3em;
+  transition: transform 0.2s ease;
+}
+
+/* 問い合わせボタンだけが CTA 色。下側の内側の影で押せる立体感を出す */
+.btn-cta {
+  background: var(--cta);
+  color: #fff;
+  box-shadow: inset 0 -4px 0 var(--cta-shadow), 0 14px 28px -14px var(--cta-shadow);
+}
+
+.btn-cta:hover {
+  background: var(--cta-deep);
+  transform: translateY(-2px);
+}
+
+.btn-cta:hover .icon-arrow {
+  transform: translateX(3px);
+}
+
+.btn-cta:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 -2px 0 var(--cta-shadow);
+}
+
+/* 副ボタン：ブランド色の枠のピル型 */
+.btn-outline {
+  border: 2px solid var(--brand);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--brand);
+}
+
+.btn-outline:hover {
+  background: var(--brand-soft);
+}
+
+.btn-sm {
+  min-height: 42px;
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+.btn-lg {
+  min-height: 72px;
+  padding: 16px 28px;
+  font-size: 19px;
+}
+
+.cta-note {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cta-note-light {
+  color: #fff;
+}
+
+/* スマホで CTA の文字が2行に割れないよう、文字と余白を詰める */
+@media (max-width: 479px) {
+  .btn-lg {
+    min-height: 60px;
+    padding-inline: 16px;
+    font-size: 16px;
+  }
+  /* ヘッダーにロゴ・CTA・メニューの3つが並ぶので、どれも1行に収める */
+  .brand {
+    gap: 8px;
+    font-size: 17px;
+  }
+  .brand img {
+    width: 32px;
+    height: 32px;
+  }
+  .site-header .btn-sm {
+    padding-inline: 12px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
+
+/* 幅360px未満の小さいスマホ */
+@media (max-width: 359px) {
+  .btn-lg {
+    padding-inline: 14px;
+    font-size: 15px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .btn-lg .icon-arrow {
+    display: none;
+  }
+  /* ヘッダーの CTA は外す（ファーストビューと画面下に同じボタンがある） */
+  .site-header .header-cta {
+    display: none;
+  }
+  .site-header .header-cta + .menu-toggle {
+    margin-left: auto;
+  }
+}
+
+/* ---------- ヘッダー ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--header-h);
+  background: rgb(255 255 255 / 0.92);
+  backdrop-filter: saturate(1.4) blur(14px);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.site-header.is-scrolled {
+  border-bottom-color: var(--line);
+  box-shadow: 0 8px 24px -20px rgb(27 42 65 / 0.5);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+}
+
+.brand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  gap: 10px;
+  white-space: nowrap;
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+}
+
+.brand img {
+  border-radius: 10px;
+}
+
+.header-nav {
+  display: none;
+  gap: 26px;
+  margin-left: 36px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.header-nav a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.header-nav a:hover {
+  color: var(--brand);
+}
+
+.site-header .btn {
+  margin-left: auto;
+}
+
+.header-login {
+  display: none;
+  margin-left: auto;
+  padding: 10px 4px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-header .header-movie {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .header-nav {
+    display: flex;
+  }
+  .site-header .btn {
+    margin-left: 8px;
+  }
+  .site-header .header-nav + .btn,
+  .site-header .header-nav + .header-movie {
+    margin-left: auto;
+  }
+  .header-login {
+    display: block;
+  }
+}
+
+@media (min-width: 1180px) {
+  .site-header .header-movie {
+    display: inline-flex;
+  }
+}
+
+/* スマホのメニュー */
+.menu-toggle {
+  display: inline-flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.menu-toggle > span[aria-hidden] {
+  display: block;
+  width: 22px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ink);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.menu-toggle[aria-expanded="true"] > span[aria-hidden]:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.menu-toggle[aria-expanded="true"] > span[aria-hidden]:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-toggle[aria-expanded="true"] > span[aria-hidden]:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.mobile-menu {
+  position: absolute;
+  inset: 100% 0 auto;
+  display: grid;
+  padding: 8px 20px 20px;
+  background: #fff;
+  border-top: 1px solid var(--line);
+  box-shadow: 0 24px 40px -24px rgb(27 42 65 / 0.45);
+}
+
+.mobile-menu[hidden] {
+  display: none;
+}
+
+.mobile-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.mobile-menu .btn-cta {
+  justify-content: center;
+  margin-top: 14px;
+  border-bottom: 0;
+  color: #fff;
+}
+
+@media (min-width: 1024px) {
+  .menu-toggle,
+  .mobile-menu {
+    display: none;
+  }
+}
+
+/* ---------- フッター（ブランド色） ---------- */
+.site-footer {
+  padding: 48px 0 120px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 14px;
+}
+
+.footer-inner {
+  display: grid;
+  gap: 22px;
+}
+
+.site-footer .brand {
+  color: #fff;
+}
+
+.footer-brand p {
+  margin-top: 8px;
+}
+
+/* スマホでは1行を40px以上にして押し間違いを防ぐ */
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.footer-nav a {
+  display: block;
+  padding: 10px 0;
+  line-height: 1.6;
+}
+
+.site-footer a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  text-decoration: underline;
+}
+
+.footer-legal,
+.copyright {
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+@media (min-width: 960px) {
+  .site-footer {
+    padding-bottom: 48px;
+    font-size: 13px;
+  }
+  .footer-inner {
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 24px 40px;
+  }
+  .footer-legal {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding-top: 20px;
+    border-top: 1px solid rgb(255 255 255 / 0.25);
+  }
+  .footer-nav {
+    justify-content: center;
+    gap: 8px 20px;
+  }
+  .footer-nav a {
+    display: inline;
+    padding: 0;
+  }
+}
+
+/* ---------- スマホの画面下の固定 CTA ---------- */
+.mobile-cta {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 60;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: rgb(255 255 255 / 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 -10px 30px -20px rgb(27 42 65 / 0.6);
+  transform: translateY(110%);
+  /* 隠れている間は visibility: hidden にして、見えないボタンに Tab で移らないようにする（全体のスクリーンショットにも写らない）。
+     出るときはすぐ見えるように、隠れるときは動き終わってから消す */
+  visibility: hidden;
+  transition: transform 0.3s ease, visibility 0s linear 0.3s;
+}
+
+.mobile-cta.is-visible {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.3s ease, visibility 0s linear 0s;
+}
+
+.mobile-cta .btn {
+  width: 100%;
+  min-height: 56px;
+  font-size: 17px;
+}
+
+@media (min-width: 960px) {
+  .mobile-cta {
+    display: none;
+  }
+}
+
+/* ---------- 表示アニメーション（JS 有効時のみ） ---------- */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.js .reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .js .reveal,
+  .js .reveal.is-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .btn,
+  .mobile-cta,
+  .menu-toggle > span[aria-hidden] {
+    transition: none;
+  }
+}

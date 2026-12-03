@@ -4,6 +4,8 @@
 const { SITE_ORIGIN, escapeHtml } = require("./blocks");
 
 const LINE_URL = "https://lin.ee/RuumZrp";
+// 主な行動「無料ではじめる」。アプリのセルフ登録（フリープランの会社ができる）。LINE は2つ目の窓口として文字のリンクにする
+const SIGNUP_URL = "https://app.hokokukakumei.com/signup";
 const BLOG_NAME = "報告革命ブログ";
 // Google アナリティクス（GA4）の測定ID。LP（index.html）と同じもの。
 const GA_ID = "G-C5X5KD0WKV";
@@ -51,8 +53,8 @@ function jsonLd(data) {
   return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
 }
 
-function chatIcon() {
-  return '<svg class="icon-chat" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-chat" /></svg>';
+function ctaIcon() {
+  return '<svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-cta" /></svg>';
 }
 
 function arrowIcon() {
@@ -61,11 +63,10 @@ function arrowIcon() {
 
 function header(current) {
   const nav = [
-    ["/#problem", "お悩み"],
-    ["/#how", "できること"],
-    ["/#cases", "業種別の例"],
+    // LP の作り直し（2026-12-04、0円版）の区切りの id に合わせる
+    ["/#features", "機能"],
     ["/#price", "料金"],
-    // LP の作り直し（2026-11-29）で「アプリ」（#app）の章をなくし、ストアへのリンクは「はじめ方」（#steps）に移した
+    ["/#cases", "活用例"],
     ["/#steps", "はじめ方"],
     ["/#faq", "よくある質問"],
     ["/blog", "ブログ"],
@@ -80,8 +81,8 @@ function header(current) {
           <span>報告革命</span>
         </a>
         <nav class="header-nav" aria-label="サイト内">${nav}</nav>
-        <a class="btn btn-line btn-sm" href="${LINE_URL}" target="_blank" rel="noopener" data-line-cta="header">
-          ${chatIcon()}<span>LINEで問い合わせ</span>
+        <a class="btn btn-cta btn-sm" href="${SIGNUP_URL}" data-cta="header">
+          ${ctaIcon()}<span>無料ではじめる</span>
         </a>
       </div>
     </header>`;
@@ -108,15 +109,20 @@ function footer() {
           <a href="${LINE_URL}" target="_blank" rel="noopener" data-line-cta="footer">お問い合わせ（LINE）</a>
         </nav>
         <p class="copyright">© KANOE Inc.</p>
-        <p class="footer-note">
-          このサイトは広告の効果を測るため、Meta Platforms, Inc. の計測タグ（Metaピクセル）を使い、見たページやボタンの操作の情報をMetaへ送っています。詳しくは<a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener">Metaのプライバシーポリシー</a>をご覧ください。
-        </p>
+        <div class="footer-legal">
+          <p>LINEはLINEヤフー株式会社の商標または登録商標です。そのほか、記載の会社名・製品名・サービス名は、各社の商標または登録商標です。</p>
+          <p>このサイトは広告の効果を測るため、Meta Platforms, Inc. の計測タグ（Metaピクセル）を使い、見たページやボタンの操作の情報をMetaへ送っています。詳しくは<a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener">Metaのプライバシーポリシー</a>をご覧ください。</p>
+        </div>
       </div>
     </footer>
     <div class="mobile-cta" data-mobile-cta>
-      <a class="btn btn-line" href="${LINE_URL}" target="_blank" rel="noopener" data-line-cta="sticky">${chatIcon()}LINEで問い合わせる</a>
+      <a class="btn btn-cta" href="${SIGNUP_URL}" data-cta="sticky">${ctaIcon()}無料ではじめる</a>
     </div>
     <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-cta" viewBox="0 0 24 24">
+        <circle cx="10" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2.2" />
+        <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M3 20.5a7 7 0 0 1 14 0M19.5 8v6M16.5 11h6" />
+      </symbol>
       <symbol id="i-chat" viewBox="0 0 24 24">
         <path fill="currentColor" d="M12 3.2c-5.5 0-10 3.6-10 8 0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5 1.1-.4 5.9-3.4 8-5.9 1.4-1.6 2-3.2 2-4.9 0-4.4-4.5-8-10-8Z" />
       </symbol>
@@ -231,11 +237,12 @@ function ctaBox(post) {
   return `<aside class="post-cta" data-final-cta aria-labelledby="post-cta-title">
         <p class="post-cta-kicker">グループLINEで仕事を回している会社へ</p>
         <p class="post-cta-title" id="post-cta-title">仕事のやりとり、いつまでLINEで？</p>
-        <p class="post-cta-text">報告革命は、グループLINEを卒業するための仕事専用アプリです。報告・お知らせ・お願いがトークに流れず残り、パソコンを持たないスタッフも自分のスマホで使えます。1人月額550円（税込）。</p>
+        <p class="post-cta-text">報告革命は、グループLINEを卒業するための仕事専用アプリです。報告・お知らせ・お願いがトークに流れず残り、パソコンを持たないスタッフも自分のスマホで使えます。フリープランなら0円で、人数の制限なく使えます。</p>
         <div class="post-cta-actions">
-          <a class="btn btn-line btn-lg" href="${LINE_URL}" target="_blank" rel="noopener" data-line-cta="blog">
-            ${chatIcon()}LINEで画面を見てみる${arrowIcon()}
+          <a class="btn btn-cta btn-lg" href="${SIGNUP_URL}" data-cta="blog">
+            ${ctaIcon()}無料ではじめる${arrowIcon()}
           </a>
+          <a class="post-cta-link" href="${LINE_URL}" target="_blank" rel="noopener" data-line-cta="blog">LINEで画面の説明を聞く</a>
           <a class="post-cta-link" href="/">報告革命について詳しく見る</a>${usecase ? `
           <a class="post-cta-link" href="${usecase[0]}">${usecase[1]}</a>` : ""}
         </div>

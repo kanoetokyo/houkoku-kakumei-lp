@@ -335,11 +335,11 @@
             "@type": "VideoObject",
             "@id": "https://hokokukakumei.com/#video-1min",
             "name": "1分でわかる報告革命",
-            "description": "__MOVIE_DESCRIPTION__",
+            "description": "グループLINEで仕事の連絡を回している会社に向けた、約1分の紹介動画。掲示板（まだ確認していない人が名前で分かる）、タスク（終わったら通知が届く）、写真つきの日報とメダル・スタンプでの返事、フリープラン0円と「無料ではじめる」からの申し込みを、カノエくんが紹介する。字幕つき・音声なし。アプリの画面は架空の会社のデータ。",
             "thumbnailUrl": "https://hokokukakumei.com/assets/movie/intro-1min-wide-20261204.jpg",
             "contentUrl": "https://hokokukakumei.com/assets/movie/intro-1min-wide-20261204.mp4",
             "uploadDate": "2026-12-04T18:00:00+09:00",
-            "duration": "__MOVIE_DURATION__",
+            "duration": "PT1M0S",
             "inLanguage": "ja",
             "publisher": { "@id": "https://hokokukakumei.com/#organization" }
           },
@@ -574,23 +574,23 @@
         </div>
       </section>
 
-      <!-- 7. 説明動画（ブランド色）：押してから読み込む。音声と字幕つき（data-has-audio） -->
+      <!-- 7. 説明動画（ブランド色）：押してから読み込む。字幕つき・音声なし（音ありにするときは <video> に data-has-audio） -->
       <section class="movie" id="movie" data-section="movie" aria-labelledby="movie-title">
         <div class="container movie-inner">
           <div class="movie-copy reveal">
             <p class="eyebrow eyebrow-light">MOVIE</p>
             <h2 id="movie-title"><span class="nw">1分でわかる</span><span class="nw">報告革命</span></h2>
-            <p>__MOVIE_LEAD__</p>
+            <p><span class="nw">グループLINEで</span><span class="nw">仕事を回している会社に向けて、</span><span class="nw">掲示板・タスク・日報で</span><span class="nw">何が変わるかを、</span><span class="nw">カノエくんが紹介します。</span><span class="nw">字幕つきで、</span><span class="nw">音は出ません。</span></p>
           </div>
           <div class="movie-player reveal">
             <button class="movie-poster" type="button" data-movie-open aria-haspopup="dialog" aria-controls="movie-dialog">
-              <img src="./assets/movie/intro-1min-wide-20261204.jpg" alt="" width="1920" height="1080" loading="lazy" decoding="async" />
+              <img src="./assets/movie/intro-1min-wide-20261204.jpg" alt="" width="1600" height="900" loading="lazy" decoding="async" />
               <span class="movie-pill">
                 <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-play" /></svg>
                 <span>動画を見る</span>
-                <span class="movie-time">__MOVIE_TIME__</span>
+                <span class="movie-time">1:00</span>
               </span>
-              <span class="sr-only">「1分でわかる報告革命」を再生する（__MOVIE_TIME_SR__）</span>
+              <span class="sr-only">「1分でわかる報告革命」を再生する（1分）</span>
             </button>
           </div>
         </div>
@@ -599,7 +599,7 @@
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
             <span>閉じる</span>
           </button>
-          <video class="movie-video" controls playsinline preload="none" width="1920" height="1080" data-has-audio
+          <video class="movie-video" controls playsinline preload="none" width="1600" height="900"
                  data-src-pc="./assets/movie/intro-1min-wide-20261204.mp4" data-poster-pc="./assets/movie/intro-1min-wide-20261204.jpg"
                  data-src-sp="./assets/movie/intro-1min-tall-20261204.mp4" data-poster-sp="./assets/movie/intro-1min-tall-20261204.jpg"></video>
         </dialog>

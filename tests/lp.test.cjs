@@ -114,7 +114,8 @@ test("説明動画：押してから読み込み、横長と縦型・ポスタ�
   const video = attributes(html.match(/<video class="movie-video"[\s\S]*?>/)[0]);
   assert.equal(video.preload, "none");
   assert.equal(video.src, undefined, "押すまで src を入れない");
-  assert.ok("data-has-audio" in video, "音声と字幕つき");
+  // 第3版は字幕つき・音声なし。音声トラックの無い動画は消音で再生する（data-has-audio を付けない）
+  assert.equal(video["data-has-audio"], undefined);
   for (const key of ["data-src-pc", "data-src-sp"]) {
     const size = fs.statSync(local(video[key])).size;
     assert.ok(size < 12 * 1024 * 1024, `${video[key]} が重い（${size}バイト）`);

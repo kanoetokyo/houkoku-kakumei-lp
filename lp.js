@@ -304,6 +304,64 @@
     });
     movieDialog.addEventListener("close", () => movieVideo.pause());
   }
+  // 0円で使える目安の計算（#capacity）。前提は HTML の注記と同じ：写真1枚 約0.6MB・1年365日・5GB＝5,120MB。
+  // 数字はアプリの src/lib/plans.ts（フリーは会社で5GB、プロは1人10GB×人数）と合わせる。
+  // JS が無いときは計算の欄を出さない（hidden のまま。例のカードと注記だけで伝わる）
+  const capacityCalc = document.querySelector("[data-capacity-calc]");
+  if (capacityCalc) {
+    const FREE_MB = 5 * 1024;
+    const PHOTO_MB = 0.6;
+    const DAYS_PER_YEAR = 365;
+    const PRO_GB_PER_SEAT = 10;
+    const people = capacityCalc.querySelector("[data-calc-people]");
+    const peopleOut = capacityCalc.querySelector("[data-calc-people-out]");
+    const photoChoices = capacityCalc.querySelectorAll("[data-calc-photos]");
+    const years = capacityCalc.querySelector("[data-calc-years]");
+    const bar = capacityCalc.querySelector("[data-calc-bar]");
+    const usage = capacityCalc.querySelector("[data-calc-usage]");
+    const pro = capacityCalc.querySelector("[data-calc-pro]");
+    // 1GB 未満は10MB単位、10GB 未満は小数1桁
+    const size = (mb) => {
+      if (mb < 1024) return `約${Math.max(10, Math.round(mb / 10) * 10)}MB`;
+      const gb = mb / 1024;
+      return `約${gb < 10 ? Math.round(gb * 10) / 10 : Math.round(gb)}GB`;
+    };
+    // 「約3年4か月」。端数の月は切り捨てて、長めに言わない
+    const duration = (yearCount) => {
+      if (yearCount >= 10) return "10年以上";
+      const months = Math.floor(yearCount * 12 + 1e-9);
+      if (months < 1) return "1か月未満";
+      const y = Math.floor(months / 12);
+      const m = months % 12;
+      return `約${y ? `${y}年` : ""}${m ? `${m}か月` : ""}`;
+    };
+    const update = () => {
+      const count = Math.min(50, Math.max(1, Math.round(Number(people && people.value) || 7)));
+      let perDay = 1;
+      photoChoices.forEach((choice) => {
+        if (choice.checked) perDay = Number(choice.value) || 1;
+      });
+      const perYear = count * perDay * PHOTO_MB * DAYS_PER_YEAR;
+      const share = Math.min(100, (perYear / FREE_MB) * 100);
+      if (peopleOut) peopleOut.textContent = `${count}人`;
+      if (people) people.setAttribute("aria-valuetext", `${count}人`);
+      if (years) years.textContent = duration(FREE_MB / perYear);
+      if (bar) bar.style.width = `${share}%`;
+      if (usage) {
+        usage.textContent = perYear >= FREE_MB
+          ? `1年で${size(perYear)}（1年たたずに5GBに届きます）`
+          : `1年で${size(perYear)}（5GBの${Math.round(share)}%）`;
+      }
+      if (pro) {
+        pro.textContent = `足りなくなったら、プロプラン（1人${PRO_GB_PER_SEAT}GB×人数。${count}人なら${count * PRO_GB_PER_SEAT}GB）か、容量の追加（100GBごと）にできます。`;
+      }
+    };
+    if (people) people.addEventListener("input", update);
+    photoChoices.forEach((choice) => choice.addEventListener("change", update));
+    capacityCalc.hidden = false;
+    update();
+  }
+
   // ---------- 計測（報告革命） ----------
   // - Vercel Web Analytics（va）：utm_source 付きの流入を送り、同じタブの間はクリックにも流入元を付ける
   // - GA4（gtag）：head で定義。本番のドメイン以外では送らない。パラメータ名は GA4 のカスタム定義

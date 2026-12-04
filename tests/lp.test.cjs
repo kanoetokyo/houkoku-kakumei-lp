@@ -120,7 +120,11 @@ test("説明動画：押してから読み込み、横長と縦型・ポスタ�
     const size = fs.statSync(local(video[key])).size;
     assert.ok(size < 12 * 1024 * 1024, `${video[key]} が重い（${size}バイト）`);
   }
-  const movie = graph().find((item) => item["@id"] === "https://hokokukakumei.com/#video-1min");
+  // 計測の動画の名前（data-video-id）と構造化データの @id をそろえる
+  const dialog = attributes(html.match(/<dialog class="movie-dialog"[^>]*>/)[0]);
+  assert.match(dialog["data-video-id"], /^[a-z0-9]+$/);
+  const movie = graph().find((item) => item["@id"] === `https://hokokukakumei.com/#video-${dialog["data-video-id"]}`);
+  assert.ok(movie, "説明動画の構造化データがない");
   assert.match(movie.duration, /^PT(\d+M)?\d+S$/);
   for (const url of [movie.contentUrl, movie.thumbnailUrl]) assert.ok(fs.existsSync(local(url)), url);
   // 札の尺（M:SS）と構造化データの尺が同じ
@@ -235,7 +239,7 @@ function setupLp({ search = "", sessionStorage, va, gtag, fbq, portrait = false 
   video.pause = () => {
     video.paused = true;
   };
-  const dialog = new FakeElement();
+  const dialog = new FakeElement({ "data-video-id": "3min" });
   dialog.selectors = { video };
   dialog.showModal = () => {
     dialog.open = true;
@@ -325,8 +329,8 @@ test("lp.js：説明動画は押したときに読み込み、PC は横長・ス
   pc.dialog.close();
   assert.equal(pc.video.paused, true);
   assert.deepEqual(ga.events, [
-    ["event", "video_play", { video_id: "1min_wide", video_start: 0 }],
-    ["event", "video_complete", { video_id: "1min_wide" }],
+    ["event", "video_play", { video_id: "3min_wide", video_start: 0 }],
+    ["event", "video_complete", { video_id: "3min_wide" }],
   ]);
 
   const spGa = recorder();
@@ -335,7 +339,7 @@ test("lp.js：説明動画は押したときに読み込み、PC は横長・ス
   assert.equal(sp.video.getAttribute("src"), "./assets/movie/tall.mp4");
   assert.ok(sp.dialog.classes.has("is-portrait"));
   sp.video.fire("play");
-  assert.deepEqual(spGa.events, [["event", "video_play", { video_id: "1min_tall", video_start: 0 }]]);
+  assert.deepEqual(spGa.events, [["event", "video_play", { video_id: "3min_tall", video_start: 0 }]]);
 });
 
 test("lp.js：解析スクリプトも sessionStorage も無い環境でも動く", () => {

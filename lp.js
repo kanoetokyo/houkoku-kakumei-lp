@@ -374,18 +374,19 @@
     );
   });
 
-  // 1分の紹介動画（ダイアログ）。再生と最後まで見たことを送る。縦型（tall）か横長（wide）かも付ける
+  // 説明動画（ダイアログ）。再生と最後まで見たことを送る。動画の名前（data-video-id、例 3min）に縦型（tall）か横長（wide）かを付ける
   if (movieVideo) {
+    const movieId = clip(movieDialog.getAttribute("data-video-id") || "intro");
     const kindOf = () => (movieDialog.classList.contains("is-portrait") ? "tall" : "wide");
     let playedSrc = "";
     movieVideo.addEventListener("play", () => {
       const src = movieVideo.getAttribute("src") || "";
       if (playedSrc === src) return;
       playedSrc = src;
-      gaEvent("video_play", { video_id: `1min_${kindOf()}`, video_start: 0 });
+      gaEvent("video_play", { video_id: `${movieId}_${kindOf()}`, video_start: 0 });
       track("Movie Play", { kind: kindOf(), source: source || "(none)" });
     });
-    movieVideo.addEventListener("ended", () => gaEvent("video_complete", { video_id: `1min_${kindOf()}` }));
+    movieVideo.addEventListener("ended", () => gaEvent("video_complete", { video_id: `${movieId}_${kindOf()}` }));
   }
 
   // よくある質問を開いたら、どの質問かを送る（閉じたときは送らない）

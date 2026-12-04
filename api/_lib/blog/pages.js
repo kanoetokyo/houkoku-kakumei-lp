@@ -77,7 +77,7 @@ function header(current) {
     <header class="site-header" data-header>
       <div class="container header-inner">
         <a class="brand" href="/" aria-label="報告革命 トップへ">
-          <img src="/assets/app-icon.webp" alt="" width="36" height="36" />
+          <img src="/assets/app-icon-20261204.webp" alt="" width="36" height="36" />
           <span>報告革命</span>
         </a>
         <nav class="header-nav" aria-label="サイト内">${nav}</nav>
@@ -93,7 +93,7 @@ function footer() {
       <div class="container footer-inner">
         <div class="footer-brand">
           <a class="brand" href="/">
-            <img src="/assets/app-icon.webp" alt="" width="32" height="32" loading="lazy" />
+            <img src="/assets/app-icon-20261204.webp" alt="" width="32" height="32" loading="lazy" />
             <span>報告革命</span>
           </a>
           <p>運営：<a href="https://www.kanoebiz.com/" target="_blank" rel="noopener">株式会社カノエ</a></p>
@@ -199,7 +199,7 @@ function categoryHref(slug) {
 
 function thumbnail(post, className) {
   if (!post.thumbnailUrl) {
-    return `<div class="${className} is-empty" aria-hidden="true"><img src="/assets/app-icon.webp" alt="" width="64" height="64" loading="lazy" /></div>`;
+    return `<div class="${className} is-empty" aria-hidden="true"><img src="/assets/app-icon-20261204.webp" alt="" width="64" height="64" loading="lazy" /></div>`;
   }
   return `<div class="${className}"><img src="${escapeHtml(post.thumbnailUrl)}" alt="" loading="lazy" decoding="async" /></div>`;
 }

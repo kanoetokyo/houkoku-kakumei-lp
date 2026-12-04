@@ -483,15 +483,104 @@
         </div>
       </section>
 
-      <!-- 3. 数字の帯（ブランド色）：フリープランの中身（アプリの src/lib/plans.ts・利用規約 第5条と同じ数字） -->
+      <!-- 3. 数字の帯（ブランド色）：フリープランの中身（アプリの src/lib/plans.ts・利用規約 第5条と同じ数字）。
+           保存容量（5GB）は大きな数字にせず注記に書き、次の「0円で使える目安」でどのくらい使えるかを見せる -->
       <section class="stats" data-section="stats" aria-label="フリープラン">
         <div class="container">
-          <dl class="stats-grid">
+          <dl class="stats-grid stats-grid-2">
             <div class="reveal"><dt>フリープランの料金</dt><dd><b>0</b><small>円</small></dd></div>
             <div class="reveal"><dt>使える人数</dt><dd class="stats-text"><b>制限なし</b></dd></div>
-            <div class="reveal"><dt>保存容量（会社で）</dt><dd><b>5</b><small>GB</small></dd></div>
           </dl>
-          <p class="stats-note">すべての機能をフリープランで使えます。保存容量は写真・動画・書類の合計です。</p>
+          <p class="stats-note"><span class="nw">すべての機能をフリープランで使えます。</span><span class="nw">保存容量は会社で5GBまで</span><span class="nw">（写真・動画・書類の合計）です。</span></p>
+        </div>
+      </section>
+
+      <!-- 3-2. 0円で使える目安（淡い色）：5GBでどのくらい使えるかを、使い方の例3つと計算で見せる。
+           前提の「写真1枚 約0.6MB」は、アプリで送られた写真の平均（2026-12-04 に本番の添付で確かめた：直近180日の jpg 930枚の平均 625KB・中央値 598KB）。
+           5GB はアプリの src/lib/plans.ts と同じ 5×1024MB。数字を変えたら lp.js の目安の計算と tests/lp.test.cjs も直す -->
+      <section class="section capacity" id="capacity" data-section="capacity" aria-labelledby="capacity-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <p class="eyebrow">USE CASE</p>
+            <h2 id="capacity-title"><span class="nw">0円のまま、</span><span class="nw">どのくらい使える？</span></h2>
+            <p><span class="nw">保存容量に数えるのは、</span><span class="nw">写真・動画・書類だけ。</span><span class="nw">文字の報告・コメント・確認は</span><span class="nw">数えません。</span></p>
+          </div>
+          <ul class="capacity-cases">
+            <li class="capacity-case reveal">
+              <p class="capacity-label">CASE 1</p>
+              <h3>スタッフ7人の現場</h3>
+              <ul class="capacity-conditions" aria-label="使い方">
+                <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-person" /></svg>スタッフ7人</li>
+                <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-memo" /></svg>毎日1回の報告</li>
+                <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-camera" /></svg>写真1枚ずつ</li>
+              </ul>
+              <p class="capacity-result"><span class="capacity-result-lead">0円のまま</span><span class="capacity-result-value"><b>3</b>年以上</span><span class="capacity-result-tail">使えます</span></p>
+              <div class="capacity-meter" role="img" aria-label="5GBのうち、1年で約1.5GBずつ使います">
+                <span class="capacity-meter-year capacity-w30">1年目</span><span class="capacity-meter-year capacity-w30">2年目</span><span class="capacity-meter-year capacity-w30">3年目</span>
+              </div>
+              <p class="capacity-meter-note"><span>1年で約1.5GB</span><span>5GB</span></p>
+            </li>
+            <li class="capacity-case reveal">
+              <p class="capacity-label">CASE 2</p>
+              <h3>2年間、0円で使うなら</h3>
+              <ul class="capacity-conditions" aria-label="使い方">
+                <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-clock" /></svg>2年間</li>
+                <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-memo" /></svg>毎日1回の報告</li>
+                <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-camera" /></svg>写真1枚ずつ</li>
+              </ul>
+              <p class="capacity-result"><span class="capacity-result-lead">スタッフ</span><span class="capacity-result-value"><b>11</b>人まで</span><span class="capacity-result-tail">使えます</span></p>
+              <div class="capacity-meter" role="img" aria-label="5GBのうち、11人で1年に約2.4GBずつ使います">
+                <span class="capacity-meter-year capacity-w47">1年目</span><span class="capacity-meter-year capacity-w47">2年目</span>
+              </div>
+              <p class="capacity-meter-note"><span>1年で約2.4GB</span><span>5GB</span></p>
+            </li>
+            <li class="capacity-case reveal">
+              <p class="capacity-label">CASE 3</p>
+              <h3>スタッフ20人の会社</h3>
+              <ul class="capacity-conditions" aria-label="使い方">
+                <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-person" /></svg>スタッフ20人</li>
+                <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-memo" /></svg>毎日1回の報告</li>
+                <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-camera" /></svg>写真1枚ずつ</li>
+              </ul>
+              <p class="capacity-result"><span class="capacity-result-lead">0円のまま</span><span class="capacity-result-value"><b>1</b>年以上</span><span class="capacity-result-tail">使えます</span></p>
+              <div class="capacity-meter" role="img" aria-label="5GBのうち、1年で約4.3GB使います">
+                <span class="capacity-meter-year capacity-w86">1年目</span>
+              </div>
+              <p class="capacity-meter-note"><span>1年で約4.3GB</span><span>5GB</span></p>
+            </li>
+          </ul>
+
+          <!-- 人数と写真の枚数を変えて計算する（lp.js）。JS が無いときは出さない（上の例と注記だけで伝わる） -->
+          <div class="capacity-calc reveal" data-capacity-calc hidden>
+            <div class="capacity-calc-inputs">
+              <h3>人数と写真の枚数を変えて計算する</h3>
+              <div class="capacity-field">
+                <div class="capacity-field-head">
+                  <label for="calc-people">スタッフの人数</label>
+                  <output for="calc-people" data-calc-people-out>7人</output>
+                </div>
+                <input id="calc-people" type="range" min="1" max="50" step="1" value="7" aria-valuetext="7人" data-calc-people />
+                <p class="capacity-range-scale" aria-hidden="true"><span>1人</span><span>50人</span></p>
+              </div>
+              <fieldset class="capacity-field">
+                <legend>1人が1日に付ける写真</legend>
+                <div class="capacity-choices">
+                  <label><input type="radio" name="calc-photos" value="1" data-calc-photos checked /><span>1枚</span></label>
+                  <label><input type="radio" name="calc-photos" value="2" data-calc-photos /><span>2枚</span></label>
+                  <label><input type="radio" name="calc-photos" value="3" data-calc-photos /><span>3枚</span></label>
+                  <label><input type="radio" name="calc-photos" value="5" data-calc-photos /><span>5枚</span></label>
+                </div>
+              </fieldset>
+            </div>
+            <div class="capacity-calc-result" aria-live="polite">
+              <p class="capacity-result"><span class="capacity-result-lead">毎日報告して、0円のまま</span><span class="capacity-result-value capacity-calc-value" data-calc-years>約3年4か月</span><span class="capacity-result-tail">使えます</span></p>
+              <div class="capacity-meter" aria-hidden="true"><span class="capacity-meter-fill" data-calc-bar></span></div>
+              <p class="capacity-meter-note"><span data-calc-usage>1年で約1.5GB（5GBの30%）</span><span>5GB</span></p>
+              <p class="capacity-calc-pro" data-calc-pro>足りなくなったら、プロプラン（1人10GB×人数。7人なら70GB）か、容量の追加（100GBごと）にできます。</p>
+            </div>
+          </div>
+
+          <p class="capacity-footnote small-note reveal">目安の計算：写真1枚を約0.6MB（報告革命で送られた写真の平均）として、1年365日、毎日報告した場合です。DM・タスク・掲示板に付けた写真や書類も、同じ5GBに数えます。動画は1本で約25〜35MB（写真40〜60枚分）あるので、動画が多いと早くいっぱいになります。いっぱいになっても今までのデータは消えず、新しい写真・動画・書類を付けられなくなるだけです。</p>
         </div>
       </section>
 

@@ -18,8 +18,8 @@ const EXPECTED_SECTIONS = [
   "hero", "trust", "stats", "capacity", "screens", "problem", "compare", "movie", "workflow", "features",
   "cta-band", "strengths", "benefits", "price", "cases", "company", "faq", "steps", "final-cta",
 ];
-// CTA 色（:root の --cta と --cta-deep の値。小文字で書く）
-const CTA_COLORS = ["#1d4ed8", "#1e40af"];
+// CTA 色（:root の --cta と --cta-deep の値。小文字で書く）。Liquid Glass Orange の焦がしオレンジのジェル（アプリの主ボタンと同じ色）
+const CTA_COLORS = ["#c2410c", "#a8360a"];
 // CTA 色を使ってよいセレクタ（この文字列で始まる）
 const CTA_ALLOWED = [":root", ".btn-cta", ".mobile-cta"];
 // 事例がまだ仮の活用例なら true

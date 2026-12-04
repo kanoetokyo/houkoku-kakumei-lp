@@ -1,33 +1,65 @@
 /*
- * 共通スタイル（LP・下層ページで共通）
- * - 面は「白・淡い色（--pale）・ブランド色（--brand）」の3つと、紺（--navy）の文字
- * - CTA 色（--cta）は問い合わせボタン（.btn-cta）と画面下の固定ボタン（.mobile-cta）だけに使う
- * - 角丸はカード 12px（--radius）とピル型 999px の2つ。影は1種類（紺の影）
+ * 共通スタイル（トップページ）— Liquid Glass Orange
+ * アプリのテーマ「Liquid Glass Orange」（アプリのリポの src/app/globals.css の [data-theme="glassorange"]）に合わせる。
+ * - 背景：夕焼けの光（オレンジ・アンバー・ローズ・ラベンダー）。画面に貼り付いて動かず、ページだけがその上を流れる（body::before）
+ * - 面は3つ：光がそのまま見える「澄んだ面」・白くすける「すりガラスの面」（--frost）・濃い「夕暮れのガラス」（--dusk）
+ * - カード・ボタン・チップは、すける白＋縁の光（--glass・--glass-sheen・--shadow-card）
+ * - CTA 色（--cta・焦がしオレンジのジェル）は問い合わせボタン（.btn-cta）と画面下の固定ボタン（.mobile-cta）だけに使う。
+ *   ほかのオレンジは文字・線・小さな印だけにし、オレンジで塗った押せそうな形は CTA だけにする
+ * - 角丸はカード 18px（--radius）とピル型 999px の2つ
  * LP だけの区切りのスタイルは lp.css
  */
 :root {
-  /* ▼ 報告革命の色（docs/lp-plan.md の当てはめ表） */
-  /* 白い文字を載せる色（--brand・--cta）は、白との比 4.5:1 以上にする（check-layout.js の contrast で確かめる）。
-     アプリのオレンジ #f15a19 は白との比 3.4:1 なので、帯には濃くした #c2410c を使う（5.2:1） */
-  --brand: #c2410c; /* オレンジの帯・ラベル・強調 */
-  --brand-deep: #9a3412; /* ブランド色の濃い版（ホバー・おすすめの印） */
-  --brand-soft: #fff1e6; /* ブランド色のごく薄い版（チェックの丸・アイコンの下地） */
+  /* ▼ 報告革命の色（docs/lp-plan.md の当てはめ表。アプリの glassorange と同じ色の並び） */
+  /* 白い文字を載せる色は、白との比 4.5:1 以上にする（check-layout.js の contrast で確かめる） */
+  --brand: #9a3412; /* 小さい文字・アイコンのオレンジ（白との比 7.3:1。光のいちばん濃いところでも 5:1） */
+  --brand-deep: #7c2d12; /* ブランド色の濃い版（ホバー） */
+  --brand-strong: #b93a0b; /* 白い文字を載せる小さな面（メーター・印）。CTA より一段暗い（白との比 5.7:1） */
+  --brand-vivid: #ea580c; /* 飾りだけ（光・矢印・線）。文字には使わない */
+  --brand-soft: #ffedd5; /* ブランド色のごく薄い版（チェックの丸・アイコンの下地） */
   --brand-tint: #fed7aa; /* マーカー・枠 */
-  --navy: #1b2a41; /* 見出しの文字。黒（#000）は使わない */
-  --pale: #fff4ec; /* 淡い面 */
-  --cta: #1d4ed8; /* 押す場所だけの色（「無料ではじめる」）。オレンジの補色の青。ほかで使わない（白との比 6.7:1） */
-  --cta-deep: #1e40af; /* CTA のホバー */
-  --cta-shadow: rgb(15 30 90 / 0.32); /* CTA の下側の内側の影（押せる立体感） */
+  --rose: #e11d48; /* 差し色（夕焼けのグラデーションの相方） */
+  --amber: #f59e0b;
+  --navy: #2a170c; /* 見出しの文字（エスプレッソ。アプリの文字色 #24130a に合わせる）。黒（#000）は使わない */
+  --pale: rgb(255 237 213 / 0.55); /* カードの中の淡い面（へこんだガラス） */
+  --cta: #c2410c; /* 押す場所だけの色（「無料ではじめる」）。アプリの主ボタンと同じ焦がしオレンジ。ほかで使わない（白との比 5.2:1） */
+  --cta-deep: #a8360a; /* CTA のホバー */
+  --cta-glow: rgb(234 88 12 / 0.55); /* CTA の光の影 */
+  /* 大きな文字だけに使う夕焼けのグラデーション（どちらの端も、光の上で 3:1 以上） */
+  --sunset-text: linear-gradient(100deg, #b93a0b 8%, #d22c2a 55%, #e11d48 96%);
+  /* 夕暮れのガラス（もとのブランド色の帯：数字・動画・中間CTA・料金・フッター） */
+  --dusk:
+    radial-gradient(70% 90% at 0% 0%, rgb(234 88 12 / 0.55), transparent 62%),
+    radial-gradient(60% 85% at 100% 100%, rgb(225 29 72 / 0.42), transparent 62%),
+    radial-gradient(45% 70% at 100% 0%, rgb(245 158 11 / 0.26), transparent 60%),
+    linear-gradient(160deg, #2b140a, #1f0e07 58%, #2a0f12);
+  --dusk-text: #fbe3d3; /* 夕暮れの上の補足の文字（白との差を少しだけ。光のいちばん明るいところでも 6:1） */
+  /* すりガラスの面（もとの淡い色の帯） */
+  --frost: linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.3));
   /* ▲ ここまで */
 
   --ink: var(--navy);
-  --ink-2: #4d4540; /* 本文 */
-  --muted: #6b5f57; /* 注記（白との比 6.3:1・淡い面とも 5.7:1） */
-  --bg: #ffffff;
-  --gray: #f7f5f2; /* 信頼の帯だけ */
-  --line: #f0e4d8;
-  --radius: 12px;
-  --shadow-card: 0 14px 32px -16px rgb(27 42 65 / 0.24);
+  --ink-2: #4a3a30; /* 本文 */
+  --muted: #5f4f45; /* 注記（光のいちばん濃いところでも 5:1） */
+  --bg: #fff4ea; /* 下地（光の奥の色） */
+  --gray: rgb(255 255 255 / 0.4); /* 信頼の帯・タブの下地 */
+  --line: rgb(124 45 18 / 0.13);
+  --radius: 18px;
+  /* ガラスの素材（アプリの glassorange と同じ作り） */
+  --glass: rgb(255 255 255 / 0.56);
+  --glass-strong: rgb(255 255 255 / 0.8);
+  --glass-sheen: linear-gradient(150deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.1) 42%, rgb(255 255 255 / 0) 68%, rgb(255 255 255 / 0.22));
+  --glass-edge: rgb(255 255 255 / 0.74);
+  --specular: inset 0 1px 0.5px rgb(255 255 255 / 0.95), inset 0 -1px 1px rgb(255 255 255 / 0.4);
+  --shadow-card:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 0 0 1px rgb(255 255 255 / 0.55),
+    inset 0 -14px 28px -22px rgb(255 255 255 / 0.95),
+    0 0 0 0.5px rgb(90 40 20 / 0.08),
+    0 18px 40px -22px rgb(124 45 18 / 0.42),
+    0 2px 6px -3px rgb(124 45 18 / 0.1);
+  --shadow-chip: var(--specular), 0 0 0 0.5px rgb(90 40 20 / 0.1), 0 6px 14px -8px rgb(124 45 18 / 0.35);
+  --shadow-float: 0 0 0 0.5px rgb(90 40 20 / 0.08), 0 30px 60px -28px rgb(124 45 18 / 0.5), 0 8px 20px -10px rgb(124 45 18 / 0.16);
   --container: 1180px;
   --header-h: 68px;
   /* 文字は端末の書体だけ（Web フォントを読み込まない。今の LP と同じ） */
@@ -49,7 +81,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
   color: var(--ink);
   font-family: var(--font);
   font-size: 16px;
@@ -58,6 +90,27 @@ body {
   letter-spacing: 0.04em;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+}
+
+/* 夕焼けの光（アプリの glassorange の背景を、文字が読める濃さまで淡くしたもの）。
+   画面に貼り付けて動かさない（background-attachment: fixed は iPhone の Safari で効かないので、固定の擬似要素にする） */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60vmax 46vmax at 0% 0%, rgb(251 146 60 / 0.42), transparent 70%),
+    radial-gradient(52vmax 42vmax at 100% 6%, rgb(251 191 36 / 0.34), transparent 68%),
+    radial-gradient(58vmax 48vmax at 90% 100%, rgb(251 113 133 / 0.3), transparent 68%),
+    radial-gradient(48vmax 40vmax at 2% 100%, rgb(196 181 253 / 0.3), transparent 66%),
+    radial-gradient(36vmax 28vmax at 50% 48%, rgb(253 186 116 / 0.16), transparent 70%),
+    linear-gradient(160deg, #fff6ee, #ffeee4 55%, #fff0f1);
+}
+
+::selection {
+  background: rgb(253 186 116 / 0.6);
 }
 
 img,
@@ -190,9 +243,11 @@ b {
   }
 }
 
-/* 見出しの強調（下半分に薄いブランド色） */
+/* 見出しの強調（下に夕焼けの光の帯） */
 .marker {
-  background-image: linear-gradient(transparent 66%, var(--brand-tint) 66%, var(--brand-tint) 94%, transparent 94%);
+  background-image: linear-gradient(90deg, rgb(253 186 116 / 0.85), rgb(253 164 175 / 0.75));
+  background-position: 0 88%;
+  background-size: 100% 0.34em;
   background-repeat: no-repeat;
   padding: 0 0.04em;
 }
@@ -204,7 +259,7 @@ b {
   justify-content: center;
   gap: 0.6em;
   border: 0;
-  border-radius: 10px;
+  border-radius: 999px;
   font-family: inherit;
   font-weight: 700;
   line-height: 1.3;
@@ -227,16 +282,29 @@ b {
   transition: transform 0.2s ease;
 }
 
-/* 問い合わせボタンだけが CTA 色。下側の内側の影で押せる立体感を出す */
+/* 問い合わせボタンだけが CTA 色。アプリの主ボタンと同じ「色の付いたガラスのジェル」：
+   上半分に光が乗り、縁が光り、下にオレンジの光の影が落ちる */
 .btn-cta {
-  background: var(--cta);
+  position: relative;
+  background-color: var(--cta);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.06) 46%, rgb(255 255 255 / 0) 54%, rgb(255 255 255 / 0.12));
   color: #fff;
-  box-shadow: inset 0 -4px 0 var(--cta-shadow), 0 14px 28px -14px var(--cta-shadow);
+  text-shadow: 0 1px 1px rgb(90 25 0 / 0.28);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    0 0 0 0.5px rgb(110 40 8 / 0.3),
+    0 14px 30px -12px var(--cta-glow);
 }
 
 .btn-cta:hover {
-  background: var(--cta-deep);
+  background-color: var(--cta-deep);
   transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    0 0 0 0.5px rgb(110 40 8 / 0.3),
+    0 20px 38px -12px var(--cta-glow);
 }
 
 .btn-cta:hover .icon-arrow {
@@ -245,19 +313,22 @@ b {
 
 .btn-cta:active {
   transform: translateY(1px);
-  box-shadow: inset 0 -2px 0 var(--cta-shadow);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 -1px 0 rgb(0 0 0 / 0.12), 0 6px 14px -8px var(--cta-glow);
 }
 
-/* 副ボタン：ブランド色の枠のピル型 */
+/* 副ボタン：透明なガラスの粒（オレンジで塗らない） */
 .btn-outline {
-  border: 2px solid var(--brand);
+  border: 0;
   border-radius: 999px;
-  background: #fff;
+  background-color: rgb(255 255 255 / 0.55);
+  background-image: linear-gradient(170deg, rgb(255 255 255 / 0.65), rgb(255 255 255 / 0.05) 60%);
   color: var(--brand);
+  box-shadow: var(--shadow-chip), inset 0 0 0 1px rgb(255 255 255 / 0.7);
 }
 
 .btn-outline:hover {
-  background: var(--brand-soft);
+  background-color: rgb(255 255 255 / 0.8);
+  color: var(--brand-deep);
 }
 
 .btn-sm {
@@ -280,7 +351,7 @@ b {
 }
 
 .cta-note-light {
-  color: #fff;
+  color: var(--dusk-text);
 }
 
 /* スマホで CTA の文字が2行に割れないよう、文字と余白を詰める */
@@ -326,22 +397,13 @@ b {
   }
 }
 
-/* ---------- ヘッダー ---------- */
+/* ---------- ヘッダー：画面の上に浮かぶガラスのカプセル ---------- */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 50;
   height: var(--header-h);
-  background: rgb(255 255 255 / 0.92);
-  backdrop-filter: saturate(1.4) blur(14px);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
-  border-bottom: 1px solid transparent;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.site-header.is-scrolled {
-  border-bottom-color: var(--line);
-  box-shadow: 0 8px 24px -20px rgb(27 42 65 / 0.5);
+  padding: 10px 10px 0;
 }
 
 .header-inner {
@@ -349,6 +411,30 @@ b {
   align-items: center;
   gap: 12px;
   height: 100%;
+  padding: 0 10px 0 16px;
+  border-radius: 999px;
+  background-color: rgb(255 248 242 / 0.62);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.12));
+  -webkit-backdrop-filter: blur(22px) saturate(1.9);
+  backdrop-filter: blur(22px) saturate(1.9);
+  box-shadow: var(--specular), inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 0 0 0.5px rgb(90 40 20 / 0.1),
+    0 10px 30px -18px rgb(124 45 18 / 0.4);
+  transition: box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.site-header.is-scrolled .header-inner {
+  background-color: rgb(255 248 242 / 0.74);
+  box-shadow: var(--specular), inset 0 0 0 1px rgb(255 255 255 / 0.7), 0 0 0 0.5px rgb(90 40 20 / 0.12),
+    0 16px 40px -18px rgb(124 45 18 / 0.5);
+}
+
+@media (min-width: 768px) {
+  .site-header {
+    padding-inline: 16px;
+  }
+  .header-inner {
+    padding: 0 12px 0 22px;
+  }
 }
 
 .brand {
@@ -436,9 +522,10 @@ b {
   gap: 5px;
   width: 44px;
   height: 44px;
-  margin-right: -8px;
+  margin-right: -2px;
   padding: 0;
   border: 0;
+  border-radius: 999px;
   background: none;
   cursor: pointer;
 }
@@ -466,12 +553,15 @@ b {
 
 .mobile-menu {
   position: absolute;
-  inset: 100% 0 auto;
+  inset: calc(100% + 8px) 10px auto;
   display: grid;
   padding: 8px 20px 20px;
-  background: #fff;
-  border-top: 1px solid var(--line);
-  box-shadow: 0 24px 40px -24px rgb(27 42 65 / 0.45);
+  border-radius: 26px;
+  background-color: rgb(255 248 242 / 0.86);
+  background-image: linear-gradient(160deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 45%);
+  -webkit-backdrop-filter: blur(30px) saturate(1.9);
+  backdrop-filter: blur(30px) saturate(1.9);
+  box-shadow: var(--specular), inset 0 0 0 1px rgb(255 255 255 / 0.7), var(--shadow-float);
 }
 
 .mobile-menu[hidden] {
@@ -503,12 +593,21 @@ b {
   }
 }
 
-/* ---------- フッター（ブランド色） ---------- */
+/* ---------- フッター（夕暮れのガラス。上の角だけ丸めて、ページの底に置いた板にする） ---------- */
 .site-footer {
-  padding: 48px 0 120px;
-  background: var(--brand);
+  position: relative;
+  padding: 52px 0 120px;
+  border-radius: 28px 28px 0 0;
+  background: var(--dusk);
   color: #fff;
   font-size: 14px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
+}
+
+@media (min-width: 768px) {
+  .site-footer {
+    border-radius: 40px 40px 0 0;
+  }
 }
 
 .footer-inner {
@@ -548,9 +647,14 @@ b {
 
 .footer-legal,
 .copyright {
-  color: #fff;
+  color: var(--dusk-text);
   font-size: 12px;
   line-height: 1.7;
+}
+
+.footer-legal a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 @media (min-width: 960px) {
@@ -567,7 +671,7 @@ b {
     grid-column: 1 / -1;
     grid-row: 2;
     padding-top: 20px;
-    border-top: 1px solid rgb(255 255 255 / 0.25);
+    border-top: 1px solid rgb(255 255 255 / 0.16);
   }
   .footer-nav {
     justify-content: center;
@@ -579,17 +683,20 @@ b {
   }
 }
 
-/* ---------- スマホの画面下の固定 CTA ---------- */
+/* ---------- スマホの画面下の固定 CTA：下に浮かぶガラスのカプセル ---------- */
 .mobile-cta {
   position: fixed;
-  inset: auto 0 0;
+  inset: auto 10px calc(10px + env(safe-area-inset-bottom));
   z-index: 60;
-  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-  background: rgb(255 255 255 / 0.94);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 -10px 30px -20px rgb(27 42 65 / 0.6);
-  transform: translateY(110%);
+  padding: 7px;
+  border-radius: 999px;
+  background-color: rgb(255 248 242 / 0.6);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.12));
+  -webkit-backdrop-filter: blur(24px) saturate(1.9);
+  backdrop-filter: blur(24px) saturate(1.9);
+  box-shadow: var(--specular), inset 0 0 0 1px rgb(255 255 255 / 0.65), 0 0 0 0.5px rgb(90 40 20 / 0.1),
+    0 18px 40px -16px rgb(124 45 18 / 0.5);
+  transform: translateY(calc(100% + 24px + env(safe-area-inset-bottom)));
   /* 隠れている間は visibility: hidden にして、見えないボタンに Tab で移らないようにする（全体のスクリーンショットにも写らない）。
      出るときはすぐ見えるように、隠れるときは動き終わってから消す */
   visibility: hidden;
@@ -604,7 +711,7 @@ b {
 
 .mobile-cta .btn {
   width: 100%;
-  min-height: 56px;
+  min-height: 54px;
   font-size: 17px;
 }
 
@@ -640,5 +747,27 @@ b {
   .mobile-cta,
   .menu-toggle > span[aria-hidden] {
     transition: none;
+  }
+}
+
+/* ---------- 透明を減らす設定・ぼかしに対応しない端末：ガラスを白く濃くする ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: rgb(255 255 255 / 0.94);
+    --pale: #fff3e6;
+    --frost: linear-gradient(180deg, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.85));
+  }
+  .header-inner,
+  .mobile-menu,
+  .mobile-cta {
+    background-color: rgb(255 250 246 / 0.97);
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .header-inner,
+  .mobile-menu,
+  .mobile-cta {
+    background-color: rgb(255 250 246 / 0.96);
   }
 }

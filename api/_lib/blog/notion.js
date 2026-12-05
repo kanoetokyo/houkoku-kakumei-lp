@@ -74,6 +74,8 @@ function pageToPost(page, now = Date.now()) {
     authorName: getPropText(props.author_name) || DEFAULT_AUTHOR,
     thumbnailUrl: getPropText(props.thumbnail_url),
     thumbnailCaption: "",
+    // アイキャッチを本文の最初の画像で代わりにしたか（listPosts で決める）。縦長・正方形の画像もあるので、記事ページでは切らずに出す
+    thumbnailFromBody: false,
     publishedAt,
     updatedAt: page.last_edited_time || page.created_time || publishedAt,
     status: isDue ? "published" : rawStatus || "draft",
@@ -94,6 +96,15 @@ function latestBySlug(posts) {
 
 function imageProxyUrl(blockId) {
   return `/api/notion-image?id=${encodeURIComponent(blockId)}`;
+}
+
+// 画像の縮小版の幅（/api/notion-image?id=…&w=）。handlers.js の画像プロキシはこの3つだけを受け付ける
+const IMAGE_WIDTHS = [640, 960, 1280];
+
+// Notion の画像（/api/notion-image?id=…）だけは縮小版（WebP）を srcset で出す。thumbnail_url などで指定した外の画像は空
+function imageSrcset(url) {
+  if (!/^\/api\/notion-image\?id=[^&]+$/.test(url || "")) return "";
+  return IMAGE_WIDTHS.map((width) => `${url}&w=${width} ${width}w`).join(", ");
 }
 
 function createBlogStore({ client, dataSourceId = DEFAULT_DATA_SOURCE_ID, now = () => Date.now(), cacheTtl = CACHE_TTL }) {
@@ -177,6 +188,7 @@ function createBlogStore({ client, dataSourceId = DEFAULT_DATA_SOURCE_ID, now = 
         if (!image) continue;
         post.thumbnailUrl = image.url;
         post.thumbnailCaption = image.caption;
+        post.thumbnailFromBody = true;
       }
       return posts;
     });
@@ -218,9 +230,11 @@ function getStoreFromEnv() {
 module.exports = {
   DEFAULT_AUTHOR,
   DEFAULT_DATA_SOURCE_ID,
+  IMAGE_WIDTHS,
   createBlogStore,
   getStoreFromEnv,
   imageProxyUrl,
+  imageSrcset,
   isScheduledPostDue,
   latestBySlug,
   pageToPost,

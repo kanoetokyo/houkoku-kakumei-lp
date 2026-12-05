@@ -2,6 +2,7 @@
 
 // ブログ一覧・記事・404 のページ HTML。ヘッダーとフッターは LP と同じ見た目にする。
 const { SITE_ORIGIN, escapeHtml } = require("./blocks");
+const { imageSrcset } = require("./notion");
 
 const LINE_URL = "https://lin.ee/RuumZrp";
 // 主な行動「無料ではじめる」。アプリのセルフ登録（フリープランの会社ができる）。LINE は2つ目の窓口として文字のリンクにする
@@ -10,7 +11,11 @@ const BLOG_NAME = "報告革命ブログ";
 // Google アナリティクス（GA4）の測定ID。LP（index.html）と同じもの。
 const GA_ID = "G-C5X5KD0WKV";
 const BLOG_DESCRIPTION = "店舗・現場をもつ経営者のための、報告・日報・情報共有のヒント。スタッフからの報告が自然に集まる仕組みづくりを、現場目線で紹介します。";
-const DEFAULT_IMAGE = `${SITE_ORIGIN}/assets/og-image.png`;
+// 記事に画像が無いときのシェア用の画像（トップページの og:image と同じ）
+const DEFAULT_IMAGE = `${SITE_ORIGIN}/assets/og-image-20261205.png`;
+const DEFAULT_IMAGE_ALT = "報告革命 まだ確認していない人が名前で分かる フリープラン0円・人数の制限なし";
+// 料金・数字をいつの時点で書いたか（LP のフッターの「最終更新」と同じ月）。記事の日付と紛れないよう、ブログでは日付を出さない
+const FACTS_AS_OF = "料金・数字は2026年12月時点です。";
 // 運営会社。LP（index.html）の構造化データと同じ @id なので、名前・URL・ロゴも LP とそろえる
 // （食い違うと、Google がどちらを運営会社の情報とみなすか定まらない）。
 const ORGANIZATION = {
@@ -21,6 +26,15 @@ const ORGANIZATION = {
   url: "https://www.kanoebiz.com/",
   logo: { "@type": "ImageObject", url: `${SITE_ORIGIN}/assets/apple-touch-icon.png`, width: 180, height: 180 },
   sameAs: ["https://www.kanoebiz.com/"],
+  // 特定商取引法に基づく表記（https://app.hokokukakumei.com/legal/tokushoho）の所在地
+  address: {
+    "@type": "PostalAddress",
+    postalCode: "140-0014",
+    addressRegion: "東京都",
+    addressLocality: "品川区",
+    streetAddress: "大井3-18-18 REX Oimachi 1F",
+    addressCountry: "JP",
+  },
 };
 // パンくずの先頭（トップページ）は「ホーム」ではなくサービス名にする。
 // 記事から LP へのリンクの文字と、検索結果のパンくず表示がサービス名になる。
@@ -44,6 +58,16 @@ function absoluteUrl(url) {
   return /^https?:\/\//.test(url) ? url : `${SITE_ORIGIN}${url}`;
 }
 
+// Notion の画像は縮小版（WebP）を srcset で出す（外の画像は src だけ）
+function responsiveAttrs(url, sizes) {
+  const srcset = imageSrcset(url);
+  return srcset ? ` srcset="${escapeHtml(srcset)}" sizes="${sizes}"` : "";
+}
+
+// 一覧のカード（スマホ1列・640px〜2列・1024px〜3列）とアイキャッチ（記事の幅 800px まで）の表示幅
+const CARD_SIZES = "(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw";
+const EYECATCH_SIZES = "(min-width: 840px) 800px, 100vw";
+
 // 「｜」は文節区切り（auto-phrase）の切れ目にならないので、直後で改行できるようにする
 function titleHtml(title) {
   return escapeHtml(title).replace(/｜/g, "｜<wbr>");
@@ -62,12 +86,12 @@ function arrowIcon() {
 }
 
 function header(current) {
+  // 用途別ページ（nippo-app.html・shanai-sns.html）の上部メニューと同じ並び
   const nav = [
-    // LP の作り直し（2026-12-04、0円版）の区切りの id に合わせる
-    ["/#features", "機能"],
+    ["/", "報告革命とは"],
+    ["/nippo-app", "日報アプリ"],
+    ["/shanai-sns", "社内SNS"],
     ["/#price", "料金"],
-    ["/#cases", "活用例"],
-    ["/#steps", "はじめ方"],
     ["/#faq", "よくある質問"],
     ["/blog", "ブログ"],
   ]
@@ -110,6 +134,7 @@ function footer() {
         </nav>
         <p class="copyright">© KANOE Inc.</p>
         <div class="footer-legal">
+          <p>${FACTS_AS_OF}</p>
           <p>LINEはLINEヤフー株式会社の商標または登録商標です。そのほか、記載の会社名・製品名・サービス名は、各社の商標または登録商標です。</p>
           <p>このサイトは広告の効果を測るため、Meta Platforms, Inc. の計測タグ（Metaピクセル）を使い、見たページやボタンの操作の情報をMetaへ送っています。詳しくは<a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener">Metaのプライバシーポリシー</a>をご覧ください。</p>
         </div>
@@ -150,6 +175,7 @@ function gaTag() {
 
 function layout({ title, description, canonical, robots = "index, follow, max-image-preview:large", ogType = "website", image, schema, current, body }) {
   const ogImage = absoluteUrl(image);
+  const ogImageAlt = ogImage === DEFAULT_IMAGE ? DEFAULT_IMAGE_ALT : "";
   return `<!doctype html>
 <html lang="ja">
   <head>
@@ -161,6 +187,7 @@ function layout({ title, description, canonical, robots = "index, follow, max-im
     <meta name="robots" content="${robots}" />
     <meta name="theme-color" content="#f15a19" />
     ${canonical ? `<link rel="canonical" href="${escapeHtml(canonical)}" />` : ""}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title="${BLOG_NAME}" href="/blog/feed.xml" />
@@ -171,10 +198,12 @@ function layout({ title, description, canonical, robots = "index, follow, max-im
     <meta property="og:description" content="${escapeHtml(description)}" />
     ${canonical ? `<meta property="og:url" content="${escapeHtml(canonical)}" />` : ""}
     <meta property="og:image" content="${escapeHtml(ogImage)}" />
+    ${ogImageAlt ? `<meta property="og:image:alt" content="${escapeHtml(ogImageAlt)}" />` : ""}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeHtml(title)}" />
     <meta name="twitter:description" content="${escapeHtml(description)}" />
     <meta name="twitter:image" content="${escapeHtml(ogImage)}" />
+    ${ogImageAlt ? `<meta name="twitter:image:alt" content="${escapeHtml(ogImageAlt)}" />` : ""}
     ${schema ? jsonLd(schema) : ""}
     <script>document.documentElement.classList.add("js");</script>
     <link rel="stylesheet" href="/styles.css" />
@@ -197,18 +226,20 @@ function categoryHref(slug) {
   return `/blog?category=${encodeURIComponent(slug)}`;
 }
 
-function thumbnail(post, className) {
+// 一覧の先頭のカードは画面の最初に見える（LCP）ので、遅延読み込みにせず先に読む
+function thumbnail(post, className, { eager = false } = {}) {
   if (!post.thumbnailUrl) {
     return `<div class="${className} is-empty" aria-hidden="true"><img src="/assets/app-icon-20261204.webp" alt="" width="64" height="64" loading="lazy" /></div>`;
   }
-  return `<div class="${className}"><img src="${escapeHtml(post.thumbnailUrl)}" alt="" loading="lazy" decoding="async" /></div>`;
+  const loading = eager ? 'fetchpriority="high"' : 'loading="lazy"';
+  return `<div class="${className}"><img src="${escapeHtml(post.thumbnailUrl)}"${responsiveAttrs(post.thumbnailUrl, CARD_SIZES)} alt="" width="1600" height="900" ${loading} decoding="async" /></div>`;
 }
 
-function postCard(post, headingTag) {
+function postCard(post, headingTag, options) {
   const category = post.categories[0];
   return `<li class="post-card">
           <a href="/blog/${encodeURIComponent(post.slug)}">
-            ${thumbnail(post, "post-card-thumb")}
+            ${thumbnail(post, "post-card-thumb", options)}
             <div class="post-card-body">
               ${category ? `<p class="post-card-cat">${escapeHtml(category.name)}</p>` : ""}
               <${headingTag} class="post-card-title">${titleHtml(post.title)}</${headingTag}>
@@ -224,12 +255,15 @@ const USECASE_LINKS = {
   report: ["/nippo-app", "日報アプリとしての使い方を見る"],
   tools: ["/shanai-sns", "社内SNSとしての使い方を見る"],
 };
+// 用途別ページの無いカテゴリ（社長・店長向けの management など）は、トップページの「使う人ごとに楽になる場面」へ
+const TOP_USECASE_LINK = ["/#benefits", "社長・店長の仕事がどう楽になるかを見る"];
 
 function usecaseLink(post) {
-  for (const category of (post && post.categories) || []) {
+  if (!post) return null;
+  for (const category of post.categories || []) {
     if (USECASE_LINKS[category.slug]) return USECASE_LINKS[category.slug];
   }
-  return null;
+  return TOP_USECASE_LINK;
 }
 
 function ctaBox(post) {
@@ -243,7 +277,7 @@ function ctaBox(post) {
             ${ctaIcon()}無料ではじめる${arrowIcon()}
           </a>
           <a class="post-cta-link" href="${LINE_URL}" target="_blank" rel="noopener" data-line-cta="blog">LINEで画面の説明を聞く</a>
-          <a class="post-cta-link" href="/">報告革命について詳しく見る</a>${usecase ? `
+          <a class="post-cta-link" href="/">グループLINEの次に使う業務連絡アプリ『報告革命』を見る</a>${usecase ? `
           <a class="post-cta-link" href="${usecase[0]}">${usecase[1]}</a>` : ""}
         </div>
       </aside>`;
@@ -282,6 +316,20 @@ function listCategories(posts) {
   return [...categories].map(([slug, name]) => ({ slug, name }));
 }
 
+// 記事末の著者欄。編集部の記事は、だれが書いているか（株式会社カノエ・現場で使っている）を添える
+function authorBox(post) {
+  const isOrganization = post.authorName.includes("編集部");
+  const note = isOrganization ? "（株式会社カノエ。ハウスクリーニングの現場の報告・連絡を報告革命で回しています）" : "（株式会社カノエ）";
+  return `<aside class="post-author" aria-labelledby="post-author-title">
+            <img src="/assets/app-icon-20261204.webp" alt="" width="56" height="56" loading="lazy" />
+            <div>
+              <p class="post-author-label" id="post-author-title">この記事を書いた人</p>
+              <p class="post-author-name"><b>${escapeHtml(post.authorName)}</b>${note}</p>
+              <p class="post-author-link"><a href="/#company">報告革命を作っている会社について</a></p>
+            </div>
+          </aside>`;
+}
+
 function renderListPage({ posts, category = "", unavailable = false }) {
   const categories = listCategories(posts);
   const active = categories.find((item) => item.slug === category);
@@ -299,7 +347,7 @@ function renderListPage({ posts, category = "", unavailable = false }) {
     : "";
 
   const list = visible.length
-    ? `<ul class="post-grid">${visible.map((post) => postCard(post, "h2")).join("")}</ul>`
+    ? `<ul class="post-grid">${visible.map((post, index) => postCard(post, "h2", { eager: index === 0 })).join("")}</ul>`
     : `<p class="blog-empty">${unavailable ? "記事を読み込めませんでした。時間をおいて、もう一度お試しください。" : filtered ? "このカテゴリの記事はまだありません。" : "記事を準備しています。もうしばらくお待ちください。"}</p>`;
 
   const body = `<main id="main" class="blog-main">
@@ -345,7 +393,8 @@ function renderListPage({ posts, category = "", unavailable = false }) {
   return layout({
     title: active ? `${active.name}の記事一覧｜${BLOG_NAME}` : `${BLOG_NAME}｜店舗・現場の報告・日報・情報共有のヒント`,
     description: BLOG_DESCRIPTION,
-    canonical: `${SITE_ORIGIN}/blog`,
+    // カテゴリで絞った一覧は noindex。canonical を出すと「別ページの重複」と「索引しない」が食い違うので出さない
+    canonical: filtered ? undefined : `${SITE_ORIGIN}/blog`,
     robots: filtered || unavailable || !posts.length ? "noindex, follow" : undefined,
     schema,
     current: "/blog",
@@ -394,9 +443,10 @@ function renderArticlePage({ post, html, headings, posts }) {
               <span>文：${escapeHtml(post.authorName)}</span>
             </p>
           </header>
-          ${post.thumbnailUrl ? `<figure class="post-eyecatch"><img src="${escapeHtml(post.thumbnailUrl)}" alt="${escapeHtml(post.thumbnailCaption || post.title)}" fetchpriority="high" decoding="async" /></figure>` : ""}
+          ${post.thumbnailUrl ? `<figure class="${post.thumbnailFromBody ? "post-eyecatch post-eyecatch-whole" : "post-eyecatch"}"><img src="${escapeHtml(post.thumbnailUrl)}"${responsiveAttrs(post.thumbnailUrl, EYECATCH_SIZES)} alt="${escapeHtml(post.thumbnailCaption || post.title)}" width="1600" height="900" fetchpriority="high" decoding="async" /></figure>` : ""}
           ${toc}
           <div class="post-body">${html}</div>
+          ${authorBox(post)}
           ${ctaBox(post)}
         </div>
       </article>
@@ -426,9 +476,10 @@ function renderArticlePage({ post, html, headings, posts }) {
         dateModified: post.updatedAt,
         inLanguage: "ja",
         image: [absoluteUrl(post.thumbnailUrl)],
+        // 著者は記事末の著者欄と同じ。作っている会社（トップページの #company）へつなぐ
         author: isOrganization
-          ? { "@type": "Organization", name: post.authorName, url: `${SITE_ORIGIN}/` }
-          : { "@type": "Person", name: post.authorName },
+          ? { "@type": "Organization", name: post.authorName, url: `${SITE_ORIGIN}/#company`, parentOrganization: { "@id": ORGANIZATION["@id"] } }
+          : { "@type": "Person", name: post.authorName, url: `${SITE_ORIGIN}/#company`, worksFor: { "@id": ORGANIZATION["@id"] } },
         publisher: { "@id": ORGANIZATION["@id"] },
         mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
         isPartOf: { "@id": `${SITE_ORIGIN}/blog#blog` },
@@ -438,7 +489,8 @@ function renderArticlePage({ post, html, headings, posts }) {
   };
 
   return layout({
-    title: `${post.title}｜${BLOG_NAME}`,
+    // 記事の題名は長いので、末尾はサービス名だけにする（一覧ページは「報告革命ブログ」のまま）
+    title: `${post.title}｜報告革命`,
     description: post.summary || BLOG_DESCRIPTION,
     canonical,
     ogType: "article",
@@ -462,4 +514,14 @@ function renderMessagePage({ title, message }) {
   return layout({ title: `${title}｜${BLOG_NAME}`, description: message, robots: "noindex, follow", body });
 }
 
-module.exports = { BLOG_DESCRIPTION, BLOG_NAME, formatDate, isoDay, relatedPosts, renderArticlePage, renderListPage, renderMessagePage };
+module.exports = {
+  BLOG_DESCRIPTION,
+  BLOG_NAME,
+  DEFAULT_IMAGE,
+  formatDate,
+  isoDay,
+  relatedPosts,
+  renderArticlePage,
+  renderListPage,
+  renderMessagePage,
+};

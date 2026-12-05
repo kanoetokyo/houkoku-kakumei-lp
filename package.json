@@ -9,6 +9,7 @@
     "test": "node --test tests/*.cjs tests/*.mjs"
   },
   "dependencies": {
-    "@notionhq/client": "5.16.0"
+    "@notionhq/client": "5.16.0",
+    "sharp": "0.35.6"
   }
 }

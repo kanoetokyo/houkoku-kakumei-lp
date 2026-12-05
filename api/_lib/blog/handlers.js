@@ -2,7 +2,7 @@
 
 // Vercel Functions の中身。store（Notion の読み出し）を差し替えてテストできるようにしている。
 const { SITE_ORIGIN, blocksToHtml, escapeHtml } = require("./blocks");
-const { imageProxyUrl } = require("./notion");
+const { IMAGE_WIDTHS, imageProxyUrl } = require("./notion");
 const { BLOG_DESCRIPTION, BLOG_NAME, isoDay, renderArticlePage, renderListPage, renderMessagePage } = require("./pages");
 
 // Notion の更新は最大5分で反映（おそうじノートと同じ）
@@ -10,13 +10,22 @@ const HTML_CACHE = "public, max-age=0, s-maxage=300, stale-while-revalidate=8640
 const SHORT_CACHE = "public, max-age=0, s-maxage=60";
 const IMAGE_CACHE = "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800";
 
-// LP 側の URL。index.html の中身を変えたら lastmod も更新する（構造化データの dateModified と合わせる）
+// LP 側の URL。HTML の中身を変えたら lastmod も更新する。
+// 構造化データ（WebPage）の dateModified・フッターの「最終更新」と同じ日にする（tests/blog.test.cjs が突き合わせる）
 const STATIC_URLS = [
-  { loc: `${SITE_ORIGIN}/`, lastmod: "2026-11-29", changefreq: "weekly", priority: "1.0" },
-  // 用途別ページ（nippo-app.html・shanai-sns.html）。中身を変えたら lastmod と構造化データの dateModified を合わせて更新する
-  { loc: `${SITE_ORIGIN}/nippo-app`, lastmod: "2026-11-29", changefreq: "monthly", priority: "0.9" },
-  { loc: `${SITE_ORIGIN}/shanai-sns`, lastmod: "2026-11-29", changefreq: "monthly", priority: "0.9" },
+  { loc: `${SITE_ORIGIN}/`, file: "index.html", lastmod: "2026-12-05", changefreq: "weekly", priority: "1.0" },
+  // 用途別ページ（nippo-app.html・shanai-sns.html）
+  { loc: `${SITE_ORIGIN}/nippo-app`, file: "nippo-app.html", lastmod: "2026-12-05", changefreq: "monthly", priority: "0.9" },
+  { loc: `${SITE_ORIGIN}/shanai-sns`, file: "shanai-sns.html", lastmod: "2026-12-05", changefreq: "monthly", priority: "0.9" },
 ];
+
+// 画像プロキシの id は Notion の API が返す形（小文字・ハイフンあり）にそろえる。記事・RSS・og:image もこの形で書いている
+const IMAGE_ID_PATTERN = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
+const IMAGE_WIDTH_VALUES = IMAGE_WIDTHS.map(String);
+
+function canonicalImageId(id) {
+  return id.toLowerCase().replace(/-/g, "").replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+}
 
 function send(res, status, body, headers = {}) {
   res.statusCode = status;
@@ -33,6 +42,15 @@ function queryParam(req, name) {
   return new URL(req.url || "/", SITE_ORIGIN).searchParams.get(name) || "";
 }
 
+// 同じ名前が何回あっても、そのまま全部返す（?w=640&w=960 や ?w= を見分けるため）
+function queryValues(req, name) {
+  if (req.query && Object.prototype.hasOwnProperty.call(req.query, name)) {
+    const value = req.query[name];
+    return Array.isArray(value) ? value.map(String) : [String(value)];
+  }
+  return new URL(req.url || "/", SITE_ORIGIN).searchParams.getAll(name);
+}
+
 // /blog/:slug の rewrite は ?slug= で渡すが、念のためパスからも読む
 function slugFromRequest(req) {
   const slug = queryParam(req, "slug");
@@ -41,7 +59,9 @@ function slugFromRequest(req) {
   return match ? decodeURIComponent(match[1]) : "";
 }
 
-function createHandlers(getStore) {
+// resizeImage：縮小版（?w=）を作る関数（api/notion-image.js が image-resize.js の resizeToWebp を渡す）。
+// 渡さないとき・null を返したときは、元の画像をそのまま返す
+function createHandlers(getStore, { resizeImage = null } = {}) {
   async function loadPosts() {
     const store = getStore();
     if (!store) return { store: null, posts: [], unavailable: false };
@@ -96,21 +116,46 @@ function createHandlers(getStore) {
   }
 
   async function image(req, res) {
-    const id = queryParam(req, "id");
+    // id も w と同じく1つだけ（?id=…&id=… は 404）
+    const ids = queryValues(req, "id");
+    const id = ids.length === 1 ? ids[0] : "";
+    const widths = queryValues(req, "w");
     const store = getStore();
-    if (!store || !/^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i.test(id)) {
+    if (!store || !IMAGE_ID_PATTERN.test(id)) {
       send(res, 404, "Not found", { "Content-Type": "text/plain; charset=utf-8" });
+      return;
+    }
+    // 幅は決めた3つを、その書き方（640 など）でだけ受け付ける。0640・640.0・6.4e2・0x280・空・2つ以上は 400
+    // （書き方を変えるたびに CDN のキャッシュが外れて、毎回変換されないように）
+    if (widths.length > 1 || (widths.length === 1 && !IMAGE_WIDTH_VALUES.includes(widths[0]))) {
+      send(res, 400, "Bad request", { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": SHORT_CACHE });
+      return;
+    }
+    const widthParam = widths[0] || "";
+    // id の書き方（大文字・ハイフンなし）も1つにそろえる。違う書き方は正しい形へ 308
+    const canonicalId = canonicalImageId(id);
+    if (id !== canonicalId) {
+      send(res, 308, "", {
+        Location: `${imageProxyUrl(canonicalId)}${widthParam ? `&w=${widthParam}` : ""}`,
+        "Cache-Control": IMAGE_CACHE,
+      });
       return;
     }
     try {
       const url = await store.getImageUrl(id);
       const response = url ? await fetch(url) : null;
-      const type = response ? response.headers.get("content-type") || "" : "";
+      const type = response ? (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase() : "";
       if (!response || !response.ok || !type.startsWith("image/")) {
         send(res, 404, "Not found", { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": SHORT_CACHE });
         return;
       }
-      send(res, 200, Buffer.from(await response.arrayBuffer()), { "Content-Type": type, "Cache-Control": IMAGE_CACHE });
+      const body = Buffer.from(await response.arrayBuffer());
+      const resized = widthParam && resizeImage ? await resizeImage(body, type, Number(widthParam)) : null;
+      if (resized) {
+        send(res, 200, resized, { "Content-Type": "image/webp", "Cache-Control": IMAGE_CACHE });
+        return;
+      }
+      send(res, 200, body, { "Content-Type": type, "Cache-Control": IMAGE_CACHE });
     } catch (error) {
       console.error("[blog] Notion の画像を取得できませんでした", error);
       send(res, 502, "Bad gateway", { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
@@ -141,6 +186,9 @@ function createHandlers(getStore) {
 
   async function feed(req, res) {
     const { posts } = await loadPosts();
+    const feedUrl = `${SITE_ORIGIN}/blog/feed.xml`;
+    // 最後に記事が更新された日時（記事が無いときは出さない）
+    const lastBuild = posts.map((post) => Date.parse(post.updatedAt)).filter((time) => !Number.isNaN(time)).sort((a, b) => b - a)[0];
     const items = posts
       .slice(0, 20)
       .map(
@@ -157,13 +205,14 @@ function createHandlers(getStore) {
       res,
       200,
       `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>${BLOG_NAME}</title>
     <link>${SITE_ORIGIN}/blog</link>
+    <atom:link href="${feedUrl}" rel="self" type="application/rss+xml" />
     <description>${escapeHtml(BLOG_DESCRIPTION)}</description>
     <language>ja</language>
-${items}
+${lastBuild ? `    <lastBuildDate>${new Date(lastBuild).toUTCString()}</lastBuildDate>\n` : ""}${items}
   </channel>
 </rss>
 `,
@@ -174,4 +223,4 @@ ${items}
   return { list, article, image, sitemap, feed };
 }
 
-module.exports = { createHandlers };
+module.exports = { STATIC_URLS, createHandlers };

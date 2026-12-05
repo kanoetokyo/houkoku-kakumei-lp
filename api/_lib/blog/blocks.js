@@ -1,7 +1,7 @@
 "use strict";
 
 // Notion のブロックを記事本文の HTML にする。
-const { imageProxyUrl } = require("./notion");
+const { IMAGE_WIDTHS, imageProxyUrl } = require("./notion");
 
 const SITE_ORIGIN = "https://hokokukakumei.com";
 
@@ -18,10 +18,21 @@ function isNotionUrl(href) {
   return /^https?:\/\/([\w-]+\.)?(notion\.so|notion\.site|notion\.com)\//.test(href);
 }
 
+// 本文に書いた「無料ではじめる」（アプリの申し込み）と公式LINEのリンク。script.js が [data-cta]・[data-line-cta] を数えるので、
+// 記事末の案内（data-cta="blog"）と分けて data-cta="blog-body"・data-line-cta="blog-body" を付ける
+const SIGNUP_URL_PATTERN = /^https:\/\/app\.hokokukakumei\.com\/signup(?:[/?#]|$)/;
+const LINE_URL_PATTERN = /^https:\/\/lin\.ee\//;
+const BODY_POSITION = "blog-body";
+
 function linkHtml(href, inner) {
   if (href.startsWith("/") || href.startsWith(`${SITE_ORIGIN}/`) || href === SITE_ORIGIN) {
     const path = href.startsWith(SITE_ORIGIN) ? href.slice(SITE_ORIGIN.length) || "/" : href;
     return `<a href="${escapeHtml(path)}">${inner}</a>`;
+  }
+  // 申し込みは LP と同じく同じタブで開く
+  if (SIGNUP_URL_PATTERN.test(href)) return `<a href="${escapeHtml(href)}" data-cta="${BODY_POSITION}">${inner}</a>`;
+  if (LINE_URL_PATTERN.test(href)) {
+    return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener" data-line-cta="${BODY_POSITION}">${inner}</a>`;
   }
   return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener">${inner}</a>`;
 }
@@ -47,10 +58,15 @@ function plainText(richText) {
   return (richText || []).map((item) => item.plain_text).join("");
 }
 
+// 本文の Notion の画像は、いちばん大きい縮小版（幅1280pxまでの WebP）を1つだけ出す。
+// 本文の画像（.post-figure img）は画像そのものの幅で出す（width: 100% にしない）ので、srcset で「1280w」と書くと、
+// 元が1280pxより小さい画像（縮小しないのでそのままの幅で返る）が小さく出てしまう。1つだけなら前と同じ大きさで出る
+const BODY_IMAGE_WIDTH = Math.max(...IMAGE_WIDTHS);
+
 function imageSource(block) {
   const image = block.image;
   if (image.type === "external" && /^https:\/\//.test(image.external.url)) return image.external.url;
-  return imageProxyUrl(block.id);
+  return `${imageProxyUrl(block.id)}&w=${BODY_IMAGE_WIDTH}`;
 }
 
 // 記事本文を HTML にする。目次用に h2 の一覧も返す。

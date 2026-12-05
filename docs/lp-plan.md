@@ -84,3 +84,60 @@
 - 文字の濃さは、背景の光がいちばん濃いところで本文 #5F4F45 が約5.3:1、ブランドの文字 #9A3412 が約5:1、白い文字は CTA の上で5.2:1。
 - アプリの画面写真（`assets/screens/`・`assets/cases/`）も、架空の会社のデータでテーマを Liquid Glass Orange にして撮り直した。ループ動画・説明動画は12月4日のまま（動画の中の画面は以前のテーマ）。
 - 用途別ページ（`/nippo-app`・`/shanai-sns`）とブログは `styles.css` のままで、まだ以前の配色。
+
+## 6. SEO（2026-12-05）
+
+技術・中身の点検（2026-12-05）をもとに直したところ。区切りの順番・料金の数字・CTA の色は変えていない。
+
+| 何を | どう直したか | 決めているところ |
+|---|---|---|
+| トップのタイトル・h1 | タイトルは「報告革命｜グループLINEの次に使う業務連絡・日報アプリ（フリープラン0円）」（og・twitter は前のまま）。h1 はラベル・大見出し・ロゴの行（報告革命）をまとめて入れた（用途別ページと同じ形）。見た目は3段のままで、h1 の文字の設定が中へ入らないようにしている | `index.html` の `.hero-heading`・`lp.css` の「SEO:」の行 |
+| 「報告革命とは」 | 信頼の帯の一文・作っている会社の説明を「報告革命は〜業務連絡・日報アプリです」にし、会社の下に「報告革命の概要」（名前・読み／種類／提供／対応端末／料金／人数／始め方／相談）を足した。FAQ の先頭に「報告革命とは、どんなアプリですか？」、Slack・Chatwork の次に「LINE WORKSとは何が違いますか？」 | `index.html` の `#company`・`#faq`（FAQPage と同じ文） |
+| 構造化データ | AX の紹介動画（他社の YouTube）は VideoObject から外した（リンクと llms.txt には残す）。プロプランに単価（UnitPriceSpecification・1アカウント・月・P1M）、運営会社に所在地（特商法の表記と同じ）。評価（aggregateRating・review）は書かない。Organization の別名は「KANOE Inc.」のまま（「Hokoku Kakumei」は製品の名前なので WebSite と SoftwareApplication だけ） | `index.html`・`api/_lib/blog/pages.js`（Organization は LP と同じ中身） |
+| 最終更新 | サイトマップの lastmod・WebPage の dateModified・フッターの「最終更新：2026年12月5日（料金・数字は2026年12月時点）」を同じ日にする（テストで突き合わせる）。ブログのフッターは記事の公開日・更新日とまぎれないよう「料金・数字は2026年12月時点です。」だけ | `api/_lib/blog/handlers.js` の `STATIC_URLS`・`tests/blog.test.cjs` |
+| 画像 | トップの画面写真（780px）に 480px の版（`*-480w.webp`）、ファーストビューの静止画に 400・600px の版を作り、srcset・sizes で選ばせる（width・height は元のまま）。ブログの画像は `/api/notion-image?id=…&w=640|960|1280` で sharp が WebP（品質72）に縮小し、w なし（og:image）は元の JPEG のまま。sharp が無い・失敗したときも元の画像を返す。一覧の1枚目は fetchpriority="high"、ほかは遅らせて読む | `api/_lib/blog/handlers.js`・`notion.js`・`pages.js`・`blocks.js`、`vercel.json` の `functions`（`node_modules/@img/**`） |
+| キャッシュ | ファイル名に日付の入った assets（`-20261204` など）は1年・immutable。中身を変えるときはファイル名の日付を変える | `vercel.json` の最後の規則 |
+| 用途別ページ | タイトル（日報アプリは「無料で使える〜」、社内SNSは「〜｜無料・スマホだけで使える｜報告革命」）、OG画像を `og-image-20261205.png` に。/shanai-sns に「セキュリティ」「導入の流れ（トップと同じ3ステップ）」を足し、日報の話から /nippo-app、/nippo-app の FAQ から /shanai-sns へリンク | `nippo-app.html`・`shanai-sns.html` |
+| 内部リンク | トップのヘッダー（PC）・スマホのメニューに「ブログ」、日報・報告のタブから /nippo-app。ブログはヘッダーを用途別ページと同じ並び、記事末に書いた人（報告革命 編集部・株式会社カノエ）、用途別ページが無いカテゴリはトップの「使う人ごと」へ | `index.html`・`api/_lib/blog/pages.js` |
+| ブログ本文の計測 | Notion の本文に書いた「無料ではじめる」（/signup）と公式LINEのリンクに `data-cta="blog-body"`・`data-line-cta="blog-body"` を付け、script.js が GA4（signup_click・line_click）と Meta（Lead・Contact）で数える | `api/_lib/blog/blocks.js`・`tests/script.test.cjs` |
+| そのほか | 色の濃さ（ブログのカテゴリ・選んでいるカテゴリ・ヘッダーの今のページ）を `--brand-text` で 4.5:1 以上に。絞り込んだ一覧（`/blog?category=`）は noindex で canonical なし。`404.html`（noindex）・`/favicon.ico`（48×48）、RSS に atom:link（self）と lastBuildDate。記事の題名は「〇〇｜報告革命」（一覧は「報告革命ブログ」のまま）。llms.txt に名前（『日報革命』とは別のサービス）・対応端末・所在地・規約などの URL・主な記事 | `blog.css`・`usecase.css`・`404.html`・`llms.txt` |
+
+## 7. モーション（2026-12-05）
+
+「来た人が楽しめて、これも見たい・あれも見たいと思える」ための動き。外部のライブラリは使わず、動かすのは合成できる transform・opacity の仲間だけ（容量メーターだけ clip-path）。background-position・background-size・stroke は動かさない（ファーストビューでメインスレッドの仕事が増える）。見た目は `lp.css` の末尾の「モーション」、動かすのは `lp.js` の後半。
+
+### 守ること
+
+- **動きを減らす設定**（`prefers-reduced-motion: reduce`）では動かさない。CSS の `animation` はすべて `@media screen and (prefers-reduced-motion: no-preference)` の中に書き、JS も `motionOk()` を見て止める（テストで確かめる）。
+- **印刷・PDF では隠さない**。見えるまで隠す指定（`is-armed`・`.js .reveal`）とスクロール連動の動きは `@media screen` の中だけ。
+- **ファーストビューの文字・静止画は隠さない**（LCP を遅らせない）。h1・説明文・画面の静止画は opacity を動かさず、位置と傾きだけ。`reveal`・`data-play` もファーストビューには付けない。
+- **JS が無い・失敗しても読める**。見えたら動かす部品（`data-play`）は、JS が `is-armed` を付けた要素だけを隠すので、JS が動かなければ最初から出ている。最初の画面に入っている要素には `is-armed` を付けない。
+- **CLS を出さない**。高さが変わる動きは使わない（見比べる見本の LINE のトークは、動かすときだけ高さを決める）。差し替える画像は同じ大きさ（228×270）。
+- スクロールに合わせた動き（`animation-timeline: view()`）は `@supports` の中だけ。使えないブラウザは今までどおり IntersectionObserver で `is-in` を付ける（`lp-base.css`）。
+- CTA の色（`--cta`）は `.btn-cta`・`.mobile-cta` だけ。区切りの順番・文言・数字は変えない。「監視」「見張る」を思わせる動き（目・のぞき込み）は使わない。
+
+### どこが動くか
+
+| 区切り | 動き | 仕組み |
+|---|---|---|
+| ファーストビュー | 画面の静止画が傾いて立ち上がる・光だまり・マーカーが引かれる（`::after` の scale）・機能の札が順に出る（札は機能のタブへのリンク。修飾キー・中ボタンでは新しいタブ）・CTA に光が1回走る（`::before` の translate。マウスの光は `::after` で、キーフレームの名前も分ける）。PC のマウスで画面が少し傾く | CSS（読み込み時に1回）・`followPointer` |
+| ヘッダー | 読んだ量の細いバー、PC のリンクに下線が伸びる | `scroll(root)`・`:hover` |
+| 数字（信頼の帯・容量・料金） | 見えたら判子のように押される | `data-play` → `is-play` |
+| 容量の計算機 | 年数の数字が弾む・「← 動かしてみて →」の案内（触ったら消える） | `lp.js` の容量のところ |
+| 見比べる見本（#compare） | 「グループLINEだと」は連絡がほかの話に流されて消えていく、「報告革命だと」は確認した人・まだの人が名前で並ぶ。押した方を `aria-pressed` で示す | WAAPI・GA4 `compare_demo` |
+| 仕事の流れ（#workflow） | 真ん中の「報告革命」が画面の真ん中に来たら、吹き出しが行き先へ飛んで仕分けられる（もう一度見るボタンあり） | WAAPI（影は `aria-hidden`） |
+| 機能のタブ | 選んだタブへ光の板が滑る・パネルが左右から入る・各パネルの最後に「次は◯◯を見る」。札・リンクから開いた分は GA4 の `feature_tab_select` に数えない | `lp.js` のタブ |
+| 画面写真の帯 | 自動で流れながら、スクロールで2段が逆向きに少しずれる（左向きに 0〜40px だけ。右へずらすと左端に空きが出る）。同じ組を3回並べ、広い画面でも右に空きが出ない。マウスを乗せると流れだけ止まる | CSS（`marquee-3`・`m-drift-l/r`） |
+| 区切りの最後 | 「次はこれ」のカード（実際の画面・機能・3分の動画へ） | GA4 `next_teaser_click` |
+| 締めの CTA・カノエくん | PC のマウスで写真が少しずれる・カノエくんが跳ねて動くスタンプに替わる（データ節約・動きを減らす設定では替えない） | `followPointer`・`data-animated-src` |
+| 会社の人数 | 47人を数え上げる（桁数は変えない） | `data-count` |
+| PC（1280px 以上） | 右に区切りの目次（今の区切りに `aria-current`） | `lp.js` の CHAPTERS |
+
+### 入れなかったもの
+
+- 困りごとのアイコンの動き（とくに目のまばたき）：「監視」「見張る」を思わせるため。
+- 4f の「わかる」の静止画：line-stamps/ai-kanoe は前のキャラクター。カノエくんは今の `stamp-kanoe-sugoi` の静止画と中ほどの CTA の動くスタンプだけを使う。
+
+### テスト
+
+`tests/lp-motion.test.cjs`：animation が動きを減らす設定の外に無いこと・スクロール連動が `@supports` の中にあること、ファーストビューの opacity を動かさないこと、見比べる見本（JS なしで両方読める・まだの2人がファーストビューの画面と同じ・押した方の aria-pressed と inert・GA4 は切り替えたときだけ）、IntersectionObserver が無いときに隠さない・目次を作らないこと、「次はこれ」・機能の札・「次は◯◯を見る」の行き先、タブへのページ内リンク（修飾キーでは開かない・GA4 に数えない）、ファーストビューと CTA の動きが合成できるプロパティだけなこと、CTA の光のキーフレームの名前の分離、印刷（`@media screen`）、`.finished` の無いブラウザ。

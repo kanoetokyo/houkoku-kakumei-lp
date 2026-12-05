@@ -6,7 +6,8 @@ const path = require("node:path");
 const root = path.join(__dirname, "..");
 const { createBlogStore, isScheduledPostDue, latestBySlug, pageToPost } = require("../api/_lib/blog/notion");
 const { blocksToHtml } = require("../api/_lib/blog/blocks");
-const { createHandlers } = require("../api/_lib/blog/handlers");
+const { STATIC_URLS, createHandlers } = require("../api/_lib/blog/handlers");
+const { createImageResizer } = require("../api/_lib/blog/image-resize");
 
 const NOW = Date.parse("2026-11-01T03:00:00Z");
 
@@ -148,7 +149,7 @@ async function renderArticle(pages, blocks, slug) {
 }
 
 function eyecatchOf(html) {
-  return html.match(/<figure class="post-eyecatch">.*?<\/figure>/)[0];
+  return html.match(/<figure class="post-eyecatch[^"]*">.*?<\/figure>/)[0];
 }
 
 test("Notionのページを記事に変換し、太字記法や空欄を整える", () => {
@@ -216,9 +217,12 @@ test("リンクと画像：社内リンクは同じタブ、外部は新しい�
   assert.match(html, /<a href="https:\/\/example.com\/x" target="_blank" rel="noopener">外部<\/a>/);
   assert.doesNotMatch(html, /notion\.so/);
   assert.match(html, /<strong>太字<\/strong>/);
-  assert.match(html, new RegExp(`src="/api/notion-image\\?id=${IMAGE_ID}" alt="図解"`));
+  // 本文の Notion の画像は w=1280 の縮小版（WebP）を1つだけ。srcset は付けない（元が1280pxより小さい画像が小さく出るため）
+  assert.match(html, new RegExp(`<img src="/api/notion-image\\?id=${IMAGE_ID}&amp;w=1280" alt="図解" loading="lazy" decoding="async" />`));
   assert.match(html, /<figcaption>図解<\/figcaption>/);
-  assert.match(html, /src="https:\/\/cdn.example\/b.png" alt="記事の図解"/);
+  // 外部の画像はそのまま
+  assert.match(html, /<img src="https:\/\/cdn.example\/b.png" alt="記事の図解" loading="lazy" decoding="async" \/>/);
+  assert.doesNotMatch(html, /srcset|sizes=/);
   assert.doesNotMatch(blocksToHtml([block(IMAGE_ID, "image", { type: "file", file: { url: "u" }, caption: [] })], { skipImageId: IMAGE_ID }).html, /img/);
 });
 
@@ -227,7 +231,9 @@ test("記事一覧は公開中だけを新しい順に返し、5分間はNotion�
   const posts = await store.listPosts();
   assert.deepEqual(posts.map((p) => p.slug), ["nippou-tsuzukanai", "line-group"]);
   assert.equal(posts[0].thumbnailUrl, `/api/notion-image?id=${IMAGE_ID}`);
+  assert.equal(posts[0].thumbnailFromBody, true, "thumbnail_url が空なので本文の最初の画像");
   assert.equal(posts[1].thumbnailUrl, "https://example.com/b.jpg");
+  assert.equal(posts[1].thumbnailFromBody, false, "thumbnail_url を指定した記事");
   await store.listPosts();
   assert.equal(client.calls.query, 1);
   advance(5 * 60 * 1000 + 1);
@@ -265,6 +271,7 @@ test("一覧ページ：記事カードと構造化データを出し、カテ�
   const filtered = fakeRes();
   await handlers.list({ url: "/blog?category=tools", query: { category: "tools" } }, filtered);
   assert.match(filtered.body, /content="noindex, follow"/);
+  assert.doesNotMatch(filtered.body, /rel="canonical"/, "絞り込みは noindex なので canonical を出さない");
   assert.match(filtered.body, /line-group/);
   assert.doesNotMatch(filtered.body, /href="\/blog\/nippou-tsuzukanai"/);
 });
@@ -274,7 +281,7 @@ test("記事ページ：本文・目次・canonical・BlogPostingを出し、ア
   const res = fakeRes();
   await createHandlers(() => store).article({ url: "/api/blog-post?slug=nippou-tsuzukanai", query: { slug: "nippou-tsuzukanai" } }, res);
   assert.equal(res.statusCode, 200);
-  assert.match(res.body, /<title>日報が続かない理由｜報告革命ブログ<\/title>/);
+  assert.match(res.body, /<title>日報が続かない理由｜報告革命<\/title>/);
   assert.match(res.body, /<h1>日報が続かない理由<\/h1>/);
   assert.match(res.body, /<link rel="canonical" href="https:\/\/hokokukakumei.com\/blog\/nippou-tsuzukanai" \/>/);
   assert.match(res.body, /<nav class="post-toc"/);
@@ -282,7 +289,8 @@ test("記事ページ：本文・目次・canonical・BlogPostingを出し、ア
   assert.match(res.body, /"@type":"BlogPosting"/);
   assert.match(res.body, /"@type":"BreadcrumbList"/);
   assert.match(res.body, /href="https:\/\/lin.ee\/RuumZrp" target="_blank" rel="noopener" data-line-cta="blog"/);
-  assert.match(res.body, new RegExp(`<figure class="post-eyecatch"><img src="/api/notion-image\\?id=${IMAGE_ID}"`));
+  // thumbnail_url が空なので本文の最初の画像がアイキャッチ（切らずに出す印つき）
+  assert.match(res.body, new RegExp(`<figure class="post-eyecatch post-eyecatch-whole"><img src="/api/notion-image\\?id=${IMAGE_ID}"`));
   assert.match(res.body, new RegExp(`<meta property="og:image" content="https://hokokukakumei.com/api/notion-image\\?id=${IMAGE_ID}"`));
   const body = res.body.slice(res.body.indexOf('<div class="post-body">'), res.body.indexOf('<aside class="post-cta"'));
   assert.doesNotMatch(body, new RegExp(IMAGE_ID), "本文ではアイキャッチの画像を重ねない");
@@ -299,7 +307,7 @@ test("記事ページ：本文・目次・canonical・BlogPostingを出し、ア
     (item) => item["@type"] === "Organization",
   );
   const blogOrganization = graph.find((item) => item["@type"] === "Organization");
-  for (const key of ["@id", "name", "alternateName", "url", "logo", "sameAs"]) {
+  for (const key of ["@id", "name", "alternateName", "url", "logo", "sameAs", "address"]) {
     assert.deepEqual(blogOrganization[key], lpOrganization[key], key);
   }
   assert.match(res.body, /あわせて読みたい記事/);
@@ -323,9 +331,21 @@ test("本番データの形：1枚目の画像のキャプションがアイキ�
   );
   assert.equal(
     eyecatchOf(html),
-    `<figure class="post-eyecatch"><img src="/api/notion-image?id=${eyecatchId}" alt="社長が現場から離れるイメージ" fetchpriority="high" decoding="async" /></figure>`,
+    `<figure class="post-eyecatch post-eyecatch-whole"><img src="/api/notion-image?id=${eyecatchId}" srcset="${[640, 960, 1280]
+      .map((w) => `/api/notion-image?id=${eyecatchId}&amp;w=${w} ${w}w`)
+      .join(", ")}" sizes="(min-width: 840px) 800px, 100vw" alt="社長が現場から離れるイメージ" width="1600" height="900" fetchpriority="high" decoding="async" /></figure>`,
   );
   assert.deepEqual(html.match(/<figcaption>.*?<\/figcaption>/g), ["<figcaption>現場の仕事を抱え込んでいる社長のイメージ</figcaption>"], "本文の画像のキャプションだけ");
+  assert.match(html, new RegExp(`<img src="/api/notion-image\\?id=${bodyImageId}&amp;w=1280" alt="現場の仕事を抱え込んでいる社長のイメージ" loading="lazy" decoding="async" />`));
+});
+
+test("本文の最初の画像をアイキャッチにしたときは、縦長・正方形でも切らずに出す（本文からは外すため）", () => {
+  const css = fs.readFileSync(path.join(root, "blog.css"), "utf8");
+  // 普段のアイキャッチ（thumbnail_url の 1600×900）は 16:9 に合わせて切る
+  assert.match(css, /\.post-eyecatch img \{[^}]*aspect-ratio: 16 \/ 9;[^}]*object-fit: cover;/);
+  // 本文の画像で代わりにしたときは、同じ 16:9 の枠に全体を収め、余白は淡い背景
+  assert.match(css, /\.post-eyecatch-whole img \{\s*object-fit: contain;\s*\}/);
+  assert.match(css, /\.post-eyecatch \{[^}]*background: var\(--brand-soft\);/);
 });
 
 test("アイキャッチのalt：キャプションが空や空白だけなら記事の題名を使い、記号はエスケープする", async () => {
@@ -350,7 +370,9 @@ test("thumbnail_urlを指定した記事は別の画像がアイキャッチな�
     { p: [notionImage(IMAGE_ID, "p", notionRichText("本文の図"))] },
     "s",
   );
-  assert.equal(eyecatchOf(html), '<figure class="post-eyecatch"><img src="https://example.com/own.jpg" alt="題名" fetchpriority="high" decoding="async" /></figure>');
+  // 外部の画像は縮小版を作れないので srcset なし（大きさだけ決めて、読み込み中に下の行がずれないようにする）
+  // thumbnail_url の画像は 16:9 で用意しているので、今までどおり（post-eyecatch-whole を付けない）
+  assert.equal(eyecatchOf(html), '<figure class="post-eyecatch"><img src="https://example.com/own.jpg" alt="題名" width="1600" height="900" fetchpriority="high" decoding="async" /></figure>');
   assert.match(html, /<figcaption>本文の図<\/figcaption>/);
 });
 
@@ -414,7 +436,10 @@ test("サイトマップとRSSに公開中の記事が入り、キーがなく�
 
   const feed = fakeRes();
   await createHandlers(() => store).feed({ url: "/blog/feed.xml" }, feed);
-  assert.match(feed.body, /<rss version="2.0">/);
+  assert.match(feed.body, /<rss version="2.0" xmlns:atom="http:\/\/www.w3.org\/2005\/Atom">/);
+  assert.match(feed.body, /<atom:link href="https:\/\/hokokukakumei.com\/blog\/feed.xml" rel="self" type="application\/rss\+xml" \/>/);
+  // 最後に更新された記事の日時（fakeClient の last_edited_time）
+  assert.match(feed.body, /<lastBuildDate>Tue, 20 Oct 2026 00:00:00 GMT<\/lastBuildDate>/);
   assert.match(feed.body, /<title>日報が続かない理由<\/title>/);
 
   const empty = fakeRes();
@@ -489,6 +514,259 @@ test("Vercelの設定：ブログとサイトマップを関数へ流し、静�
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   assert.equal(pkg.dependencies["@notionhq/client"], "5.16.0");
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.equal((html.match(/<a href="\/blog">ブログ<\/a>/g) || []).length, 1, "フッター（ヘッダーは LP の区切りへのリンクだけ）");
+  // ヘッダー（PC）・スマホのメニュー・フッターの3か所からブログへ
+  assert.equal((html.match(/<a href="\/blog">ブログ<\/a>/g) || []).length, 3, "ヘッダー・メニュー・フッター");
   assert.match(html, /<a href="\/blog">ブログの記事をすべて見る<\/a>/);
+});
+
+test("最終更新の日付：サイトマップの lastmod・構造化データの dateModified・フッターの「最終更新」が同じ日", () => {
+  const pages = STATIC_URLS.filter((url) => url.file);
+  assert.deepEqual(pages.map((url) => url.file), ["index.html", "nippo-app.html", "shanai-sns.html"]);
+  for (const url of pages) {
+    const html = fs.readFileSync(path.join(root, url.file), "utf8");
+    const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];
+    const webPage = graph.find((item) => item["@type"] === "WebPage");
+    assert.equal(webPage.dateModified, url.lastmod, `${url.file} の dateModified`);
+    const footer = html.slice(html.indexOf('<div class="footer-legal">'));
+    const shown = footer.match(/<p>最終更新：<time datetime="([\d-]+)">(\d+)年(\d+)月(\d+)日<\/time>/);
+    assert.ok(shown, `${url.file} のフッターに最終更新がない`);
+    assert.equal(shown[1], url.lastmod, `${url.file} のフッターの datetime`);
+    const [, , y, m, d] = shown.map(Number);
+    assert.equal(`${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`, url.lastmod, `${url.file} のフッターの日付`);
+  }
+});
+
+function fakeSharpFactory(calls) {
+  return (input) => {
+    const chain = {
+      rotate: () => chain,
+      resize: (options) => (calls.push(["resize", options]), chain),
+      webp: (options) => (calls.push(["webp", options]), chain),
+      toBuffer: async () => Buffer.from(`webp:${input.length}`),
+    };
+    return chain;
+  };
+}
+
+// req.query（Vercel が作る）と URL の両方を渡す。query を省くと URL から読む道を通る
+function imageRequest(handlers, search, query) {
+  const res = fakeRes();
+  const req = query === undefined ? { url: `/api/notion-image?${search}` } : { url: `/api/notion-image?${search}`, query };
+  return handlers.image(req, res).then(() => res);
+}
+
+function withFetch(fake, run) {
+  const originalFetch = global.fetch;
+  global.fetch = fake;
+  return Promise.resolve()
+    .then(run)
+    .finally(() => {
+      global.fetch = originalFetch;
+    });
+}
+
+function imageStore() {
+  const images = { [IMAGE_ID]: { type: "image", image: { type: "file", file: { url: "https://files.example/a.jpg" } } } };
+  return () => createBlogStore({ client: fakeClient({ pages: samplePages(), images }), now: () => NOW });
+}
+
+test("画像プロキシ：?w=640|960|1280 は WebP に縮小し、縮小できなければ元の画像を返す", async () => {
+  const store = imageStore();
+  const calls = [];
+  const jpeg = async () => new Response(new Uint8Array([255, 216, 255, 224]), { headers: { "content-type": "image/jpeg; charset=binary" } });
+  await withFetch(jpeg, async () => {
+    const handlers = createHandlers(store, { resizeImage: createImageResizer({ sharp: () => fakeSharpFactory(calls) }) });
+    const small = await imageRequest(handlers, `id=${IMAGE_ID}&w=640`, { id: IMAGE_ID, w: "640" });
+    assert.equal(small.statusCode, 200);
+    assert.equal(small.headers["content-type"], "image/webp");
+    assert.match(small.headers["cache-control"], /s-maxage=86400/);
+    assert.equal(small.body.toString(), "webp:4");
+    assert.deepEqual(calls, [["resize", { width: 640, withoutEnlargement: true }], ["webp", { quality: 72 }]]);
+
+    // og:image・RSS に使う元の画像（w なし）は JPEG のまま
+    const original = await imageRequest(handlers, `id=${IMAGE_ID}`, { id: IMAGE_ID });
+    assert.equal(original.statusCode, 200);
+    assert.equal(original.headers["content-type"], "image/jpeg");
+    assert.equal(original.body.length, 4);
+
+    // 縮小の関数を渡さない関数（一覧・記事など）は、w があっても元の画像
+    const plain = await imageRequest(createHandlers(store), `id=${IMAGE_ID}&w=960`, { id: IMAGE_ID, w: "960" });
+    assert.equal(plain.headers["content-type"], "image/jpeg");
+
+    // sharp が無い・変換に失敗したときは、元の画像を返す（記事の画像を出さないよりよい）
+    const noSharp = await imageRequest(createHandlers(store, { resizeImage: createImageResizer({ sharp: () => null }) }), `id=${IMAGE_ID}&w=960`, { id: IMAGE_ID, w: "960" });
+    assert.equal(noSharp.statusCode, 200);
+    assert.equal(noSharp.headers["content-type"], "image/jpeg");
+    const broken = () => ({ rotate() { throw new Error("broken"); } });
+    const originalError = console.error;
+    console.error = () => {};
+    try {
+      const failed = await imageRequest(createHandlers(store, { resizeImage: createImageResizer({ sharp: () => broken }) }), `id=${IMAGE_ID}&w=1280`, { id: IMAGE_ID, w: "1280" });
+      assert.equal(failed.headers["content-type"], "image/jpeg");
+    } finally {
+      console.error = originalError;
+    }
+  });
+
+  // GIF・SVG は縮小しない（sharp を呼ばない）
+  const gifCalls = [];
+  const resize = createImageResizer({ sharp: () => fakeSharpFactory(gifCalls) });
+  assert.equal(await resize(Buffer.from("GIF89a"), "image/gif", 640), null);
+  assert.equal(await resize(Buffer.from("<svg/>"), "image/svg+xml", 640), null);
+  assert.deepEqual(gifCalls, []);
+});
+
+test("画像プロキシ：w は 640・960・1280 をその書き方でだけ受け付け、ほかは 400（CDN のキャッシュを分けない）", async () => {
+  const store = imageStore();
+  let fetched = 0;
+  await withFetch(async () => (fetched++, new Response(new Uint8Array([255, 216]), { headers: { "content-type": "image/jpeg" } })), async () => {
+    const handlers = createHandlers(store, { resizeImage: async () => Buffer.from("webp") });
+    const bad = ["0640", "640.0", "6.4e2", "0x280", " 640", "640 ", "+640", "", "500", "2000", "abc", "Infinity"];
+    for (const w of bad) {
+      // Vercel の req.query から
+      const viaQuery = await imageRequest(handlers, `id=${IMAGE_ID}&w=${encodeURIComponent(w)}`, { id: IMAGE_ID, w });
+      assert.equal(viaQuery.statusCode, 400, `w=${JSON.stringify(w)}（query）`);
+      assert.match(viaQuery.headers["cache-control"], /max-age=/, "400 も短くキャッシュする");
+      // URL だけのとき（req.query なし）も同じ
+      const viaUrl = await imageRequest(handlers, `id=${IMAGE_ID}&w=${encodeURIComponent(w)}`);
+      assert.equal(viaUrl.statusCode, 400, `w=${JSON.stringify(w)}（URL）`);
+    }
+    // 2つ以上の w も 400
+    assert.equal((await imageRequest(handlers, `id=${IMAGE_ID}&w=640&w=960`, { id: IMAGE_ID, w: ["640", "960"] })).statusCode, 400);
+    assert.equal((await imageRequest(handlers, `id=${IMAGE_ID}&w=640&w=640`)).statusCode, 400);
+    assert.equal(fetched, 0, "400 のときは Notion の画像を取りに行かない");
+
+    for (const w of ["640", "960", "1280"]) {
+      const ok = await imageRequest(handlers, `id=${IMAGE_ID}&w=${w}`, { id: IMAGE_ID, w });
+      assert.equal(ok.statusCode, 200, `w=${w}`);
+      assert.equal(ok.headers["content-type"], "image/webp");
+    }
+  });
+});
+
+test("画像プロキシ：id の書き方（大文字・ハイフンなし）は、本番で使う小文字・ハイフン付きへ 308 でそろえる", async () => {
+  const store = imageStore();
+  let fetched = 0;
+  await withFetch(async () => (fetched++, new Response(new Uint8Array([255, 216]), { headers: { "content-type": "image/jpeg" } })), async () => {
+    const handlers = createHandlers(store, { resizeImage: async () => Buffer.from("webp") });
+    const forms = [
+      [IMAGE_ID.replace(/-/g, ""), ""],
+      [IMAGE_ID.replace(/-/g, ""), "960"],
+      ["ABCDEF01-2345-6789-ABCD-EF0123456789", "640"],
+      ["abcdef0123456789ABCDEF0123456789", ""],
+      ["abcdef01-23456789-abcd-ef0123456789", "1280"],
+    ];
+    for (const [id, w] of forms) {
+      const search = `id=${id}${w ? `&w=${w}` : ""}`;
+      const res = await imageRequest(handlers, search, w ? { id, w } : { id });
+      assert.equal(res.statusCode, 308, search);
+      const canonical = id.toLowerCase().replace(/-/g, "").replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+      assert.equal(res.headers.location, `/api/notion-image?id=${canonical}${w ? `&w=${w}` : ""}`, search);
+      assert.match(res.headers["cache-control"], /s-maxage=86400/);
+      // 行き先はそのまま 200（308 が続かない）
+      const next = new URL(res.headers.location, "https://hokokukakumei.com");
+      const query = Object.fromEntries(next.searchParams);
+      if (query.id === IMAGE_ID) assert.equal((await imageRequest(handlers, next.search.slice(1), query)).statusCode, 200);
+      else assert.notEqual((await imageRequest(handlers, next.search.slice(1), query)).statusCode, 308);
+    }
+    // 本番の記事・RSS・og:image が使う形（小文字・ハイフン付き）はそのまま返す
+    const before = fetched;
+    assert.equal((await imageRequest(handlers, `id=${IMAGE_ID}`, { id: IMAGE_ID })).statusCode, 200);
+    assert.equal(fetched, before + 1);
+
+    // 形の違う id・id が2つは 404（今までどおり）
+    for (const id of ["../../etc", `${IMAGE_ID}0`, `${IMAGE_ID.slice(0, -1)}g`, ""]) {
+      assert.equal((await imageRequest(handlers, `id=${encodeURIComponent(id)}`, { id })).statusCode, 404, id);
+    }
+    assert.equal((await imageRequest(handlers, `id=${IMAGE_ID}&id=${IMAGE_ID}`, { id: [IMAGE_ID, IMAGE_ID] })).statusCode, 404);
+  });
+});
+
+test("sharp は画像の関数（api/notion-image.js）だけが読み、ほかの関数には同梱しない", () => {
+  const read = (rel) => fs.readFileSync(path.join(root, rel), "utf8");
+  // 縮小の部品を読むのは notion-image.js だけ。sharp を読むのはその部品だけ
+  assert.match(read("api/notion-image.js"), /require\("\.\/_lib\/blog\/image-resize"\)/);
+  assert.match(read("api/_lib/blog/image-resize.js"), /require\("sharp"\)/);
+  const libFiles = fs.readdirSync(path.join(root, "api/_lib/blog")).map((name) => `api/_lib/blog/${name}`);
+  const apiFiles = fs.readdirSync(path.join(root, "api")).filter((name) => name.endsWith(".js")).map((name) => `api/${name}`);
+  for (const rel of [...libFiles, ...apiFiles]) {
+    if (rel === "api/_lib/blog/image-resize.js") continue;
+    const source = read(rel);
+    assert.doesNotMatch(source, /require\(\s*["']sharp["']\s*\)|from\s+["']sharp["']|import\(\s*["']sharp["']/, `${rel} が sharp を読んでいる`);
+    if (rel !== "api/notion-image.js") assert.doesNotMatch(source, /require\(\s*["'][^"']*image-resize/, `${rel} が image-resize を読んでいる`);
+  }
+  // 実際に読み込んでも、一覧・記事・フィード・サイトマップの関数からは image-resize・sharp に届かない
+  const { spawnSync } = require("node:child_process");
+  const script = `
+    for (const name of ["blog", "blog-post", "blog-feed", "sitemap"]) require(${JSON.stringify(path.join(root, "api"))} + "/" + name + ".js");
+    const loaded = Object.keys(require.cache).filter((file) => /image-resize|[\\\\/]sharp[\\\\/]/.test(file));
+    process.stdout.write(JSON.stringify(loaded));
+  `;
+  const child = spawnSync(process.execPath, ["-e", script], { cwd: root, encoding: "utf8" });
+  assert.equal(child.status, 0, child.stderr);
+  assert.deepEqual(JSON.parse(child.stdout), []);
+
+  // vercel.json：sharp の本体（node_modules/@img）を同梱するのは notion-image.js だけ
+  const config = JSON.parse(read("vercel.json"));
+  assert.deepEqual(Object.keys(config.functions || {}), ["api/notion-image.js"]);
+  assert.match(config.functions["api/notion-image.js"].includeFiles, /^node_modules\/@img\//);
+});
+
+test("404 ページのテーマの色はトップと同じ（CTA の色は使わない）", () => {
+  const themeOf = (rel) => fs.readFileSync(path.join(root, rel), "utf8").match(/<meta name="theme-color" content="([^"]+)"/)[1];
+  assert.equal(themeOf("404.html"), themeOf("index.html"));
+  assert.notEqual(themeOf("404.html").toLowerCase(), "#c2410c");
+});
+
+test("一覧のカード：1枚目のサムネイルは先に読み、2枚目からは遅らせる。縮小版を srcset で出す", async () => {
+  const { store } = makeStore();
+  const res = fakeRes();
+  await createHandlers(() => store).list({ url: "/blog", query: {} }, res);
+  const thumbs = [...res.body.matchAll(/<img\b[^>]*class="post-card-thumb"[^>]*>|<img\b[^>]*src="[^"]*"[^>]*>/g)]
+    .map((m) => m[0])
+    .filter((tag) => /notion-image|example\.com\/b\.jpg/.test(tag));
+  assert.equal(thumbs.length, 2);
+  assert.match(thumbs[0], /fetchpriority="high"/);
+  assert.doesNotMatch(thumbs[0], /loading="lazy"/);
+  assert.match(thumbs[1], /loading="lazy"/);
+  assert.doesNotMatch(thumbs[1], /fetchpriority/);
+  for (const tag of thumbs) assert.match(tag, /width="1600" height="900"/);
+  // Notion の画像だけ縮小版がある（外部の画像は srcset なし）
+  const notionThumb = thumbs.find((tag) => tag.includes("notion-image"));
+  assert.match(notionThumb, new RegExp(`srcset="/api/notion-image\\?id=${IMAGE_ID}&amp;w=640 640w, [^"]+&amp;w=1280 1280w" sizes="`));
+});
+
+test("記事末：書いた人（編集部・株式会社カノエ）と、案内のリンク（用途別ページが無いカテゴリはトップへ）", async () => {
+  const html = await renderArticle(
+    [page({ id: "p", title: "店長の育成", slug: "tencho", cats: ["management"], names: ["店舗・現場のマネジメント"] })],
+    { p: [block("b1", "paragraph", { rich_text: rt("本文") })] },
+    "tencho",
+  );
+  const author = html.slice(html.indexOf('<aside class="post-author"'), html.indexOf('<aside class="post-cta"'));
+  assert.match(author, /<b>報告革命 編集部<\/b>（株式会社カノエ。ハウスクリーニングの現場の報告・連絡を報告革命で回しています）/);
+  assert.match(author, /<a href="\/#company">/);
+  const ctaStart = html.indexOf('<aside class="post-cta"');
+  const cta = html.slice(ctaStart, html.indexOf("</aside>", ctaStart));
+  assert.match(cta, /<a class="post-cta-link" href="\/">グループLINEの次に使う業務連絡アプリ『報告革命』を見る<\/a>/);
+  assert.match(cta, /<a class="post-cta-link" href="\/#benefits">/);
+  assert.doesNotMatch(cta, /href="\/(?:nippo-app|shanai-sns)"/);
+
+  const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];
+  const posting = graph.find((item) => item["@type"] === "BlogPosting");
+  assert.equal(posting.author.name, "報告革命 編集部");
+  assert.equal(posting.author.url, "https://hokokukakumei.com/#company");
+  assert.equal(posting.author.parentOrganization["@id"], "https://hokokukakumei.com/#organization");
+});
+
+test("本文のリンク：申し込みと公式LINEには計測の目印（blog-body）を付け、ほかの外部リンクは新しいタブ", () => {
+  const { html } = blocksToHtml([
+    block("p1", "paragraph", { rich_text: rt("無料ではじめる", { href: "https://app.hokokukakumei.com/signup" }) }),
+    block("p2", "paragraph", { rich_text: rt("公式LINE", { href: "https://lin.ee/RuumZrp" }) }),
+    block("p3", "paragraph", { rich_text: rt("にせもの", { href: "https://app.hokokukakumei.com.example.com/signup" }) }),
+    block("p4", "paragraph", { rich_text: rt("記事", { href: "https://hokokukakumei.com/blog/x" }) }),
+  ]);
+  assert.match(html, /<a href="https:\/\/app.hokokukakumei.com\/signup" data-cta="blog-body">無料ではじめる<\/a>/);
+  assert.match(html, /<a href="https:\/\/lin.ee\/RuumZrp" target="_blank" rel="noopener" data-line-cta="blog-body">公式LINE<\/a>/);
+  assert.match(html, /<a href="https:\/\/app.hokokukakumei.com.example.com\/signup" target="_blank" rel="noopener">にせもの<\/a>/);
+  assert.match(html, /<a href="\/blog\/x">記事<\/a>/);
 });

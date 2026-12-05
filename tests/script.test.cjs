@@ -10,10 +10,10 @@ const root = path.join(__dirname, "..");
 const script = fs.readFileSync(path.join(root, "script.js"), "utf8");
 const SIGNUP_URL = "https://app.hokokukakumei.com/signup";
 
-function setup({ observer, search = "", sessionStorage, va, gtag, fbq } = {}) {
+function setup({ observer, search = "", sessionStorage, va, gtag, fbq, signupPlaces = ["hero", "sticky"], linePlaces = ["hero", "final"] } = {}) {
   const reveals = [new FakeElement(), new FakeElement()];
-  const signupLinks = ["hero", "sticky"].map((place) => new FakeElement({ "data-cta": place }));
-  const lineLinks = ["hero", "final"].map((place) => new FakeElement({ "data-line-cta": place }));
+  const signupLinks = signupPlaces.map((place) => new FakeElement({ "data-cta": place }));
+  const lineLinks = linePlaces.map((place) => new FakeElement({ "data-line-cta": place }));
   const faqs = ["無料で使えますか？", "パソコンがなくても使えますか？"].map((question) => {
     const item = new FakeElement();
     item.selectors = { summary: new FakeElement({ text: `\n  ${question}  ` }) };
@@ -162,6 +162,40 @@ test("GA4：申し込みは signup_click、LINE は line_click（押した場所
     ["event", "signup_click", { cta_position: "sticky" }],
     ["event", "line_click", { cta_position: "hero" }],
     ["event", "faq_open", { faq_question: "無料で使えますか？" }],
+  ]);
+});
+
+test("ブログ本文の「無料ではじめる」・公式LINEのリンクも、記事末の案内と分けて数える（押した場所は blog-body）", () => {
+  // Notion の本文の末尾に書いたリンク（全27本）。描画した HTML の目印をそのまま script.js に渡す
+  const { blocksToHtml } = require("../api/_lib/blog/blocks");
+  const paragraph = (id, text, href) => ({ id, type: "paragraph", has_children: false, paragraph: { rich_text: [{ plain_text: text, annotations: {}, href }] } });
+  const { html } = blocksToHtml([
+    paragraph("b1", "無料ではじめる", SIGNUP_URL),
+    paragraph("b2", "公式LINE", "https://lin.ee/RuumZrp"),
+    paragraph("b3", "ほかのサイト", "https://example.com/"),
+  ]);
+  const signupTags = [...html.matchAll(/<a\b[^>]*\bdata-cta="([^"]+)"[^>]*>/g)];
+  const lineTags = [...html.matchAll(/<a\b[^>]*\bdata-line-cta="([^"]+)"[^>]*>/g)];
+  assert.deepEqual(signupTags.map((m) => m[1]), ["blog-body"]);
+  assert.deepEqual(lineTags.map((m) => m[1]), ["blog-body"]);
+  assert.doesNotMatch(signupTags[0][0], /target=/, "申し込みは同じタブで開く");
+  assert.match(lineTags[0][0], /target="_blank" rel="noopener"/);
+  assert.equal((html.match(/data-(?:line-)?cta=/g) || []).length, 2, "ほかのサイトへのリンクは数えない");
+
+  const events = recorder();
+  const { signupLinks, lineLinks } = setup({
+    gtag: events.gtag,
+    fbq: events.fbq,
+    signupPlaces: signupTags.map((m) => m[1]),
+    linePlaces: lineTags.map((m) => m[1]),
+  });
+  signupLinks[0].fire("click");
+  lineLinks[0].fire("click");
+  assert.deepEqual(events.events, [
+    ["event", "signup_click", { cta_position: "blog-body" }],
+    ["track", "Lead", { content_name: "無料ではじめる", content_category: "blog-body" }],
+    ["event", "line_click", { cta_position: "blog-body" }],
+    ["track", "Contact", { content_name: "LINE相談", content_category: "blog-body" }],
   ]);
 });
 

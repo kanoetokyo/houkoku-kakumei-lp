@@ -1,7 +1,8 @@
 /* 用途別ページ（/nippo-app・/shanai-sns）専用。色・ボタン・各章の見た目は styles.css を使う。 */
 
+/* 小さい文字のオレンジは --brand-text（淡い背景の上で 4.5:1 以上。--brand は 3.3:1 で足りない） */
 .header-nav a[aria-current="page"] {
-  color: var(--brand);
+  color: var(--brand-text);
   font-weight: 700;
 }
 

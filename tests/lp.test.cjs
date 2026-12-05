@@ -70,9 +70,11 @@ test("ページ内で参照するローカルのファイル（画像・動画�
 
 test("見出し・画像・ページ内リンク・アイコンの構造が保たれている", () => {
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
-  // h1 は何のアプリか（型の小さなラベル）。サービス名はすぐ下のロゴの行とタイトルの先頭に出す
-  assert.match(strip(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)[1]), /業務連絡アプリ/);
-  assert.match(html, /<\/h1>[\s\S]{0,400}<p class="hero-brand">[\s\S]*?<span>報告革命<\/span>/);
+  // h1 は何のアプリか（小さなラベル）・一番言いたい価値・ロゴの行（サービス名）をまとめたもの（用途別ページと同じ形。見た目は3段）
+  const h1 = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)[1];
+  assert.match(strip(h1), /^グループLINEの次に使う業務連絡アプリ まだ確認していない人が名前で分かる 報告革命$/);
+  assert.match(h1, /<span class="hero-label">[\s\S]*?<span class="hero-title">[\s\S]*?<span class="hero-brand">[\s\S]*?<span>報告革命<\/span>/);
+  assert.doesNotMatch(h1, /<(?:p|div)\b/, "h1 の中は文の部品（span）だけ");
   for (const img of html.matchAll(/<img\b[^>]*>/g)) {
     assert.match(img[0], /\balt="/, `alt がない: ${img[0].slice(0, 80)}`);
     assert.match(img[0], /\bwidth="\d+"\s+height="\d+"/, `寸法がない: ${img[0].slice(0, 80)}`);
@@ -135,12 +137,74 @@ test("説明動画：押してから読み込み、横長と縦型・ポスタ�
   assert.equal(label, `${Number(m)}:${String(s).padStart(2, "0")}`);
 });
 
-test("株式会社AXの紹介動画：18:54〜25:26 の場面へのリンクと構造化データ（Clip）がそろっている", () => {
+test("株式会社AXの紹介動画：18:54〜25:26 の場面へのリンクは残し、構造化データの VideoObject には入れない", () => {
+  // ページに埋め込んでいない他社の動画なので、トップページの VideoObject にはしない（動画の検索結果の対象外）。リンクと llms.txt には残す
   assert.match(html, /watch\?v=Fr8tt8u1sz8&amp;t=1134s/);
   assert.match(html, /18:54〜25:26/);
-  const video = graph().find((item) => item["@id"] === "https://hokokukakumei.com/#video-ax");
-  assert.equal(video.embedUrl, "https://www.youtube.com/embed/Fr8tt8u1sz8");
-  assert.deepEqual(video.hasPart.map((c) => [c.name, c.startOffset, c.endOffset]), [["社内SNSアプリ「報告革命」", 1134, 1526]]);
+  assert.equal(graph().find((item) => item["@id"] === "https://hokokukakumei.com/#video-ax"), undefined);
+  assert.doesNotMatch(html, /#video-ax|Fr8tt8u1sz8\/maxresdefault|youtube\.com\/embed\/Fr8tt8u1sz8/);
+  assert.deepEqual(graph().filter((item) => item["@type"] === "VideoObject").map((item) => item["@id"]), ["https://hokokukakumei.com/#video-3minvoice"]);
+  assert.match(fs.readFileSync(path.join(root, "llms.txt"), "utf8"), /watch\?v=Fr8tt8u1sz8&t=1134s/);
+});
+
+test("構造化データ：プロプランは1アカウント・月の単価、運営会社の所在地は特商法の表記と同じ、評価（星）は書かない", () => {
+  const software = graph().find((item) => item["@type"] === "SoftwareApplication");
+  const pro = software.offers.find((offer) => offer.name === "プロプラン");
+  assert.deepEqual(pro.priceSpecification, {
+    "@type": "UnitPriceSpecification",
+    price: "550",
+    priceCurrency: "JPY",
+    unitText: "1アカウント・月",
+    billingDuration: "P1M",
+    valueAddedTaxIncluded: true,
+  });
+  assert.ok(software.alternateName.includes("Hokoku Kakumei"));
+  const organization = graph().find((item) => item["@type"] === "Organization");
+  assert.equal(organization.alternateName, "KANOE Inc.");
+  assert.deepEqual(organization.address, {
+    "@type": "PostalAddress",
+    postalCode: "140-0014",
+    addressRegion: "東京都",
+    addressLocality: "品川区",
+    streetAddress: "大井3-18-18 REX Oimachi 1F",
+    addressCountry: "JP",
+  });
+  assert.doesNotMatch(html, /aggregateRating|"review"/);
+  // ページの JSON-LD はすべて読める
+  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) assert.doesNotThrow(() => JSON.parse(m[1]));
+});
+
+test("キャッシュ：ファイル名に日付の入った assets は1年キャッシュ（中身を変えるときはファイル名を変える）", () => {
+  const config = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
+  const sources = config.headers.map((rule) => rule.source);
+  const dated = config.headers.find((rule) => rule.source.startsWith("/assets/") && rule.source.includes("20[0-9]"));
+  assert.ok(dated, "日付入りの assets の規則がない");
+  assert.ok(sources.indexOf(dated.source) > sources.indexOf("/assets/(.*)"), "あとに書いた規則が優先されるので、/assets/(.*) より後ろに置く");
+  assert.deepEqual(dated.headers, [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }]);
+  // path-to-regexp の書き方を、実際のファイル名に当てて確かめる（:name などは使っていない）
+  const pattern = new RegExp(`^${dated.source.replace("(", "(?:")}$`);
+  assert.match("/assets/og-image-20261205.png", pattern);
+  assert.match("/assets/video/hero-bulletin-20261204-poster-400w.webp", pattern);
+  assert.doesNotMatch("/assets/og-image.png", pattern);
+  assert.doesNotMatch("/assets/screens/glass-orange/timeline-480w.webp", pattern);
+});
+
+test("画像：大きな画面写真は 480px の版を srcset で出し、ファーストビューの静止画は 400・600・800px から選ぶ（寸法は元のまま）", () => {
+  const imgs = [...html.matchAll(/<img\b[^>]*>/g)].map((m) => attributes(m[0]));
+  const screens = imgs.filter((img) => /assets\/(?:screens|cases)\/glass-orange\/[a-z-]+\.webp$/.test(img.src) && !img.src.endsWith("-pc.webp"));
+  assert.ok(screens.length >= 25);
+  for (const img of screens) {
+    const small = img.src.replace(/\.webp$/, "-480w.webp");
+    assert.ok(img.srcset && img.srcset.startsWith(`${small} 480w, ${img.src} 780w`), img.src);
+    assert.ok(img.sizes, img.src);
+    assert.ok(fs.existsSync(local(small)), small);
+    assert.equal(img.width, "780", img.src);
+  }
+  const hero = imgs.find((img) => img.src.includes("hero-bulletin-20261204-poster.webp"));
+  assert.match(hero.srcset, /poster-400w\.webp 400w, .*poster-600w\.webp 600w, .*poster\.webp 800w/);
+  assert.deepEqual([hero.width, hero.height], ["800", "1000"]);
+  for (const ref of hero.srcset.split(", ").map((s) => s.split(" ")[0])) assert.ok(fs.existsSync(local(ref)), ref);
+  assert.match(html, /<link rel="preload" as="image" href="[^"]+" imagesrcset="[^"]*poster-400w\.webp 400w[^"]*" imagesizes="[^"]+"/);
 });
 
 test("解析：スタブ→Vercelの解析→Metaピクセル→lp.js の順。GA4 とピクセルは本番のドメインだけ", () => {

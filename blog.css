@@ -4,8 +4,9 @@
   padding-bottom: 72px;
 }
 
+/* 小さい文字のオレンジは --brand-text（白・淡い色の上で 4.5:1 以上。--brand は 3.4:1 で足りない） */
 .header-nav a[aria-current="page"] {
-  color: var(--brand);
+  color: var(--brand-text);
   font-weight: 700;
 }
 
@@ -63,7 +64,7 @@
 .blog-hero-sub {
   display: block;
   margin-top: 6px;
-  color: var(--brand);
+  color: var(--brand-text);
   font-size: 0.5em;
   font-weight: 700;
 }
@@ -104,9 +105,10 @@
   color: var(--brand);
 }
 
+/* 白い文字を載せるので、塗りは --brand-text（白との比 5.6:1） */
 .blog-cats a[aria-current="page"] {
-  border-color: var(--brand);
-  background: var(--brand);
+  border-color: var(--brand-text);
+  background: var(--brand-text);
   color: #fff;
 }
 
@@ -181,7 +183,7 @@
 }
 
 .post-card-cat {
-  color: var(--brand);
+  color: var(--brand-text);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -298,8 +300,18 @@
   box-shadow: var(--shadow-card);
 }
 
+/* アイキャッチは 1600×900（16:9）。width・height の属性と合わせて、読み込む前から場所を空けておく */
 .post-eyecatch img {
   width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+/* thumbnail_url が空で、本文の最初の画像をアイキャッチにした記事。その画像は本文から外すので、
+   縦長・正方形でも切らずに全体を 16:9 の枠に収める（余白は .post-eyecatch の淡い背景） */
+.post-eyecatch-whole img {
+  object-fit: contain;
 }
 
 .post-toc {
@@ -550,6 +562,58 @@
   .post-body {
     font-size: 17px;
   }
+}
+
+/* 記事末の著者欄 */
+.post-author {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 48px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.post-author img {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+}
+
+.post-author-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.post-author-name {
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.post-author-name b {
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.post-author-link {
+  margin-top: 6px;
+  font-size: 14px;
+}
+
+.post-author-link a {
+  color: var(--brand-deep);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.post-author + .post-cta {
+  margin-top: 32px;
 }
 
 /* 記事末尾の問い合わせ */

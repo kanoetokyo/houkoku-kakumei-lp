@@ -286,6 +286,7 @@ b {
    上半分に光が乗り、縁が光り、下にオレンジの光の影が落ちる */
 .btn-cta {
   position: relative;
+  overflow: hidden; /* 光の帯（::before・::after）をボタンの形で切る */
   background-color: var(--cta);
   background-image: linear-gradient(180deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.06) 46%, rgb(255 255 255 / 0) 54%, rgb(255 255 255 / 0.12));
   color: #fff;
@@ -295,6 +296,21 @@ b {
     inset 0 -1px 0 rgb(0 0 0 / 0.12),
     0 0 0 0.5px rgb(110 40 8 / 0.3),
     0 14px 30px -12px var(--cta-glow);
+}
+
+/* ボタンを横切る白い光の帯。止まっている間はボタンの左の外にあって見えない。
+   lp.css の「モーション」が translate だけを動かす（::before は最初の1回、::after はマウスを乗せたとき） */
+.btn-cta::before,
+.btn-cta::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background-image: linear-gradient(105deg, transparent, rgb(255 255 255 / 0.42) 50%, transparent);
+  translate: -100% 0;
+  pointer-events: none;
 }
 
 .btn-cta:hover {
@@ -406,7 +422,9 @@ b {
   padding: 10px 10px 0;
 }
 
+/* position: relative は、下の縁に出す「読んだところまでの線」（lp.css の「モーション」）の基準 */
 .header-inner {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -464,12 +482,35 @@ b {
 }
 
 .header-nav a {
+  position: relative;
   color: var(--ink);
   text-decoration: none;
 }
 
 .header-nav a:hover {
   color: var(--brand);
+}
+
+/* マウスを乗せる・Tab で移ると、下に夕焼けの線が左から引かれる（離すと右へ抜ける） */
+.header-nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--brand-vivid), var(--rose));
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+
+.header-nav a:hover::after,
+.header-nav a:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
 }
 
 .site-header .btn {
@@ -721,16 +762,26 @@ b {
   }
 }
 
-/* ---------- 表示アニメーション（JS 有効時のみ） ---------- */
-.js .reveal {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
+/* ---------- 表示アニメーション ----------
+   スクロールに合わせて出る動き（animation-timeline: view()）が使えるブラウザは、lp.css の「モーション」が CSS だけで出す
+   （JS が無くても動き、止まっている状態は「見えている」）。
+   使えないブラウザだけ、JS が付ける印（is-in）で出す（JS が有効なときだけ隠す）。
+   出る動きは translate（個別のプロパティ）で付け、マウスを乗せたときの浮き上がり（transform）と取り合わないようにする。
+   --i は横に並んだときの順番（lp.css の「モーション」で付ける）。印刷では隠さない（@media screen） */
+@media screen {
+  @supports not (animation-timeline: view()) {
+    .js .reveal {
+      opacity: 0;
+      translate: 0 24px;
+      transition: opacity 0.7s ease, translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.3s ease, box-shadow 0.3s ease;
+      transition-delay: calc(var(--i, 0) * 80ms), calc(var(--i, 0) * 80ms), 0s, 0s;
+    }
 
-.js .reveal.is-in {
-  opacity: 1;
-  transform: none;
+    .js .reveal.is-in {
+      opacity: 1;
+      translate: none;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -740,12 +791,13 @@ b {
   .js .reveal,
   .js .reveal.is-in {
     opacity: 1;
-    transform: none;
+    translate: none;
     transition: none;
   }
   .btn,
   .mobile-cta,
-  .menu-toggle > span[aria-hidden] {
+  .menu-toggle > span[aria-hidden],
+  .header-nav a::after {
     transition: none;
   }
 }

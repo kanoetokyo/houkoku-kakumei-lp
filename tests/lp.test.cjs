@@ -114,8 +114,10 @@ test("説明動画：押してから読み込み、横長と縦型・ポスタ�
   const video = attributes(html.match(/<video class="movie-video"[\s\S]*?>/)[0]);
   assert.equal(video.preload, "none");
   assert.equal(video.src, undefined, "押すまで src を入れない");
-  // 第3版は字幕つき・音声なし。音声トラックの無い動画は消音で再生する（data-has-audio を付けない）
-  assert.equal(video["data-has-audio"], undefined);
+  // 3分の版の第2版（2026-12-05）はカノエくんの音声解説つき。音ありで再生する（data-has-audio を付ける。押してから再生するので音ありでも始まる）
+  assert.equal(video["data-has-audio"], "");
+  // 計測の名前は音声なしの版（3min）と分ける
+  assert.notEqual(attributes(html.match(/<dialog class="movie-dialog"[^>]*>/)[0])["data-video-id"], "3min");
   for (const key of ["data-src-pc", "data-src-sp"]) {
     const size = fs.statSync(local(video[key])).size;
     assert.ok(size < 12 * 1024 * 1024, `${video[key]} が重い（${size}バイト）`);

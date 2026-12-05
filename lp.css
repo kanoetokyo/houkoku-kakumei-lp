@@ -405,6 +405,61 @@
   box-shadow: 0 10px 22px -10px rgb(234 88 12 / 0.7);
 }
 
+/* SEO: h1 にラベル・大見出し・ロゴの行（報告革命）をまとめて入れる（用途別ページと同じ形）。
+   見た目は今までの3段のまま：h1 の文字の設定（大きさ・palt・折り返し）を中へ持ち込まず、ラベルのカプセルだけ h1 の設定に戻す */
+.hero-heading {
+  font: inherit;
+  letter-spacing: inherit;
+  font-feature-settings: normal;
+  word-break: normal;
+  text-wrap: pretty;
+}
+
+.hero-heading .hero-label {
+  font-feature-settings: "palt";
+  word-break: auto-phrase;
+  text-wrap: balance;
+}
+
+.hero-heading .hero-title {
+  display: block;
+}
+
+/* SEO: 作っている会社の下の「報告革命の概要」（名前・種類・料金などを1枚のカードに並べる。カードは .company-card の見た目のまま1列） */
+.company-card.company-overview {
+  display: block;
+  margin-top: 24px;
+}
+
+.company-overview h3 {
+  color: var(--navy);
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.overview-list {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.overview-list div {
+  display: grid;
+  grid-template-columns: 6.5em minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.overview-list dt {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.overview-list dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+
 .hero-tags {
   display: flex;
   flex-wrap: wrap;
@@ -573,6 +628,13 @@
 @keyframes marquee {
   to {
     transform: translateX(-50%);
+  }
+}
+
+/* 画面写真の帯は同じ組を3回並べる（1組の幅より広い画面でも右に空きが出ない） */
+@keyframes marquee-3 {
+  to {
+    transform: translateX(calc(-100% / 3));
   }
 }
 
@@ -1161,7 +1223,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .gallery .marquee-track {
-    animation: marquee 90s linear infinite;
+    animation: marquee-3 90s linear infinite;
   }
   .gallery-reverse .marquee-track {
     animation-direction: reverse;
@@ -2933,4 +2995,1001 @@
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* ===== モーション（2026-12-05）。決まりは docs/lp-plan.md の 7章、確かめるのは tests/lp-motion.test.cjs =====
+   - 動かすのは opacity・transform・translate・scale・rotate（合成できるもの。容量メーターだけ clip-path）。
+     出る動きは translate など、マウスの浮き上がりは transform にして取り合わない
+   - animation は @media screen and (prefers-reduced-motion: no-preference) の中（印刷では動かさない・隠さない）。
+     スクロール連動は @supports の中で、止まった状態はいつも見えている
+   - 隠すのは lp.js が is-armed を付けたものだけ。ファーストビューの文字・静止画の opacity は動かさない */
+
+/* ---------- 0. 部品（キーフレーム） ---------- */
+@keyframes m-rise {
+  from { opacity: 0; translate: 0 28px; }
+}
+@keyframes m-rise-sm {
+  from { opacity: 0; translate: 0 14px; }
+}
+@keyframes m-pop {
+  from { opacity: 0; scale: 0.9; }
+}
+@keyframes m-from-right {
+  from { opacity: 0; translate: 32px 0; }
+}
+@keyframes m-from-left {
+  from { opacity: 0; translate: -32px 0; }
+}
+@keyframes m-tilt-in {
+  from { opacity: 0; translate: 0 40px; rotate: x 14deg; }
+}
+/* opacity を動かさない版（ファーストビューの画面・ロゴ・機能の札） */
+@keyframes m-tilt-in-solid {
+  from { translate: 0 28px; rotate: x 10deg; }
+}
+@keyframes m-pop-solid {
+  from { scale: 0.55; rotate: -14deg; }
+  70% { scale: 1.08; rotate: 3deg; }
+}
+@keyframes m-chip-solid {
+  from { translate: 0 10px; scale: 0.9; }
+}
+@keyframes m-chip {
+  from { opacity: 0; translate: 0 10px; scale: 0.88; }
+}
+@keyframes m-glow-in {
+  from { opacity: 0; scale: 0.8; }
+}
+@keyframes m-marker {
+  from { scale: 0 1; }
+}
+@keyframes m-check-in {
+  from { scale: 0; rotate: -40deg; }
+  70% { scale: 1.2; }
+}
+/* CTA の光（.btn-cta::before・::after）。最初の1回とマウスで名前を分ける（同じ名前だとマウスの光が始まらない） */
+@keyframes m-shine-in {
+  from { translate: -100% 0; }
+  to { translate: 330% 0; }
+}
+@keyframes m-shine {
+  from { translate: -100% 0; }
+  to { translate: 330% 0; }
+}
+@keyframes m-stamp {
+  0% { opacity: 0; scale: 1.9; rotate: -14deg; }
+  55% { opacity: 1; scale: 0.92; rotate: 3deg; }
+  78% { scale: 1.05; rotate: -1deg; }
+  100% { opacity: 1; scale: 1; rotate: 0deg; }
+}
+@keyframes m-ripple {
+  from { opacity: 0.7; scale: 0.6; }
+  to { opacity: 0; scale: 1.7; }
+}
+@keyframes m-ring-out {
+  from { opacity: 0.9; scale: 1; }
+  to { opacity: 0; scale: 1.06 1.14; }
+}
+@keyframes m-spin-x {
+  from { opacity: 0; scale: 0.3; rotate: -180deg; }
+}
+@keyframes m-grow-x {
+  from { scale: 0 1; }
+}
+@keyframes m-clip-x {
+  from { clip-path: inset(0 100% 0 0); }
+}
+@keyframes m-progress {
+  from { scale: 0 1; }
+  to { scale: 1 1; }
+}
+/* 画面写真の帯の横のずれは左向き（0〜-40px）だけ。右へずらすと帯の左端に空きが出る */
+@keyframes m-drift-l {
+  from { translate: 0 0; }
+  to { translate: -40px 0; }
+}
+@keyframes m-drift-r {
+  from { translate: -40px 0; }
+  to { translate: 0 0; }
+}
+@keyframes m-hop {
+  0% { opacity: 0; translate: 0 60px; scale: 0.8; }
+  60% { opacity: 1; translate: 0 -10px; scale: 1.04; }
+  100% { opacity: 1; translate: 0 0; scale: 1; }
+}
+@keyframes m-bump {
+  40% { scale: 1.08; }
+}
+@keyframes m-bob {
+  50% { translate: 0 4px; }
+}
+@keyframes m-sway {
+  50% { translate: 5px 0; }
+}
+
+/* 順番（--i）。横に並んだときだけ遅らせる。子に受け継がれるので1つ目にも 0 を書く */
+@media (min-width: 768px) {
+  :is(.grid-3, .capacity-cases, .plan-grid, .stats-grid) > :nth-child(1) { --i: 0; }
+  :is(.grid-3, .capacity-cases, .plan-grid, .stats-grid) > :nth-child(2) { --i: 1; }
+  :is(.grid-3, .capacity-cases, .plan-grid, .stats-grid) > :nth-child(3) { --i: 2; }
+}
+:is(.hero-tags, .hero-badges, .company-tiles, .formula, .line-chat, .hk-names) > :nth-child(1),
+.capacity-meter-year:nth-child(1) { --i: 0; }
+:is(.hero-tags, .hero-badges, .company-tiles, .formula, .line-chat, .hk-names) > :nth-child(2),
+.capacity-meter-year:nth-child(2) { --i: 1; }
+:is(.hero-tags, .hero-badges, .company-tiles, .formula, .line-chat, .hk-names) > :nth-child(3),
+.capacity-meter-year:nth-child(3) { --i: 2; }
+:is(.hero-tags, .company-tiles, .formula, .line-chat, .hk-names) > :nth-child(4) { --i: 3; }
+:is(.formula, .line-chat, .hk-names) > :nth-child(5) { --i: 4; }
+
+/* ---------- 1. ファーストビュー（CSS だけ。文字と静止画は最初から見えている）----------
+   画面が起き上がる → ロゴ 0.15秒 → 「分かる」の線 0.25秒 → 札 0.35秒〜 → ✓ 0.8秒〜 → CTA の光 1.1秒 */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .hero-visual {
+    perspective: 1400px;
+  }
+  .hero-visual .loop-video-media {
+    transform-origin: 50% 100%;
+    animation: m-tilt-in-solid 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .hero-visual::before {
+    animation: m-glow-in 1.4s ease-out backwards;
+  }
+  .hero-brand img {
+    animation: m-pop-solid 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 0.15s backwards;
+  }
+  .hero-title .marker::after {
+    animation: m-marker 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s backwards;
+  }
+  .hero-tags li {
+    animation: m-chip-solid 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    animation-delay: calc(0.35s + var(--i, 0) * 70ms);
+  }
+  .hero-badges svg {
+    animation: m-check-in 0.45s ease-out backwards;
+    animation-delay: calc(0.8s + var(--i, 0) * 120ms);
+  }
+  .hero-actions .btn-cta::before {
+    animation: m-shine-in 0.9s ease-in-out 1.1s;
+  }
+}
+
+/* 「分かる」の線は ::after の scale で引く（background-size は合成されない）。見た目は lp-base.css の .marker と同じ */
+.hero-title .marker {
+  position: relative;
+  z-index: 0;
+  background-image: none;
+}
+
+.hero-title .marker::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc((100% - 0.34em) * 0.12);
+  z-index: -1;
+  height: 0.34em;
+  background-image: linear-gradient(90deg, rgb(253 186 116 / 0.85), rgb(253 164 175 / 0.75));
+  transform-origin: left;
+}
+
+/* 機能の札は、機能のタブへのリンク（押すとそのタブが開く。lp.js） */
+.hero-tags a {
+  display: block;
+  margin: -4px -15px;
+  padding: 4px 15px;
+  border-radius: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+
+.hero-tags a::after {
+  content: "";
+  display: inline-block;
+  width: 0.38em;
+  height: 0.38em;
+  margin-left: 0.4em;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  vertical-align: 0.12em;
+  rotate: 45deg;
+}
+
+@media (hover: hover) {
+  .hero-tags li:has(a:hover) {
+    background-color: rgb(255 255 255 / 0.85);
+  }
+}
+
+/* ---------- 2. 押す場所：「無料ではじめる」に光が走る（色は変えない） ---------- */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .btn-cta:hover::after {
+    animation: m-shine 0.8s ease-in-out;
+  }
+  .btn-cta:active {
+    scale: 0.97;
+  }
+  .mobile-cta.is-visible {
+    transition: transform 0.45s cubic-bezier(0.2, 1.3, 0.4, 1), visibility 0s linear 0s;
+  }
+  .mobile-cta.is-visible .btn-cta::before {
+    animation: m-shine-in 0.9s ease-in-out 0.35s;
+  }
+}
+
+/* ---------- 3. スクロールに合わせて出る（CSS だけ）。出きるまで 240px、横並びは --i × 40px ずつ遅れる ---------- */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* overflow: hidden の箱の中の view() は、ページでなくその箱を見て止まる。見た目が同じ clip にする */
+    .compare-table,
+    .capacity-meter,
+    .marquee,
+    .cta-band,
+    .final-cta {
+      overflow: clip;
+    }
+    .reveal {
+      animation: m-rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 40px) entry calc(240px + var(--i, 0) * 40px);
+    }
+    .stats-grid > .reveal,
+    .plan.reveal {
+      animation-name: m-pop;
+    }
+    .step-list > .reveal {
+      animation-name: m-from-right;
+    }
+    .faq-list > .reveal {
+      animation-name: m-rise-sm;
+      animation-range: entry 0% entry 120px;
+    }
+    .movie-inner {
+      perspective: 1400px;
+    }
+    .movie-player.reveal {
+      transform-origin: 50% 100%;
+      animation-name: m-tilt-in;
+    }
+
+    /* 比較の表：行ごとに下から */
+    .compare-row {
+      animation: m-rise-sm linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90px;
+    }
+
+    /* 機能の画面：下から傾いて起き上がる（タブで隠れている間は動かない） */
+    .features .feature-visual {
+      perspective: 1200px;
+    }
+    .features .feature-visual > :first-child {
+      transform-origin: 50% 100%;
+      animation: m-tilt-in linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 320px;
+    }
+
+    /* 0円の目安：1年ずつのメーターが順に伸びる（文字がつぶれないよう clip-path で見せる幅を広げる） */
+    .capacity-meter-year {
+      animation: m-clip-x linear backwards;
+      animation-timeline: view();
+      animation-range: contain calc(var(--i, 0) * 7%) contain calc(18% + var(--i, 0) * 7%);
+    }
+    .capacity-meter-fill {
+      transform-origin: left;
+      animation: m-grow-x linear backwards;
+      animation-timeline: view();
+      animation-range: contain 0% contain 25%;
+    }
+
+    /* 実物のギャラリー：自動で流れながら、スクロールで2段が逆向きに少しずれる */
+    .gallery .marquee-track {
+      animation: marquee-3 90s linear infinite, m-drift-l linear both;
+      animation-timeline: auto, view();
+      animation-range: normal, cover;
+    }
+    .gallery-reverse .marquee-track {
+      animation: marquee-3 80s linear infinite reverse, m-drift-r linear both;
+      animation-timeline: auto, view();
+      animation-range: normal, cover;
+    }
+    .gallery:hover .marquee-track {
+      animation-play-state: paused, running;
+    }
+
+    /* 作っている会社の数字：1枚ずつポンッと */
+    .company-tiles > div {
+      animation: m-pop linear backwards;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 30px) entry calc(160px + var(--i, 0) * 30px);
+    }
+  }
+}
+
+/* ---------- 4. 読んだところまでの線（ヘッダーのカプセルの下の縁。CSS だけ） ---------- */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .header-inner::after {
+      content: "";
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      bottom: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--brand-vivid), var(--rose));
+      transform-origin: left;
+      opacity: 0.85;
+      pointer-events: none;
+      animation: m-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+/* ---------- 5. 押印（数字の帯・0円の目安・料金）。lp.js が見えたときに is-play を付ける ---------- */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .stats-grid > .is-armed:not(.is-play) b,
+  .capacity-case.is-armed:not(.is-play) .capacity-result-value,
+  .plan.is-armed:not(.is-play) .plan-price b {
+    opacity: 0;
+  }
+  .stats-grid > .is-play b,
+  .capacity-case.is-play .capacity-result-value,
+  .plan.is-play .plan-price b {
+    animation: m-stamp 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    animation-delay: calc(0.15s + var(--i, 0) * 0.18s);
+  }
+  /* 数字の帯：押した跡の波紋 */
+  .stats-grid dd {
+    position: relative;
+  }
+  .stats-grid > .is-play dd::after {
+    content: "";
+    position: absolute;
+    inset: -6px 28%;
+    border: 2px solid rgb(254 215 170 / 0.8);
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+    animation: m-ripple 0.9s ease-out backwards;
+    animation-delay: calc(0.45s + var(--i, 0) * 0.18s);
+  }
+  /* 料金：おすすめのプランの光る縁が2回広がる */
+  .plan-featured::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 2px rgb(251 146 60 / 0.9), 0 0 30px -4px rgb(249 115 22 / 0.7);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .plan-featured.is-play::after {
+    animation: m-ring-out 1.3s ease-out 0.9s 2 backwards;
+  }
+  /* 強み：「現場 × 自社運用 × AI連携」の札が順に浮かび、× が回って入る */
+  .formula.is-armed:not(.is-play) > li {
+    opacity: 0;
+  }
+  .formula.is-play > li {
+    animation: m-chip 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 0.14s);
+  }
+  .formula.is-play > .formula-x {
+    animation-name: m-spin-x;
+  }
+}
+
+/* 作っている会社の「47人」は、下から入ってきたときだけ lp.js が数え上げる（桁は変えない） */
+[data-count] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 6. 押して見比べる（[data-line-vs]）。JS が無いときは2つを縦に並べ、あるときは重ねて高さを変えない ---------- */
+.line-vs {
+  max-width: 560px;
+  margin: 0 auto 36px;
+}
+
+.line-vs:not(.is-ready) .line-vs-switch {
+  display: none;
+}
+
+.line-vs-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background-color: rgb(255 255 255 / 0.3);
+  box-shadow: inset 0 1px 2px rgb(90 40 20 / 0.08), inset 0 -1px 0 rgb(255 255 255 / 0.7), 0 0 0 0.5px rgb(90 40 20 / 0.08);
+}
+
+.line-vs-btn {
+  position: relative;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.line-vs-btn[aria-pressed="true"] {
+  background-color: rgb(255 255 255 / 0.96);
+  color: var(--brand);
+  box-shadow: var(--specular), 0 0 0 1.5px rgb(234 88 12 / 0.55), 0 10px 22px -10px rgb(234 88 12 / 0.6);
+}
+
+.line-vs-stage {
+  display: grid;
+  margin-top: 14px;
+}
+
+.line-vs-panel + .line-vs-panel {
+  margin-top: 14px;
+}
+
+.line-vs.is-ready .line-vs-stage > .line-vs-panel {
+  grid-area: 1 / 1;
+  margin-top: 0;
+}
+
+.line-vs.is-ready .line-vs-panel:not(.is-active) {
+  visibility: hidden;
+}
+
+.line-vs-panel {
+  padding: 18px;
+  border-radius: var(--radius);
+  background-color: var(--glass);
+  background-image: var(--glass-sheen);
+  box-shadow: var(--shadow-card);
+}
+
+.line-vs-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.line-chat {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.line-msg {
+  justify-self: start;
+  max-width: 88%;
+  padding: 8px 14px;
+  border-radius: 18px 18px 18px 6px;
+  background: rgb(255 255 255 / 0.9);
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.55;
+  box-shadow: 0 0 0 0.5px rgb(90 40 20 / 0.12), 0 4px 10px -6px rgb(90 40 20 / 0.3);
+}
+
+.line-msg.is-notice {
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.line-read {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.hk-notice-title {
+  margin-top: 6px;
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.hk-meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.hk-meter-bar {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(124 45 18 / 0.1);
+}
+
+/* アプリの確認のメーターと同じ緑（3/5） */
+.hk-meter-bar i {
+  display: block;
+  width: 60%;
+  height: 100%;
+  border-radius: inherit;
+  background: #16a34a;
+  transform-origin: left;
+}
+
+.hk-meter b {
+  color: var(--navy);
+  font-family: var(--font-num);
+  font-size: 22px;
+}
+
+.hk-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.hk-names li {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.hk-names .is-done {
+  background: rgb(220 252 231 / 0.9);
+  color: #166534;
+}
+
+.hk-names .is-done::before {
+  content: "✓ ";
+  content: "✓ " / "";
+}
+
+.hk-names .is-yet {
+  background: rgb(255 255 255 / 0.85);
+  color: var(--brand);
+  box-shadow: inset 0 0 0 2px var(--brand-vivid);
+}
+
+.line-vs-caption {
+  margin-top: 12px;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.line-vs-caption b {
+  color: var(--brand);
+}
+
+.line-vs .visual-note {
+  margin-top: 10px;
+  text-align: center;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .line-vs-btn:active {
+    transform: scale(0.97);
+  }
+  .line-vs-panel.is-active {
+    animation: m-rise-sm 0.35s ease-out backwards;
+  }
+  /* グループLINE：お知らせが雑談に押し出されて消える（lp.js が動かす間だけ高さを決める） */
+  .line-chat.is-flowing {
+    align-content: end;
+    height: 196px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%);
+    mask-image: linear-gradient(180deg, transparent, #000 22%);
+  }
+  /* 報告革命：メーターが伸び、名前が1人ずつ押印される */
+  .line-vs-panel.is-active .hk-meter-bar i {
+    animation: m-grow-x 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s backwards;
+  }
+  .line-vs-panel.is-active .hk-names li {
+    animation: m-stamp 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    animation-delay: calc(0.35s + var(--i, 0) * 0.14s);
+  }
+  /* しばらく押されなければ、もう片方のボタンの縁を3回光らせる */
+  .line-vs.is-hint .line-vs-btn[aria-pressed="false"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 2px rgb(234 88 12 / 0.6);
+    pointer-events: none;
+    animation: m-ring-out 1.2s ease-out 3 backwards;
+  }
+}
+
+/* ---------- 7. 仕組み：LINE の吹き出しが報告革命を通って4つの場所へ飛ぶ（lp.js が影を飛ばす） ---------- */
+.flow {
+  position: relative;
+}
+
+.flow-col:first-of-type li,
+.flow-ghosts li.is-from {
+  border-radius: 20px 20px 20px 6px;
+}
+
+.flow-ghosts {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.flow-ghosts li {
+  position: absolute;
+  margin: 0;
+}
+
+.flow-col li.is-arrived {
+  box-shadow: var(--shadow-card), 0 0 0 2px rgb(234 88 12 / 0.55), 0 0 26px -4px rgb(249 115 22 / 0.65);
+}
+
+.flow-replay {
+  display: block;
+  margin: 14px auto 0;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.55);
+  color: var(--brand);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-chip), inset 0 0 0 1px rgb(255 255 255 / 0.7);
+}
+
+.flow-replay:hover {
+  background: rgb(255 255 255 / 0.85);
+}
+
+/* ---------- 8. 機能のタブ：選んだタブの下をガラスの粒がすべる。パネルは向きに合わせて入れ替わる ---------- */
+.js .tab-list {
+  position: relative;
+}
+
+.tab-glider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--w, 0px);
+  height: var(--h, 46px);
+  border-radius: 999px;
+  background-color: rgb(255 255 255 / 0.96);
+  box-shadow: var(--specular), 0 0 0 1.5px rgb(234 88 12 / 0.55), 0 10px 22px -10px rgb(234 88 12 / 0.6);
+  transform: translate(var(--x, 0px), var(--y, 0px));
+  pointer-events: none;
+}
+
+.tab-list.has-glider .tab {
+  position: relative;
+  z-index: 1;
+}
+
+.tab-list.has-glider .tab[aria-selected="true"] {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .tab-list.is-ready .tab-glider {
+    transition: transform 0.45s cubic-bezier(0.3, 1.25, 0.5, 1), width 0.45s cubic-bezier(0.3, 1.25, 0.5, 1);
+  }
+  .tab:active {
+    transform: scale(0.96);
+  }
+  .tab-panel.is-entering .feature-copy {
+    animation: m-from-right 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .tab-panel.is-entering.is-back .feature-copy {
+    animation-name: m-from-left;
+  }
+  .tab-panel.is-entering .feature-visual > :first-child {
+    animation: m-tilt-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s backwards;
+  }
+}
+
+/* 各パネルの説明の下の「次は◯◯を見る」（JS が無いときは、縦に並んだ次のパネルへのページ内リンク） */
+.feature-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 22px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.6);
+  color: var(--brand);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow-chip), inset 0 0 0 1px rgb(255 255 255 / 0.7);
+  transition: background-color 0.2s ease;
+}
+
+.feature-next:hover {
+  background: rgb(255 255 255 / 0.9);
+}
+
+.feature-next svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.2s ease;
+}
+
+.feature-next:hover svg {
+  transform: translateX(3px);
+}
+
+/* ---------- 9. 傾き（PC のマウスだけ。lp.js が is-tilt を付ける）：画面がマウスに合わせて少し傾く ---------- */
+@media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .is-tilt {
+    perspective: 1100px;
+  }
+  .is-tilt > :is(.loop-video-media, .phone-shot, .browser) {
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .is-tilt.is-tilting > :is(.loop-video-media, .phone-shot, .browser) {
+    transition-duration: 0.12s;
+  }
+  /* 締めの CTA の周りの画面：マウスと反対へ、奥行きごとに違う量だけずれる（--px・--py は lp.js） */
+  .final-scatter img {
+    transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (min-width: 1200px) {
+  .final-scatter img:nth-child(1) {
+    transform: translate(calc(var(--px, 0) * -22px), calc(var(--py, 0) * -16px)) rotate(-5deg);
+  }
+  .final-scatter img:nth-child(2) {
+    transform: translate(calc(var(--px, 0) * -12px), calc(var(--py, 0) * -10px)) rotate(4deg);
+  }
+  .final-scatter img:nth-child(3) {
+    transform: translate(calc(var(--px, 0) * -18px), calc(var(--py, 0) * -14px)) rotate(5deg);
+  }
+  .final-scatter img:nth-child(4) {
+    transform: translate(calc(var(--px, 0) * -10px), calc(var(--py, 0) * -8px)) rotate(-4deg);
+  }
+}
+
+/* ---------- 10. 目次（PC の右端、1280px 以上。lp.js が作る）：いま読んでいる章に印 ---------- */
+.chapter-nav {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .chapter-nav {
+    position: fixed;
+    top: 50%;
+    right: 14px;
+    z-index: 40;
+    display: block;
+    padding: 10px 6px;
+    border-radius: 999px;
+    background-color: rgb(255 248 242 / 0.5);
+    -webkit-backdrop-filter: blur(16px) saturate(1.6);
+    backdrop-filter: blur(16px) saturate(1.6);
+    box-shadow: var(--specular), inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 10px 30px -18px rgb(124 45 18 / 0.45);
+    translate: 0 -50%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+  }
+  .chapter-nav.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s ease, visibility 0s linear 0s;
+  }
+  .chapter-nav ol {
+    display: grid;
+    gap: 2px;
+  }
+  .chapter-nav a {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .chapter-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgb(124 45 18 / 0.28);
+    transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1), background-color 0.2s ease;
+  }
+  .chapter-nav a[aria-current] .chapter-dot {
+    background: linear-gradient(135deg, var(--brand-vivid), var(--rose));
+    transform: scale(1, 2.4);
+  }
+  .chapter-label {
+    position: absolute;
+    right: 36px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: rgb(42 23 12 / 0.86);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    opacity: 0;
+    translate: 6px 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, translate 0.2s ease;
+  }
+  .chapter-nav a:hover .chapter-label,
+  .chapter-nav a:focus-visible .chapter-label,
+  .chapter-nav a[aria-current] .chapter-label.is-flash {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter-nav,
+  .chapter-nav.is-visible,
+  .chapter-dot,
+  .chapter-label {
+    transition: none;
+  }
+}
+
+/* ---------- 11. 「次はこれ」（区切りの終わりから、次に見たいものへ） ---------- */
+.next-teaser {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 560px;
+  margin: 36px auto 0;
+  padding: 12px 18px 12px 12px;
+  border: 0;
+  border-radius: 999px;
+  background-color: rgb(255 255 255 / 0.55);
+  background-image: var(--glass-sheen);
+  color: var(--navy);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.25s ease;
+}
+
+.next-teaser-kicker {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.next-teaser-text {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.next-teaser svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--brand);
+  transition: transform 0.25s ease;
+}
+
+@media screen and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .next-teaser:hover {
+    transform: translateY(-2px);
+  }
+  .next-teaser:hover svg {
+    transform: translateX(4px);
+  }
+}
+
+/* ---------- 12. カード：PC のマウスで少し浮く。活用例は投稿の続きが見える ---------- */
+@media screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* 表示アニメーションを JS の印で出すブラウザでは、lp-base.css の .js .reveal が transform の動きも持つ */
+  @supports (animation-timeline: view()) {
+    :is(.problem, .strengths, .benefits, .cases) .card,
+    .capacity-case,
+    .step-list > li {
+      transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  }
+  :is(.problem, .strengths, .benefits, .cases) .card:hover,
+  .capacity-case:hover,
+  .step-list > li:hover {
+    transform: translateY(-4px);
+  }
+  .cases .case-photo img {
+    height: auto;
+    transition: transform 2.6s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  .cases .case:hover .case-photo img {
+    transform: translateY(-34%);
+  }
+}
+
+/* はじめ方：ステップの間の ▼ が、次へ流れるようにゆっくり揺れる */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .step-list li + li::before {
+    animation: m-bob 2.4s ease-in-out infinite;
+  }
+}
+
+/* ---------- 13. カノエくん（中間 CTA）：見えたら下から跳ねて出てくる（lp.js が動くスタンプに差し替える） ---------- */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .cta-band-chara.is-armed:not(.is-play) {
+    opacity: 0;
+  }
+  .cta-band-chara.is-play {
+    animation: m-hop 0.8s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
+  }
+}
+
+/* ---------- 14. よくある質問：開くときに高さがなめらかに伸びる（対応ブラウザだけ） ---------- */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .faq details {
+    interpolate-size: allow-keywords;
+  }
+  .faq details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size 0.3s ease, content-visibility 0.3s allow-discrete;
+  }
+  .faq details[open]::details-content {
+    block-size: auto;
+  }
+  .faq summary::after {
+    transition: rotate 0.3s ease;
+  }
+  .faq details[open] summary::after {
+    rotate: 180deg;
+  }
+}
+
+/* ---------- 15. 0円の目安の計算：答えが変わったら数字が弾む。「動かしてみて」の案内（lp.js が足す） ---------- */
+.capacity-hint {
+  color: var(--brand);
+  font-weight: 700;
+  transition: opacity 0.3s ease;
+}
+
+.capacity-hint.is-done {
+  opacity: 0;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .capacity-calc-value.is-bump {
+    animation: m-bump 0.32s ease-out;
+  }
+  /* 見えたときに lp.js が印（is-play）を付けてから揺らす（読み込んだときに画面の外で終わらないように） */
+  .capacity-hint.is-play {
+    animation: m-sway 1.4s ease-in-out 0.6s 4;
+  }
 }

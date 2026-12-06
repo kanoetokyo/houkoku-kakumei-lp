@@ -2370,28 +2370,6 @@
   text-align: center;
 }
 
-/* 2つ目の窓口（LINE での相談）。淡い文字とブランド色のリンク */
-.line-note {
-  margin-top: 14px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.line-note a {
-  display: inline-block;
-  padding-block: 9px;
-  margin-left: 0.4em;
-  color: var(--brand);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.price-cta .line-note {
-  text-align: center;
-}
-
 .final-cta .cta-note a {
   margin-left: 0.3em;
   color: var(--brand);

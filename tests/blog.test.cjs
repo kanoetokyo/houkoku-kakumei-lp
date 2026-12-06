@@ -288,7 +288,9 @@ test("記事ページ：本文・目次・canonical・BlogPostingを出し、ア
   assert.match(res.body, /href="#sec-2">仕組みで解決する/);
   assert.match(res.body, /"@type":"BlogPosting"/);
   assert.match(res.body, /"@type":"BreadcrumbList"/);
-  assert.match(res.body, /href="https:\/\/lin.ee\/RuumZrp" target="_blank" rel="noopener" data-line-cta="blog"/);
+  // 記事の終わりの申し込み欄に LINE の相談は置かない（LINE はフッターの「お問い合わせ」だけ）
+  assert.doesNotMatch(res.body, /data-line-cta="blog"|画面の説明を聞/);
+  assert.match(res.body, /href="https:\/\/lin.ee\/RuumZrp" target="_blank" rel="noopener" data-line-cta="footer"/);
   // thumbnail_url が空なので本文の最初の画像がアイキャッチ（切らずに出す印つき）
   assert.match(res.body, new RegExp(`<figure class="post-eyecatch post-eyecatch-whole"><img src="/api/notion-image\\?id=${IMAGE_ID}"`));
   assert.match(res.body, new RegExp(`<meta property="og:image" content="https://hokokukakumei.com/api/notion-image\\?id=${IMAGE_ID}"`));

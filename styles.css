@@ -1552,7 +1552,8 @@ b {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--brand);
+  /* 白い番号の文字が 4.5:1 以上になる濃いオレンジ（--brand の上では 3.4:1 で足りない） */
+  background: var(--brand-deep);
   color: #fff;
   font-size: 14px;
   font-weight: 900;
@@ -2183,7 +2184,8 @@ b {
 
 .price-examples small {
   display: block;
-  color: var(--muted);
+  /* 淡いオレンジ（--brand-soft）の上で 4.5:1 以上（--muted は 4.3:1 で足りない） */
+  color: #6b625c;
   font-size: 11px;
   font-weight: 500;
 }

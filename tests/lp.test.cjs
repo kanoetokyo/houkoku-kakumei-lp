@@ -184,7 +184,7 @@ test("キャッシュ：ファイル名に日付の入った assets は1年キ�
   // path-to-regexp の書き方を、実際のファイル名に当てて確かめる（:name などは使っていない）
   const pattern = new RegExp(`^${dated.source.replace("(", "(?:")}$`);
   assert.match("/assets/og-image-20261205.png", pattern);
-  assert.match("/assets/video/hero-bulletin-20261204-poster-400w.webp", pattern);
+  assert.match("/assets/video/hero-bulletin-20261206-poster-400w.webp", pattern);
   assert.doesNotMatch("/assets/og-image.png", pattern);
   assert.doesNotMatch("/assets/screens/glass-orange/timeline-480w.webp", pattern);
 });
@@ -200,7 +200,7 @@ test("画像：大きな画面写真は 480px の版を srcset で出し、フ�
     assert.ok(fs.existsSync(local(small)), small);
     assert.equal(img.width, "780", img.src);
   }
-  const hero = imgs.find((img) => img.src.includes("hero-bulletin-20261204-poster.webp"));
+  const hero = imgs.find((img) => img.src.includes("hero-bulletin-20261206-poster.webp"));
   assert.match(hero.srcset, /poster-400w\.webp 400w, .*poster-600w\.webp 600w, .*poster\.webp 800w/);
   assert.deepEqual([hero.width, hero.height], ["800", "1000"]);
   for (const ref of hero.srcset.split(", ").map((s) => s.split(" ")[0])) assert.ok(fs.existsSync(local(ref)), ref);

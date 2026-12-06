@@ -2437,38 +2437,15 @@ b {
   margin-top: 30px;
 }
 
-.final-qr {
-  display: none;
-}
-
 @media (min-width: 960px) {
   .final-cta {
     padding: 112px 0;
   }
   .final-inner {
-    grid-template-columns: 1fr auto;
-    gap: 64px;
     max-width: 980px;
-  }
-  .final-copy {
-    text-align: left;
   }
   .final-copy .btn {
     width: auto;
-  }
-  .final-qr {
-    display: grid;
-    justify-items: center;
-    gap: 14px;
-    padding: 24px;
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    color: var(--ink-2);
-    font-size: 13px;
-    box-shadow: var(--shadow-card);
-    font-weight: 500;
-    line-height: 1.6;
-    text-align: center;
   }
 }
 

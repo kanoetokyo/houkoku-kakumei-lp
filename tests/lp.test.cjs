@@ -30,7 +30,7 @@ test("主な行動は「無料ではじめる」：すべて /signup を同じ�
   assert.doesNotMatch(html, /\/api\//);
 });
 
-test("LINE は2つ目の窓口：同じURLを新しいタブで開き、ボタンの色（CTA）を使わない", () => {
+test("LINE はフッターの「お問い合わせ」だけ：相談をすすめるリンクは置かない（2026-12-06 オーナー「無料なので」）", () => {
   const links = [...html.matchAll(/<a\b[^>]*href="https:\/\/lin\.ee[^"]*"[^>]*>/g)].map((m) => attributes(m[0]));
   for (const link of links) {
     assert.equal(link.href, LINE_URL);
@@ -38,7 +38,9 @@ test("LINE は2つ目の窓口：同じURLを新しいタブで開き、ボタ�
     assert.match(link.rel, /noopener/);
     assert.doesNotMatch(link.class || "", /btn-cta/);
   }
-  assert.deepEqual(links.map((l) => l["data-line-cta"]).sort(), ["final", "footer", "menu", "middle", "price"].sort());
+  assert.deepEqual(links.map((l) => l["data-line-cta"]), ["footer"]);
+  const withoutComments = html.replace(/<!--[\s\S]*?-->/g, "");
+  for (const word of ["LINEで相談", "画面の説明を聞", "ご相談", "line-note"]) assert.ok(!withoutComments.includes(word), word);
 });
 
 test("0円の書き方：料金はフリープラン0円だけ。プロプラン・保存容量・オプションは書かない（2026-12-06 オーナー指示）", () => {

@@ -74,9 +74,11 @@ for (const page of PAGES) {
     }
   });
 
-  test(`${page.path}：LINEの相談（2つ目の窓口）は同じURLを新しいタブで開き、押した場所を送る`, () => {
+  test(`${page.path}：LINE はフッターの「お問い合わせ」だけ（相談をすすめるリンク・QR は置かない）。新しいタブで開き、押した場所を送る`, () => {
     const links = [...html.matchAll(/<a\b[^>]*href="https:\/\/lin\.ee[^"]*"[^>]*>/g)].map((m) => m[0]);
-    assert.ok(links.length >= 3);
+    assert.equal(links.length, 1);
+    assert.match(links[0], /data-line-cta="footer"/);
+    for (const word of ["LINEで相談", "画面の説明を聞", "ご相談", "final-qr", "line-qr"]) assert.ok(!html.includes(word), word);
     for (const link of links) {
       assert.ok(link.includes(`href="${LINE_URL}"`), link);
       assert.match(link, /target="_blank"/);

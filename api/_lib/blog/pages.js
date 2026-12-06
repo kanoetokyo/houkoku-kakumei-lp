@@ -5,7 +5,8 @@ const { SITE_ORIGIN, escapeHtml } = require("./blocks");
 const { imageSrcset } = require("./notion");
 
 const LINE_URL = "https://lin.ee/RuumZrp";
-// 主な行動「無料ではじめる」。アプリのセルフ登録（フリープランの会社ができる）。LINE は2つ目の窓口として文字のリンクにする
+// 主な行動「無料ではじめる」。アプリのセルフ登録（フリープランの会社ができる）。LINE はフッターの「お問い合わせ」だけ
+// （相談をすすめるリンクは置かない。2026-12-06 オーナー「無料なので」）
 const SIGNUP_URL = "https://app.hokokukakumei.com/signup";
 const BLOG_NAME = "報告革命ブログ";
 // Google アナリティクス（GA4）の測定ID。LP（index.html）と同じもの。
@@ -276,7 +277,6 @@ function ctaBox(post) {
           <a class="btn btn-cta btn-lg" href="${SIGNUP_URL}" data-cta="blog">
             ${ctaIcon()}無料ではじめる${arrowIcon()}
           </a>
-          <a class="post-cta-link" href="${LINE_URL}" target="_blank" rel="noopener" data-line-cta="blog">LINEで画面の説明を聞く</a>
           <a class="post-cta-link" href="/">グループLINEの次に使う業務連絡アプリ『報告革命』を見る</a>${usecase ? `
           <a class="post-cta-link" href="${usecase[0]}">${usecase[1]}</a>` : ""}
         </div>

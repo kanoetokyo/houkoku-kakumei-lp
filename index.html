@@ -5,7 +5,8 @@
       報告革命のトップページ（2026-12-04 に CMO AI 型・0円版で作り直し。設計は docs/lp-plan.md）
       - 区切りの <section> の data-section は順番の確認に使う（tests/lp-cmo.test.mjs の EXPECTED_SECTIONS）
       - 色は lp-base.css の :root だけで変える（Liquid Glass Orange：アプリのテーマ glassorange と同じ色）。CTA 色（--cta・焦がしオレンジのジェル）は .btn-cta と .mobile-cta 以外で使わない
-      - 主な行動は「無料ではじめる」（セルフ登録 /signup）。LINE は相談の窓口として文字のリンクと枠線のボタンだけ
+      - 主な行動は「無料ではじめる」（セルフ登録 /signup）だけ。LINE での相談をすすめるリンクは置かない
+        （2026-12-06 オーナー「LINEで画面を見るための相談用のCTAは削除して、無料なので」）。LINE はフッターの「お問い合わせ」だけ
       - よくある質問を変えたら、下の構造化データ（FAQPage）も同じ文にする（tests/lp.test.cjs が突き合わせる）
       - 料金は「フリープラン0円・人数の制限なし・すべての機能」だけを書く。プロプラン・保存容量・オプションは書かない
         （2026-12-06 オーナー指示。保存容量は申し込み画面と利用規約にある）
@@ -255,7 +256,7 @@
                 "name": "いきなりLINEグループをやめないといけませんか？",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "いいえ。まずは日報や報告だけを報告革命に移し、慣れてきたらお知らせやお願いも移す、という進め方もできます。どこから移すかは、LINEでもご相談いただけます。"
+                  "text": "いいえ。まずは日報や報告だけを報告革命に移し、慣れてきたらお知らせやお願いも移す、という進め方もできます。"
                 }
               },
               {
@@ -304,14 +305,6 @@
                 "acceptedAnswer": {
                   "@type": "Answer",
                   "text": "パスワードに加えて、スマホの認証アプリで本人確認する二段階認証を設定できます。管理者もスタッフも設定できます。"
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "申し込む前に相談できますか？",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "はい。LINEで「まず画面の説明を聞きたい」「移し方を相談したい」といったご相談を受け付けています（無料）。しつこい営業は行いません。"
                 }
               }
             ]
@@ -376,7 +369,6 @@
         <a href="#steps">はじめ方</a>
         <a href="/blog">ブログ</a>
         <a href="https://app.hokokukakumei.com/login">ログイン</a>
-        <a href="https://lin.ee/RuumZrp" target="_blank" rel="noopener" data-line-cta="menu">LINEで相談する</a>
         <a class="btn btn-cta btn-sm" href="https://app.hokokukakumei.com/signup" data-cta="menu">無料ではじめる</a>
       </nav>
     </header>
@@ -844,7 +836,6 @@
               <svg class="icon-arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow" /></svg>
             </a>
             <p class="cta-note"><span class="nw">人数の制限なし。</span><span class="nw">クレジットカードの</span><span class="nw">登録はいりません。</span></p>
-            <p class="line-note"><span class="nw">画面の説明を</span><span class="nw">聞いてから決めたい方は</span><a href="https://lin.ee/RuumZrp" target="_blank" rel="noopener" data-line-cta="middle">LINEで相談する（無料）</a></p>
           </div>
         </div>
       </section>
@@ -904,7 +895,6 @@
               無料ではじめる
               <svg class="icon-arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow" /></svg>
             </a>
-            <p class="line-note"><span class="nw">使い方や移し方の</span><span class="nw">ご相談は</span><a href="https://lin.ee/RuumZrp" target="_blank" rel="noopener" data-line-cta="price">LINEで相談する</a></p>
           </div>
         </div>
       </section>
@@ -980,7 +970,7 @@
               <div><dt>料金</dt><dd>フリープラン0円（すべての機能を使えます）</dd></div>
               <div><dt>人数</dt><dd>制限なし</dd></div>
               <div><dt>始め方</dt><dd>「無料ではじめる」から、会社名・お名前・メールアドレスで申し込み（クレジットカードの登録はいりません）</dd></div>
-              <div><dt>相談</dt><dd>公式LINEで受け付けています（無料）</dd></div>
+              <div><dt>問い合わせ</dt><dd>公式LINEで受け付けています</dd></div>
             </dl>
           </div>
         </div>
@@ -1003,14 +993,13 @@
             <details class="reveal"><summary>パソコンがなくても使えますか？</summary><p>はい。投稿・確認・返事まで、すべてスマホだけで使えます。iPhone・Androidのアプリがあり、パソコンのブラウザからも利用できます。</p></details>
             <details class="reveal"><summary>スタッフ個人のスマホで、仕事とプライベートの連絡を分けられますか？</summary><p>はい。仕事用のアカウントで使うので、個人のLINEや電話番号を交換する必要はありません。仕事の連絡は報告革命、私用はLINEと分けられます。スマホの通知には、DMや投稿の本文を出しません。</p></details>
             <details class="reveal"><summary>スタッフが辞めたら、アカウントはどうなりますか？</summary><p>管理者がそのスタッフのアカウントを無効にすると、その人はログインできなくなります。あとから有効に戻すこともできます。</p></details>
-            <details class="reveal"><summary>いきなりLINEグループをやめないといけませんか？</summary><p>いいえ。まずは日報や報告だけを報告革命に移し、慣れてきたらお知らせやお願いも移す、という進め方もできます。どこから移すかは、LINEでもご相談いただけます。</p></details>
+            <details class="reveal"><summary>いきなりLINEグループをやめないといけませんか？</summary><p>いいえ。まずは日報や報告だけを報告革命に移し、慣れてきたらお知らせやお願いも移す、という進め方もできます。</p></details>
             <details class="reveal"><summary>何人くらいの会社に向いていますか？</summary><p>スタッフが7名を超えたころが、導入のタイミングです。ひとりで目を配れるのは7人くらいまでと言われ、それを超えると、グループLINEだけでは報告や連絡が回らなくなりがちです。20〜30名ほど、100名以下の会社を想定しています。いまは5名から22名の会社でご利用いただいています（2026年9月時点）。フリープランは人数の制限がないので、少人数でも始めやすくなっています。</p></details>
             <details class="reveal"><summary>AIとつなげられますか？</summary><p>はい。マイページの「AI連携」で鍵を発行すると、Claude Code・Codex など鍵でつなぐAIから、報告・タスク・掲示板・引き継ぎボードを、本人の権限の範囲で読み書きできます。ChatGPT・claude.ai の画面からは、まだつなげません。フリープランでも使えます。</p></details>
             <details class="reveal"><summary>SlackやChatworkとは何が違いますか？</summary><p>SlackやChatworkは、多くの機能をそなえたビジネスチャットです。報告革命は、パソコンを持たないスタッフが自分のスマホで使うことを前提に、写真とひと言の報告、お知らせの確認、お願いを中心に作っています。LINEを使えている方なら、すぐに使い始められます。</p></details>
             <details class="reveal"><summary>LINE WORKSとは何が違いますか？</summary><p>LINE WORKSは、LINEに近い使い心地のビジネスチャットです。報告革命はチャットを中心にせず、写真つきの報告（タイムライン）、確認した人とまだの人が名前で分かるお知らせ（掲示板）、完了が担当ごとに分かるお願い（タスク）を分けて残すことを中心に作っています。フリープランは人数の制限がなく、すべての機能を使えます。</p></details>
             <details class="reveal"><summary>日報アプリや社内SNSとしても使えますか？</summary><p>はい。写真つきの日報を送れる<a href="/nippo-app">日報アプリ</a>としても、確認が分かる掲示板やサンクスカードのある<a href="/shanai-sns">社内SNS</a>としても使えます。</p></details>
             <details class="reveal"><summary>ログインの安全対策はありますか？</summary><p>パスワードに加えて、スマホの認証アプリで本人確認する二段階認証を設定できます。管理者もスタッフも設定できます。</p></details>
-            <details class="reveal"><summary>申し込む前に相談できますか？</summary><p>はい。LINEで「まず画面の説明を聞きたい」「移し方を相談したい」といったご相談を受け付けています（無料）。しつこい営業は行いません。</p></details>
           </div>
           <div class="faq-reading reveal">
             <p class="faq-reading-title">ブログで詳しく</p>
@@ -1063,7 +1052,6 @@
             <svg class="icon-arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow" /></svg>
           </a>
           <p class="cta-note"><span class="nw">クレジットカードの</span><span class="nw">登録はいりません。</span><span class="nw">すでにお使いの方は<a href="https://app.hokokukakumei.com/login">ログイン</a></span></p>
-          <p class="line-note"><span class="nw">まず画面の説明を</span><span class="nw">聞きたい方は</span><a href="https://lin.ee/RuumZrp" target="_blank" rel="noopener" data-line-cta="final">LINEで相談する（無料）</a></p>
         </div>
       </section>
     </main>

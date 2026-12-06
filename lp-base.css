@@ -2,7 +2,7 @@
  * 共通スタイル（トップページ）— 白の下地＋Liquid Glass Orange の色
  * 色の並びはアプリのテーマ「Liquid Glass Orange」（アプリのリポの src/app/globals.css の [data-theme="glassorange"]）に合わせる。
  * - 背景：白（2026-12-06 オーナー指示「背景色は白ですっきり」。それまでの夕焼けの光の背景はやめた）
- * - 面は3つ：白の「澄んだ面」・ごく淡い温かいグレーの「淡い面」（--frost）・濃い「夕暮れのガラス」（--dusk）
+ * - 区切りの背景はすべて白（同日の2回目の指示「LP全体の背景を白に」で、淡い面の板・夕暮れの帯・フッターの濃い面もやめた）
  * - カード・チップは白＋髪の毛ほどの縁と淡い影（--glass・--shadow-card）
  * - CTA 色（--cta・焦がしオレンジのジェル）は問い合わせボタン（.btn-cta）と画面下の固定ボタン（.mobile-cta）だけに使う。
  *   ほかのオレンジは文字・線・小さな印だけにし、オレンジで塗った押せそうな形は CTA だけにする
@@ -27,22 +27,20 @@
   --cta-glow: rgb(234 88 12 / 0.55); /* CTA の光の影 */
   /* 大きな文字だけに使う夕焼けのグラデーション（どちらの端も、白・淡い面の上で 4.3:1 以上） */
   --sunset-text: linear-gradient(100deg, #b93a0b 8%, #d22c2a 55%, #e11d48 96%);
-  /* 夕暮れのガラス（もとのブランド色の帯：数字・動画・中間CTA・料金・フッター） */
+  /* 夕暮れのガラス（仕組みの図の真ん中の札 .flow-core だけ。区切りの背景には使わない） */
   --dusk:
     radial-gradient(70% 90% at 0% 0%, rgb(234 88 12 / 0.55), transparent 62%),
     radial-gradient(60% 85% at 100% 100%, rgb(225 29 72 / 0.42), transparent 62%),
     radial-gradient(45% 70% at 100% 0%, rgb(245 158 11 / 0.26), transparent 60%),
     linear-gradient(160deg, #2b140a, #1f0e07 58%, #2a0f12);
   --dusk-text: #fbe3d3; /* 夕暮れの上の補足の文字（白との差を少しだけ。光のいちばん明るいところでも 6:1） */
-  /* 淡い面（区切りの板）。白の下地との差はごくわずかにして、すっきり見せる */
-  --frost: #f8f6f3;
   /* ▲ ここまで */
 
   --ink: var(--navy);
   --ink-2: #4a3a30; /* 本文 */
-  --muted: #5f4f45; /* 注記（淡い面の上でも 7.2:1） */
+  --muted: #5f4f45; /* 注記（白との比 7.7:1） */
   --bg: #ffffff; /* 下地（白） */
-  --gray: #f8f6f3; /* 信頼の帯・タブの下地（--frost と同じ淡い面） */
+  --gray: #f8f6f3; /* タブの下地（ごく淡い温かいグレー。区切りの背景には使わない） */
   --line: rgb(42 23 12 / 0.1);
   --radius: 18px;
   /* カード・チップの素材。白の下地では白の面を、髪の毛ほどの縁と淡い影で浮かせる */
@@ -346,10 +344,6 @@ b {
   line-height: 1.6;
 }
 
-.cta-note-light {
-  color: var(--dusk-text);
-}
-
 /* スマホで CTA の文字が2行に割れないよう、文字と余白を詰める */
 @media (max-width: 479px) {
   .btn-lg {
@@ -614,21 +608,13 @@ b {
   }
 }
 
-/* ---------- フッター（夕暮れのガラス。上の角だけ丸めて、ページの底に置いた板にする） ---------- */
+/* ---------- フッター（白の上に、上の細い線だけ） ---------- */
 .site-footer {
   position: relative;
   padding: 52px 0 120px;
-  border-radius: 28px 28px 0 0;
-  background: var(--dusk);
-  color: #fff;
+  color: var(--ink-2);
   font-size: 14px;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
-}
-
-@media (min-width: 768px) {
-  .site-footer {
-    border-radius: 40px 40px 0 0;
-  }
+  box-shadow: inset 0 1px 0 var(--line);
 }
 
 .footer-inner {
@@ -637,7 +623,7 @@ b {
 }
 
 .site-footer .brand {
-  color: #fff;
+  color: var(--navy);
 }
 
 .footer-brand p {
@@ -658,7 +644,7 @@ b {
 }
 
 .site-footer a {
-  color: #fff;
+  color: var(--navy);
   text-decoration: none;
 }
 
@@ -668,7 +654,7 @@ b {
 
 .footer-legal,
 .copyright {
-  color: var(--dusk-text);
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.7;
 }
@@ -692,7 +678,7 @@ b {
     grid-column: 1 / -1;
     grid-row: 2;
     padding-top: 20px;
-    border-top: 1px solid rgb(255 255 255 / 0.16);
+    border-top: 1px solid var(--line);
   }
   .footer-nav {
     justify-content: center;
@@ -783,8 +769,7 @@ b {
 }
 
 /* ---------- 透明を減らす設定・ぼかしに対応しない端末：すける面を白く濃くする ----------
-   カード（--glass）と淡い面の板（--frost）は白の背景にしてからすけない色なので、ここでは変えない
-   （--frost を白にすると、白の背景の上で区切りが消える） */
+   カード（--glass）は白の背景にしてからすけない色なので、ここでは変えない */
 @media (prefers-reduced-transparency: reduce) {
   :root {
     --pale: #fff3e6;

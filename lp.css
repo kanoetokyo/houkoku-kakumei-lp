@@ -1,12 +1,10 @@
 /*
  * LP だけのスタイル（共通部分は lp-base.css）— Liquid Glass Orange
  *
- * 区切りの面は3つを交互に使う。CTA 色はここでは使わない（lp-base.css の .btn-cta と .mobile-cta だけ）。
- *   澄んだ面（光がそのまま見える）: ファーストビュー・実物・比較・機能・強み・作った人・質問・締め
- *   すりガラスの板（--frost）     : 0円で使える目安・悩み・仕組み・使う人ごと・事例・導入の流れ（浮かぶ板）
- *   夕暮れのガラス（--dusk）      : 数字の帯・動画・中間CTA・料金（浮かぶ板）・フッター
- *   薄いすりガラスの帯            : 信頼の帯だけ
- * カード・チップ・タブは、すける白＋縁の光（lp-base.css の --glass・--glass-sheen・--shadow-card）。
+ * 区切りの背景はすべて白（2026-12-06 オーナー指示「LP全体の背景を白に」）。区切りは色の面で分けず、余白と見出しで分ける。
+ *   それまでの淡い面の板（--frost）と夕暮れのガラスの帯（--dusk）はやめた。--dusk は仕組みの図の真ん中の札（.flow-core）だけに残す
+ *   信頼の帯だけ、上下に細い線を引く
+ * カード・チップ・タブは、白＋髪の毛ほどの縁と淡い影（lp-base.css の --glass・--shadow-card）。
  * オレンジで塗るのは CTA だけ。ほかのオレンジは文字・線・小さな印（メーター・Q の丸）にとどめる。
  */
 
@@ -65,12 +63,6 @@
   border-radius: 50%;
   background: linear-gradient(135deg, #fb923c, var(--rose));
   box-shadow: 0 0 8px rgb(249 115 22 / 0.85);
-}
-
-.eyebrow-light {
-  background-color: rgb(255 255 255 / 0.1);
-  color: #fff;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), inset 0 0 0 1px rgb(255 255 255 / 0.16);
 }
 
 .visual-note,
@@ -247,7 +239,7 @@
 .loop-video-media {
   position: relative;
   overflow: hidden;
-  background: var(--pale);
+  background: #fff; /* 動画と静止画の背景も白（白の背景に溶けこませ、枠を見せない） */
 }
 
 .loop-video-media img {
@@ -270,15 +262,11 @@
   opacity: 1;
 }
 
-/* 端末の枠ごと描いた縦長の動画（枠を付けない） */
+/* 端末の枠ごと描いた縦長の動画（枠を付けない）。
+   動画の背景は白で撮ってあるので、角丸・影・縁を付けずにページの白へそのまま置く（2026-12-06 オーナー指示「枠をなくして」） */
 .loop-video-portrait {
   max-width: 440px;
   margin: 0 auto;
-}
-
-.loop-video-portrait .loop-video-media {
-  border-radius: 26px;
-  box-shadow: var(--shadow-float), 0 0 0 1px rgb(255 255 255 / 0.7);
 }
 
 /* 画面の下の行：左に注記、右に一時停止ボタン（5秒を超えて動くので止められるようにする：WCAG 2.2.2）。
@@ -524,18 +512,6 @@
   min-width: 0;
 }
 
-/* 画面の後ろの光（夕焼けの光だまり。白の下地では淡くして、画面のまわりにだけ色を残す） */
-.hero-visual::before {
-  content: "";
-  position: absolute;
-  inset: 4% -8% 16%;
-  z-index: -1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(249 115 22 / 0.16), rgb(225 29 72 / 0.06) 62%, transparent);
-  filter: blur(18px);
-  pointer-events: none;
-}
-
 @media (min-width: 768px) {
   .hero {
     padding: 48px 0 88px;
@@ -559,10 +535,9 @@
   }
 }
 
-/* ---------- 2. 信頼の帯（薄いすりガラスの帯） ---------- */
+/* ---------- 2. 信頼の帯（白の上に、上下の細い線だけ） ---------- */
 .trust {
   padding: 26px 0 22px;
-  background-color: var(--gray);
   box-shadow: inset 0 1px 0 var(--line), inset 0 -1px 0 var(--line);
 }
 
@@ -644,33 +619,7 @@
   }
 }
 
-/* ---------- 夕暮れのガラスの板（数字の帯・動画・中間CTA・料金） ----------
-   画面の端から少し離して浮かべ、角を丸める。上の縁に光の線、下にオレンジの光の影 */
-.stats,
-.movie,
-.cta-band,
-.price {
-  margin: 10px 8px;
-  border-radius: 28px;
-  background: var(--dusk);
-  color: #fff;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.18),
-    inset 0 0 0 1px rgb(255 255 255 / 0.06),
-    0 40px 80px -44px rgb(124 45 18 / 0.7);
-}
-
-@media (min-width: 768px) {
-  .stats,
-  .movie,
-  .cta-band,
-  .price {
-    margin: 16px;
-    border-radius: 40px;
-  }
-}
-
-/* ---------- 3. 数字の帯（夕暮れのガラス） ---------- */
+/* ---------- 3. 数字の帯（白の上に、夕焼けのグラデーションの大きな数字） ---------- */
 .stats {
   padding: 40px 0 34px;
 }
@@ -687,7 +636,7 @@
 }
 
 .stats-grid dt {
-  color: var(--dusk-text);
+  color: var(--muted);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -705,33 +654,33 @@
 
 .stats-from {
   margin-right: 4px;
-  color: #fff;
+  color: var(--navy);
   font-size: 14px;
 }
 
-/* 数字は、夕暮れの上で光る淡いグラデーションの文字（color は文字の濃さを測るための代わりの色） */
+/* 数字は、夕焼けのグラデーションの文字（料金の数字と同じ。color は文字の濃さを測るための代わりの色） */
 .stats-grid b {
   padding-inline: 0.04em;
-  background-image: linear-gradient(100deg, #fff7ed 10%, #fed7aa 55%, #fecdd3 95%);
+  background-image: var(--sunset-text);
   -webkit-background-clip: text;
   background-clip: text;
-  color: #fff;
+  color: var(--brand-strong);
   -webkit-text-fill-color: transparent;
   font-family: var(--font-num);
   font-size: 56px;
   font-weight: 700;
   letter-spacing: 0;
-  filter: drop-shadow(0 0 18px rgb(251 146 60 / 0.45));
 }
 
 .stats-grid small {
+  color: var(--navy);
   font-size: 18px;
   font-weight: 700;
 }
 
 .stats-note {
   margin-top: 18px;
-  color: var(--dusk-text);
+  color: var(--muted);
   font-size: 12px;
   text-align: center;
 }
@@ -744,7 +693,7 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .stats-grid > div + div {
-    border-left: 1px solid rgb(255 255 255 / 0.16);
+    border-left: 1px solid var(--line);
   }
   .stats-grid b {
     font-size: 68px;
@@ -770,32 +719,6 @@
   font-weight: 900;
   letter-spacing: 0.04em;
   line-height: 1.3;
-}
-
-/* ---------- 淡い面の板（白の下地の上の区切り） ----------
-   夕暮れのガラスの板と同じく、画面の端から少し離して置き、角を丸める。
-   影は付けず、ごく淡い温かいグレーの面だけで区切る（白の下地ですっきり見せる） */
-.capacity,
-.problem,
-.workflow,
-.benefits,
-.cases,
-.steps {
-  margin: 10px 8px;
-  border-radius: 28px;
-  background: var(--frost);
-}
-
-@media (min-width: 768px) {
-  .capacity,
-  .problem,
-  .workflow,
-  .benefits,
-  .cases,
-  .steps {
-    margin: 16px;
-    border-radius: 40px;
-  }
 }
 
 /* ---------- 3-2. 0円で使える目安（すりガラス）：使い方の例3つと計算 ---------- */
@@ -1338,7 +1261,7 @@
   }
 }
 
-/* ---------- 7. 説明動画（夕暮れのガラス） ---------- */
+/* ---------- 7. 説明動画（白の上に、再生の画面だけを置く） ---------- */
 .movie {
   padding: 72px 0;
 }
@@ -1354,24 +1277,20 @@
   text-align: center;
 }
 
-.movie h2 {
-  color: #fff;
-}
-
 .movie-copy > p:last-child {
   margin-top: 10px;
-  color: var(--dusk-text);
+  color: var(--ink-2);
   font-size: 15px;
 }
 
-/* 再生の画面：ガラスの縁と、夕焼けの光の影 */
+/* 再生の画面：白の上に浮かべる淡い影 */
 .movie-player {
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 22px;
   background: var(--navy);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18), 0 0 0 6px rgb(255 255 255 / 0.05), 0 34px 70px -30px rgb(234 88 12 / 0.55), 0 20px 40px -24px rgb(0 0 0 / 0.6);
+  box-shadow: var(--shadow-float);
 }
 
 .movie-poster {
@@ -1760,7 +1679,7 @@
   }
 }
 
-/* ---------- 10. 中間 CTA（夕暮れのガラス・キャラクター） ---------- */
+/* ---------- 10. 中間 CTA（白の上に、文字とボタンとキャラクター） ---------- */
 .cta-band {
   position: relative;
   padding: 64px 0;
@@ -1777,13 +1696,9 @@
   text-align: center;
 }
 
-.cta-band h2 {
-  color: #fff;
-}
-
 .cta-band-copy > p:not(.eyebrow):not(.cta-note) {
   margin-top: 12px;
-  color: var(--dusk-text);
+  color: var(--ink-2);
   font-size: 15px;
 }
 
@@ -1794,12 +1709,11 @@
 }
 
 /* キャラクター（無ければ要素ごと消し、<section class="cta-band cta-band-solo"> にする） */
+/* 白の上では帯の縁が無いので、下にはみ出させず全身を見せる（2026-12-06） */
 .cta-band-chara {
   order: 2;
   width: 150px;
   margin-top: 20px;
-  margin-bottom: -64px;
-  filter: drop-shadow(0 0 28px rgb(251 146 60 / 0.45));
 }
 
 @media (min-width: 900px) {
@@ -1814,7 +1728,7 @@
   .cta-band-chara {
     order: 0;
     width: 220px;
-    margin: -8px 40px -150px auto;
+    margin: 0 40px 0 auto;
   }
   .cta-band-copy {
     text-align: left;
@@ -1892,15 +1806,7 @@
   font-size: 14px;
 }
 
-/* ---------- 13. 料金（夕暮れのガラス） ---------- */
-.price .section-head h2 {
-  color: #fff;
-}
-
-.price .section-head > p:not(.eyebrow) {
-  color: var(--dusk-text);
-}
-
+/* ---------- 13. 料金（白の上に、白いプランのカード） ---------- */
 .plan-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1915,14 +1821,13 @@
   flex-direction: column;
   padding: 30px 24px;
   border-radius: var(--radius);
-  background-color: rgb(255 250 246 / 0.92);
-  background-image: linear-gradient(150deg, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0) 45%);
-  box-shadow: inset 0 1px 0 #fff, inset 0 -14px 28px -22px #fff, 0 30px 60px -30px rgb(0 0 0 / 0.6);
+  background: #fff;
+  box-shadow: var(--shadow-float);
 }
 
-/* おすすめのプラン：CTA 色で塗らず、夕焼けの光る縁で示す */
+/* おすすめのプラン：CTA 色で塗らず、オレンジの縁で示す */
 .plan-featured {
-  box-shadow: inset 0 1px 0 #fff, 0 0 0 2px rgb(251 146 60 / 0.9), 0 0 44px -6px rgb(249 115 22 / 0.6), 0 30px 60px -30px rgb(0 0 0 / 0.6);
+  box-shadow: 0 0 0 2px rgb(251 146 60 / 0.9), 0 30px 60px -28px rgb(234 88 12 / 0.35), 0 8px 20px -10px rgb(42 23 12 / 0.12);
 }
 
 .plan-badge {
@@ -1997,11 +1902,11 @@
   margin: 24px auto 0;
   padding: 20px;
   border-radius: var(--radius);
-  background: rgb(255 255 255 / 0.07);
-  color: #fff;
+  background: #fff;
+  color: var(--ink-2);
   font-size: 14px;
   text-align: center;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  box-shadow: var(--shadow-card);
 }
 
 .price-cta {
@@ -2062,7 +1967,7 @@
   background: #fff;
   color: var(--navy);
   text-align: center;
-  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.55);
+  box-shadow: var(--shadow-float);
 }
 
 .campaign-badge {
@@ -2662,21 +2567,6 @@
   box-shadow: 0 14px 30px -12px rgb(234 88 12 / 0.7);
 }
 
-/* 締めの後ろの光だまり */
-.final-cta::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 46%;
-  z-index: 0;
-  width: min(900px, 120%);
-  aspect-ratio: 2 / 1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(249 115 22 / 0.1), rgb(225 29 72 / 0.04) 60%, transparent);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
 .final-tags {
   display: flex;
   flex-wrap: wrap;
@@ -2814,10 +2704,10 @@
   text-align: center;
 }
 
-/* 2つ目の窓口（LINE での相談）。夕暮れの上は淡い文字と白いリンク、明るい面の上はブランド色の文字 */
+/* 2つ目の窓口（LINE での相談）。淡い文字とブランド色のリンク */
 .line-note {
   margin-top: 14px;
-  color: var(--dusk-text);
+  color: var(--muted);
   font-size: 14px;
   line-height: 1.7;
 }
@@ -2826,18 +2716,10 @@
   display: inline-block;
   padding-block: 9px;
   margin-left: 0.4em;
-  color: #fff;
+  color: var(--brand);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-
-.line-note-dark {
-  color: var(--muted);
-}
-
-.line-note-dark a {
-  color: var(--brand);
 }
 
 .price-cta .line-note {
@@ -2965,13 +2847,9 @@
   }
 }
 
-/* 料金の注記：夕暮れの上のガラス（白い文字の濃さを保つため、白の重ねは薄く） */
-.price .price-footnote {
-  background: rgb(255 255 255 / 0.07);
-}
-
+/* 料金の注記のリンク */
 .price .price-footnote a {
-  color: #fff;
+  color: var(--brand);
 }
 
 /* フッターの注記（3段落） */
@@ -3032,9 +2910,6 @@
 }
 @keyframes m-chip {
   from { opacity: 0; translate: 0 10px; scale: 0.88; }
-}
-@keyframes m-glow-in {
-  from { opacity: 0; scale: 0.8; }
 }
 @keyframes m-marker {
   from { scale: 0 1; }
@@ -3127,9 +3002,6 @@
   .hero-visual .loop-video-media {
     transform-origin: 50% 100%;
     animation: m-tilt-in-solid 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  }
-  .hero-visual::before {
-    animation: m-glow-in 1.4s ease-out backwards;
   }
   .hero-brand img {
     animation: m-pop-solid 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 0.15s backwards;

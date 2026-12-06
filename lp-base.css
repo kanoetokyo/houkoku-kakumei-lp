@@ -55,7 +55,10 @@
     0 2px 6px -3px rgb(42 23 12 / 0.06);
   --shadow-chip: 0 0 0 1px rgb(42 23 12 / 0.09), 0 4px 10px -6px rgb(42 23 12 / 0.2);
   --shadow-float: 0 0 0 1px rgb(42 23 12 / 0.07), 0 30px 60px -28px rgb(42 23 12 / 0.35), 0 8px 20px -10px rgb(42 23 12 / 0.12);
-  --container: 1180px;
+  /* 中身の幅。PC では画面の幅に合わせて横いっぱいに広げ、左右の余白は画面の幅の5%（.container の padding）にする
+     （2026-12-06 オーナー指示「画面の大きさに合わせて横いっぱいに」。それまでは 1180px で真ん中に置いていた）。
+     とても広い画面（2000px を超える）だけ、読みにくくならないよう真ん中に置く */
+  --container: 2000px;
   --header-h: 68px;
   /* 文字は端末の書体だけ（Web フォントを読み込まない。今の LP と同じ） */
   --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, -apple-system, "Yu Gothic", "YuGothic", Meiryo, sans-serif;
@@ -202,6 +205,13 @@ b {
 @media (min-width: 768px) {
   .container {
     padding: 0 32px;
+  }
+}
+
+/* PC：左右の余白を画面の幅に合わせる（1280px で 64px・1920px で 96px）。ヘッダーの .header-inner は下で自分の余白に戻す */
+@media (min-width: 1024px) {
+  .container {
+    padding: 0 clamp(32px, 5vw, 96px);
   }
 }
 

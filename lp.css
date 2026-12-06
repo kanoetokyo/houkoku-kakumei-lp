@@ -2847,6 +2847,69 @@
   }
 }
 
+/* 大きい画面（1280px 以上）：中身を横いっぱいに広げたので、ファーストビューの文字・ボタン・画面と見出しも画面の幅に合わせて大きくする
+   （1280px で今までと同じ大きさ、1920px で約1.4倍。間延びして見えないように）。
+   上の「PC で1行に収める」大見出しの指定より後ろに置く（同じ強さなので後ろが勝つ）。大見出しは 1280〜1920px のどこでも1行に収まる */
+@media (min-width: 1280px) {
+  .hero-grid {
+    gap: clamp(48px, 6vw, 140px);
+  }
+  .hero-title {
+    font-size: clamp(40px, 3.2vw, 60px);
+  }
+  .hero-brand {
+    font-size: clamp(40px, 3.1vw, 58px);
+  }
+  .hero-lead {
+    font-size: clamp(16px, 1.25vw, 21px);
+  }
+  .hero-actions .btn {
+    max-width: clamp(460px, 36vw, 640px);
+  }
+  .hero-badges {
+    font-size: clamp(13px, 1vw, 16px);
+  }
+  .hero-visual.loop-video-portrait {
+    max-width: clamp(440px, 34vw, 640px);
+  }
+  .section-head h2,
+  .cta-band h2,
+  .movie h2,
+  .final-cta h2,
+  .steps-head h2 {
+    font-size: clamp(38px, 2.6vw, 48px);
+  }
+  .section-head {
+    max-width: clamp(880px, 60vw, 1120px);
+  }
+  .section-head > p:not(.eyebrow) {
+    font-size: clamp(15px, 1.1vw, 18px);
+  }
+  /* 真ん中に細く置いていた部品も、画面の幅に合わせて広げる（1280px で今までの幅） */
+  .stats-grid {
+    max-width: clamp(1000px, 72vw, 1400px);
+  }
+  .stats-grid.stats-grid-2 {
+    max-width: clamp(820px, 58vw, 1120px);
+  }
+  .compare-table {
+    max-width: clamp(920px, 66vw, 1280px);
+  }
+  .flow {
+    max-width: clamp(1040px, 76vw, 1480px);
+  }
+  .plan-grid,
+  .price-footnote {
+    max-width: clamp(820px, 58vw, 1120px);
+  }
+  .company-card {
+    max-width: clamp(1040px, 76vw, 1480px);
+  }
+  .faq-inner {
+    max-width: clamp(920px, 64vw, 1240px);
+  }
+}
+
 /* 料金の注記のリンク */
 .price .price-footnote a {
   color: var(--brand);

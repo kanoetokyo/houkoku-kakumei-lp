@@ -96,7 +96,11 @@ test("用途別ページとブログの主な行動は「無料ではじめる�
     assert.doesNotMatch(page, /btn-line/, `${name}: LINE の緑のボタンが残っている`);
     assert.doesNotMatch(page, /1人月額550円（税込）。/, `${name}: 有料だけの書き方が残っている`);
   }
-  for (const [name, page] of usecasePages()) assert.match(page, /フリープラン/, name);
+  for (const [name, page] of usecasePages()) {
+    assert.match(page, /フリープラン/, name);
+    // プロプラン・保存容量は書かない（2026-12-06 オーナー指示。トップページと同じ）
+    assert.doesNotMatch(page.replace(/<!--[\s\S]*?-->/g, ""), /プロプラン|保存容量|5GB|550円/, name);
+  }
 });
 
 test("utm_source 付きで来たら流入を送り、同じタブの申し込み・LINEクリックに流入元と場所を付ける", () => {

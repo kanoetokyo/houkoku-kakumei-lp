@@ -86,7 +86,7 @@ test("CSS：animation はすべて「動きを減らす」でない人だけ。�
       stack[stack.length - 1].split(",").forEach((selector) => clipped.add(selector.trim()));
     });
   }
-  for (const box of [".compare-table", ".capacity-meter", ".marquee", ".cta-band", ".final-cta"]) {
+  for (const box of [".compare-table", ".marquee", ".cta-band", ".final-cta"]) {
     assert.ok(clipped.has(box), `${box} を overflow: clip にしていない`);
   }
   // 動きを減らす設定の人には、表示アニメーションでも隠さない
@@ -288,7 +288,7 @@ test("lp.js：IntersectionObserver が無いときは目次も吹き出しの影
   const nav = withObserver.appended[0];
   assert.equal(nav.className, "chapter-nav");
   assert.equal(nav.getAttribute("aria-label"), "このページの目次");
-  assert.equal(nav.children[0].children.length, 8);
+  assert.equal(nav.children[0].children.length, 7);
   assert.ok(later[0].classes.has("is-armed"));
   assert.equal(later[0].classes.has("is-play"), false);
   const playObserver = withObserver.observers.find((o) => o.targets.includes(later[0]));
@@ -299,7 +299,7 @@ test("lp.js：IntersectionObserver が無いときは目次も吹き出しの影
 test("「次はこれ」・機能の札・「次は◯◯を見る」の行き先がそろっている（最後のタブは最初へ戻る）", () => {
   const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
   const teasers = [...html.matchAll(/<(a|button) class="next-teaser[^"]*"[^>]*>/g)].map((m) => m[0]);
-  assert.ok(teasers.length >= 3);
+  assert.ok(teasers.length >= 2);
   for (const tag of teasers) {
     const href = (tag.match(/href="#([^"]+)"/) || [])[1];
     if (href) assert.ok(ids.has(href), `#${href} がない`);

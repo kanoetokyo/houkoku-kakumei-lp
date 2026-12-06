@@ -7,7 +7,8 @@
       - 色は lp-base.css の :root だけで変える（Liquid Glass Orange：アプリのテーマ glassorange と同じ色）。CTA 色（--cta・焦がしオレンジのジェル）は .btn-cta と .mobile-cta 以外で使わない
       - 主な行動は「無料ではじめる」（セルフ登録 /signup）。LINE は相談の窓口として文字のリンクと枠線のボタンだけ
       - よくある質問を変えたら、下の構造化データ（FAQPage）も同じ文にする（tests/lp.test.cjs が突き合わせる）
-      - 料金・容量の数字はアプリの src/lib/plans.ts・利用規約と同じにする
+      - 料金は「フリープラン0円・人数の制限なし・すべての機能」だけを書く。プロプラン・保存容量・オプションは書かない
+        （2026-12-06 オーナー指示。保存容量は申し込み画面と利用規約にある）
     -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -102,7 +103,7 @@
             "description": "報告革命（ほうこくかくめい）は、グループLINEの次に使う業務連絡・日報アプリ。お知らせを確認した人とまだの人が名前で分かり、頼んだことの完了も見えます。フリープランは0円・人数の制限なし。スタッフは自分のスマホだけで使えます。",
             "url": "https://hokokukakumei.com/",
             "inLanguage": "ja",
-            "dateModified": "2026-12-05",
+            "dateModified": "2026-12-06",
             "isPartOf": {
               "@id": "https://hokokukakumei.com/#website"
             },
@@ -165,24 +166,7 @@
                 "url": "https://hokokukakumei.com/#price",
                 "price": "0",
                 "priceCurrency": "JPY",
-                "description": "すべての機能を0円で使えるプラン。人数の制限なし、保存容量は会社で5GB。",
-                "availability": "https://schema.org/InStock"
-              },
-              {
-                "@type": "Offer",
-                "name": "プロプラン",
-                "url": "https://hokokukakumei.com/#price",
-                "price": "550",
-                "priceCurrency": "JPY",
-                "priceSpecification": {
-                  "@type": "UnitPriceSpecification",
-                  "price": "550",
-                  "priceCurrency": "JPY",
-                  "unitText": "1アカウント・月",
-                  "billingDuration": "P1M",
-                  "valueAddedTaxIncluded": true
-                },
-                "description": "1アカウントあたりの月額料金（税込）。保存容量は1人10GB×人数。",
+                "description": "すべての機能を0円で使えるプラン。人数の制限なし。",
                 "availability": "https://schema.org/InStock"
               }
             ],
@@ -207,39 +191,7 @@
                 "name": "本当に0円で使えますか？",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "はい。フリープランは0円で、人数の制限もありません。掲示板・タスク・日報・引き継ぎボード・DM・AI連携まで、すべての機能を使えます。申し込みにクレジットカードの登録はいりません。"
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "この先も0円で使えますか？",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "フリープランに料金はかかりません。分析・人事評価など「プロ機能」の印がある機能は、いまはフリープランでも使えます。これをプロプランだけの機能にするときは、3か月前までにお知らせします。"
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "保存容量の5GBを超えたらどうなりますか？",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "新しい写真・動画・書類を付けられなくなるだけで、今までのデータは消えません。投稿・確認・タスクはそのまま使えます。80%を超えると管理者にお知らせが出ます。容量を増やすには、プロプランにするか、容量の追加（100GBごとに月1,100円・税込）を申し込みます。"
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "フリープランとプロプランは何が違いますか？",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "使える機能は同じです。違うのは保存容量（フリーは会社で5GB、プロは1人10GB×人数）、メールの通知（フリーはDM・メンション・タスクの依頼・掲示板の確認依頼・通報の5種類で、スマホの通知が届く人には送りません。プロはすべての種類）、サポート（プロはチャットで受け付け）です。プロプランは1人月額550円（税込）です。"
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "使わなくなった会社のデータはどうなりますか？",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "フリープランの会社で12か月だれも使っていないときは、削除の90日前・30日前・7日前にオーナーと管理者へメールでお知らせしたうえで、削除することがあります（利用規約 第11条）。お知らせのあとに一度でも使えば、削除は取りやめます。"
+                  "text": "はい。フリープランは0円で、人数の制限も、お試し期間のような期限もありません。掲示板・タスク・日報・引き継ぎボード・DM・AI連携まで、すべての機能を使えます。申し込みにクレジットカードの登録はいりません。"
                 }
               },
               {
@@ -494,106 +446,14 @@
         </div>
       </section>
 
-      <!-- 3. 数字の帯（ブランド色）：フリープランの中身（アプリの src/lib/plans.ts・利用規約 第5条と同じ数字）。
-           保存容量（5GB）は大きな数字にせず注記に書き、次の「0円で使える目安」でどのくらい使えるかを見せる -->
+      <!-- 3. 数字の帯（白）：フリープランの中身。保存容量・プロプランは書かない（2026-12-06 オーナー指示） -->
       <section class="stats" data-section="stats" aria-label="フリープラン">
         <div class="container">
           <dl class="stats-grid stats-grid-2">
             <div class="reveal" data-play><dt>フリープランの料金</dt><dd><b>0</b><small>円</small></dd></div>
             <div class="reveal" data-play><dt>使える人数</dt><dd class="stats-text"><b>制限なし</b></dd></div>
           </dl>
-          <p class="stats-note"><span class="nw">すべての機能をフリープランで使えます。</span><span class="nw">保存容量は会社で5GBまで</span><span class="nw">（写真・動画・書類の合計）です。</span></p>
-        </div>
-      </section>
-
-      <!-- 3-2. 0円で使える目安（淡い色）：5GBでどのくらい使えるかを、使い方の例3つと計算で見せる。
-           前提の「写真1枚 約0.6MB」は、アプリで送られた写真の平均（2026-12-04 に本番の添付で確かめた：直近180日の jpg 930枚の平均 625KB・中央値 598KB）。
-           5GB はアプリの src/lib/plans.ts と同じ 5×1024MB。数字を変えたら lp.js の目安の計算と tests/lp.test.cjs も直す -->
-      <section class="section capacity" id="capacity" data-section="capacity" aria-labelledby="capacity-title">
-        <div class="container">
-          <div class="section-head reveal">
-            <p class="eyebrow">USE CASE</p>
-            <h2 id="capacity-title"><span class="nw">0円のまま、</span><span class="nw">どのくらい使える？</span></h2>
-            <p><span class="nw">保存容量に数えるのは、</span><span class="nw">写真・動画・書類だけ。</span><span class="nw">文字の報告・コメント・確認は</span><span class="nw">数えません。</span></p>
-          </div>
-          <ul class="capacity-cases">
-            <li class="capacity-case reveal" data-play>
-              <p class="capacity-label">CASE 1</p>
-              <h3>スタッフ7人の現場</h3>
-              <ul class="capacity-conditions" aria-label="使い方">
-                <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-person" /></svg>スタッフ7人</li>
-                <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-memo" /></svg>毎日1回の報告</li>
-                <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-camera" /></svg>写真1枚ずつ</li>
-              </ul>
-              <p class="capacity-result"><span class="capacity-result-lead">0円のまま</span><span class="capacity-result-value"><b>3</b>年以上</span><span class="capacity-result-tail">使えます</span></p>
-              <div class="capacity-meter" role="img" aria-label="5GBのうち、1年で約1.5GBずつ使います">
-                <span class="capacity-meter-year capacity-w30">1年目</span><span class="capacity-meter-year capacity-w30">2年目</span><span class="capacity-meter-year capacity-w30">3年目</span>
-              </div>
-              <p class="capacity-meter-note"><span>1年で約1.5GB</span><span>5GB</span></p>
-            </li>
-            <li class="capacity-case reveal" data-play>
-              <p class="capacity-label">CASE 2</p>
-              <h3>2年間、0円で使うなら</h3>
-              <ul class="capacity-conditions" aria-label="使い方">
-                <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-clock" /></svg>2年間</li>
-                <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-memo" /></svg>毎日1回の報告</li>
-                <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-camera" /></svg>写真1枚ずつ</li>
-              </ul>
-              <p class="capacity-result"><span class="capacity-result-lead">スタッフ</span><span class="capacity-result-value"><b>11</b>人まで</span><span class="capacity-result-tail">使えます</span></p>
-              <div class="capacity-meter" role="img" aria-label="5GBのうち、11人で1年に約2.4GBずつ使います">
-                <span class="capacity-meter-year capacity-w47">1年目</span><span class="capacity-meter-year capacity-w47">2年目</span>
-              </div>
-              <p class="capacity-meter-note"><span>1年で約2.4GB</span><span>5GB</span></p>
-            </li>
-            <li class="capacity-case reveal" data-play>
-              <p class="capacity-label">CASE 3</p>
-              <h3>スタッフ20人の会社</h3>
-              <ul class="capacity-conditions" aria-label="使い方">
-                <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-person" /></svg>スタッフ20人</li>
-                <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-memo" /></svg>毎日1回の報告</li>
-                <li><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-camera" /></svg>写真1枚ずつ</li>
-              </ul>
-              <p class="capacity-result"><span class="capacity-result-lead">0円のまま</span><span class="capacity-result-value"><b>1</b>年以上</span><span class="capacity-result-tail">使えます</span></p>
-              <div class="capacity-meter" role="img" aria-label="5GBのうち、1年で約4.3GB使います">
-                <span class="capacity-meter-year capacity-w86">1年目</span>
-              </div>
-              <p class="capacity-meter-note"><span>1年で約4.3GB</span><span>5GB</span></p>
-            </li>
-          </ul>
-
-          <!-- 人数と写真の枚数を変えて計算する（lp.js）。JS が無いときは出さない（上の例と注記だけで伝わる） -->
-          <div class="capacity-calc reveal" data-capacity-calc hidden>
-            <div class="capacity-calc-inputs">
-              <h3>人数と写真の枚数を変えて計算する</h3>
-              <div class="capacity-field">
-                <div class="capacity-field-head">
-                  <label for="calc-people">スタッフの人数</label>
-                  <output for="calc-people" data-calc-people-out>7人</output>
-                </div>
-                <input id="calc-people" type="range" min="1" max="50" step="1" value="7" aria-valuetext="7人" data-calc-people />
-                <p class="capacity-range-scale" aria-hidden="true"><span>1人</span><span>50人</span></p>
-              </div>
-              <fieldset class="capacity-field">
-                <legend>1人が1日に付ける写真</legend>
-                <div class="capacity-choices">
-                  <label><input type="radio" name="calc-photos" value="1" data-calc-photos checked /><span>1枚</span></label>
-                  <label><input type="radio" name="calc-photos" value="2" data-calc-photos /><span>2枚</span></label>
-                  <label><input type="radio" name="calc-photos" value="3" data-calc-photos /><span>3枚</span></label>
-                  <label><input type="radio" name="calc-photos" value="5" data-calc-photos /><span>5枚</span></label>
-                </div>
-              </fieldset>
-            </div>
-            <div class="capacity-calc-result" aria-live="polite">
-              <p class="capacity-result"><span class="capacity-result-lead">毎日報告して、0円のまま</span><span class="capacity-result-value capacity-calc-value" data-calc-years>約3年4か月</span><span class="capacity-result-tail">使えます</span></p>
-              <div class="capacity-meter" aria-hidden="true"><span class="capacity-meter-fill" data-calc-bar></span></div>
-              <p class="capacity-meter-note"><span data-calc-usage>1年で約1.5GB（5GBの30%）</span><span>5GB</span></p>
-              <p class="capacity-calc-pro" data-calc-pro>足りなくなったら、プロプラン（1人10GB×人数。7人なら70GB）か、容量の追加（100GBごと）にできます。</p>
-            </div>
-          </div>
-
-          <p class="capacity-footnote small-note reveal">目安の計算：写真1枚を約0.6MB（報告革命で送られた写真の平均）として、1年365日、毎日報告した場合です。DM・タスク・掲示板に付けた写真や書類も、同じ5GBに数えます。動画は1本で約25〜35MB（写真40〜60枚分）あるので、動画が多いと早くいっぱいになります。いっぱいになっても今までのデータは消えず、新しい写真・動画・書類を付けられなくなるだけです。</p>
-          <!-- 「次はこれ」：区切りの終わりから、次に見たいものへ（lp.css の「モーション」の 11） -->
-          <a class="next-teaser reveal" href="#screens"><span class="next-teaser-kicker">次はこれ</span><span class="next-teaser-text">実際の画面を、流れで見る</span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow" /></svg></a>
+          <p class="stats-note"><span class="nw">すべての機能を0円で使えます。</span><span class="nw">クレジットカードの登録もいりません。</span></p>
         </div>
       </section>
 
@@ -1022,38 +882,29 @@
         </div>
       </section>
 
-      <!-- 13. 料金（ブランド色）：数字はアプリの src/lib/plans.ts・管理画面の「料金プラン」・利用規約 第4〜6条と同じ -->
+      <!-- 13. 料金（白）：フリープラン0円だけを出す。プロプラン・保存容量・オプションは書かない
+           （2026-12-06 オーナー指示「プロプランの表示はしなくてOK。まずは無料のアカウントを作るまでスムーズに」） -->
       <section class="section price" id="price" data-section="price" aria-labelledby="price-title">
         <div class="container">
           <div class="section-head reveal">
             <p class="eyebrow">PRICE</p>
-            <h2 id="price-title"><span class="nw">0円ではじめて、</span><span class="nw">必要になったらプロへ</span></h2>
+            <h2 id="price-title"><span class="nw">すべての機能を、</span><span class="nw">0円で使えます</span></h2>
           </div>
-          <div class="plan-grid">
+          <div class="plan-grid plan-grid-single">
             <article class="plan plan-featured reveal" data-play>
-              <p class="plan-badge">まずはここから</p>
               <h3>フリープラン</h3>
-              <p class="plan-for">すべての機能を0円で使えます</p>
               <p class="plan-price"><span>月額</span><b>0</b><span>円</span></p>
               <p class="plan-tax">人数の制限なし</p>
-              <ul class="check-list"><li>掲示板・タスク・日報・引き継ぎボード・DM・AI連携</li><li>保存容量は会社で5GB</li><li>iPhone・Androidのアプリとブラウザ</li></ul>
-            </article>
-            <article class="plan reveal" data-play>
-              <h3>プロプラン</h3>
-              <p class="plan-for">保存容量と通知を増やしたい会社に</p>
-              <p class="plan-price"><span>1人 月額</span><b>550</b><span>円</span></p>
-              <p class="plan-tax">税込</p>
-              <ul class="check-list"><li>保存容量は1人10GB×人数</li><li>すべての種類の通知をメールでも受け取れる</li><li>チャットでのサポート</li></ul>
+              <ul class="check-list"><li><span class="nw">掲示板・タスク・日報・</span><span class="nw">引き継ぎボード・DM・AI連携</span></li><li>iPhone・Androidのアプリとブラウザ</li><li><span class="nw">申し込みは</span><span class="nw">会社名・お名前・メールアドレスだけ</span></li><li>クレジットカードの登録はいりません</li></ul>
             </article>
           </div>
-          <p class="price-footnote reveal">保存容量は、写真・動画・書類の合計です。分析・人事評価などのプロ機能は、いまはフリープランでも使えます（プロプランだけの機能にするときは、3か月前にお知らせします）。オプションで、保存容量の追加（100GBごとに月1,100円・税込）と導入支援パック（55,000円・税込）を申し込めます。12か月だれも使っていないフリープランの会社は、事前にお知らせしたうえで削除することがあります（<a href="https://app.hokokukakumei.com/legal/terms" target="_blank" rel="noopener">利用規約</a> 第11条）。</p>
           <div class="price-cta">
             <a class="btn btn-cta btn-lg" href="https://app.hokokukakumei.com/signup" data-cta="price">
               <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-cta" /></svg>
               無料ではじめる
               <svg class="icon-arrow" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow" /></svg>
             </a>
-            <p class="line-note"><span class="nw">プロプラン・オプションの</span><span class="nw">お申し込みとご相談は</span><a href="https://lin.ee/RuumZrp" target="_blank" rel="noopener" data-line-cta="price">LINEで相談する</a></p>
+            <p class="line-note"><span class="nw">使い方や移し方の</span><span class="nw">ご相談は</span><a href="https://lin.ee/RuumZrp" target="_blank" rel="noopener" data-line-cta="price">LINEで相談する</a></p>
           </div>
         </div>
       </section>
@@ -1126,8 +977,8 @@
               <div><dt>種類</dt><dd>業務連絡・日報アプリ（掲示板・タスク・写真つきの日報・引き継ぎボード・DM など）</dd></div>
               <div><dt>提供</dt><dd>株式会社カノエ（東京都品川区。ハウスクリーニングの会社）</dd></div>
               <div><dt>対応端末</dt><dd>iPhone・Androidのアプリ、パソコンのブラウザ</dd></div>
-              <div><dt>料金</dt><dd>フリープラン0円（すべての機能・保存容量は会社で5GB）。プロプランは1人月550円（税込）</dd></div>
-              <div><dt>人数</dt><dd>制限なし（フリープランも）</dd></div>
+              <div><dt>料金</dt><dd>フリープラン0円（すべての機能を使えます）</dd></div>
+              <div><dt>人数</dt><dd>制限なし</dd></div>
               <div><dt>始め方</dt><dd>「無料ではじめる」から、会社名・お名前・メールアドレスで申し込み（クレジットカードの登録はいりません）</dd></div>
               <div><dt>相談</dt><dd>公式LINEで受け付けています（無料）</dd></div>
             </dl>
@@ -1135,7 +986,7 @@
         </div>
       </section>
 
-      <!-- 16. よくある質問（白）：0円・容量・プロとの違いを先に。構造化データ（FAQPage）と同じ文 -->
+      <!-- 16. よくある質問（白）：0円を先に。構造化データ（FAQPage）と同じ文 -->
       <section class="section faq" id="faq" data-section="faq" aria-labelledby="faq-title">
         <div class="container faq-inner">
           <div class="section-head reveal">
@@ -1144,11 +995,7 @@
           </div>
           <div class="faq-list">
             <details class="reveal"><summary>報告革命とは、どんなアプリですか？</summary><p>報告革命（ほうこくかくめい）は、株式会社カノエが作った、仕事の連絡をグループLINEから移すための業務連絡・日報アプリです。全員へのお知らせは確認した人とまだの人が名前で分かる掲示板、お願いは完了が担当ごとに分かるタスク、日報や作業の報告は写真つきのタイムラインに分けて残せます。iPhone・Androidのアプリとパソコンのブラウザで使え、フリープランは0円・人数の制限なしです。</p></details>
-            <details class="reveal"><summary>本当に0円で使えますか？</summary><p>はい。フリープランは0円で、人数の制限もありません。掲示板・タスク・日報・引き継ぎボード・DM・AI連携まで、すべての機能を使えます。申し込みにクレジットカードの登録はいりません。</p></details>
-            <details class="reveal"><summary>この先も0円で使えますか？</summary><p>フリープランに料金はかかりません。分析・人事評価など「プロ機能」の印がある機能は、いまはフリープランでも使えます。これをプロプランだけの機能にするときは、3か月前までにお知らせします。</p></details>
-            <details class="reveal"><summary>保存容量の5GBを超えたらどうなりますか？</summary><p>新しい写真・動画・書類を付けられなくなるだけで、今までのデータは消えません。投稿・確認・タスクはそのまま使えます。80%を超えると管理者にお知らせが出ます。容量を増やすには、プロプランにするか、容量の追加（100GBごとに月1,100円・税込）を申し込みます。</p></details>
-            <details class="reveal"><summary>フリープランとプロプランは何が違いますか？</summary><p>使える機能は同じです。違うのは保存容量（フリーは会社で5GB、プロは1人10GB×人数）、メールの通知（フリーはDM・メンション・タスクの依頼・掲示板の確認依頼・通報の5種類で、スマホの通知が届く人には送りません。プロはすべての種類）、サポート（プロはチャットで受け付け）です。プロプランは1人月額550円（税込）です。</p></details>
-            <details class="reveal"><summary>使わなくなった会社のデータはどうなりますか？</summary><p>フリープランの会社で12か月だれも使っていないときは、削除の90日前・30日前・7日前にオーナーと管理者へメールでお知らせしたうえで、削除することがあります（利用規約 第11条）。お知らせのあとに一度でも使えば、削除は取りやめます。</p></details>
+            <details class="reveal"><summary>本当に0円で使えますか？</summary><p>はい。フリープランは0円で、人数の制限も、お試し期間のような期限もありません。掲示板・タスク・日報・引き継ぎボード・DM・AI連携まで、すべての機能を使えます。申し込みにクレジットカードの登録はいりません。</p></details>
             <details class="reveal"><summary>LINEと何が違うのですか？</summary><p>グループLINEは、仕事の連絡も雑談も同じトークに流れていきます。既読は人数で出るので、まだ読んでいない人がだれかは分かりません。報告革命は仕事専用で、報告はタイムライン、全員へのお知らせは掲示板、お願いはタスクに分けて残せます。お知らせは「確認しました」を押した人とまだの人が名前で分かり、お願いは終わったかどうかが担当ごとに分かります。</p></details>
             <details class="reveal"><summary>連絡を読んだか、お願いが終わったかを確かめられますか？</summary><p>はい。掲示板のお知らせは、「確認しました」を押した人とまだの人が名前で分かります。タスクは、担当者ごとに完了したかが分かります。期限を過ぎてもまだの人がいると、アプリを開いたときに、本人と出した人の両方にお知らせが出ます。</p></details>
             <details class="reveal"><summary>スマホに通知は届きますか？</summary><p>はい。スマホの通知を許可していれば、掲示板の確認のお願い、タスクの依頼と完了、DM、コメントなどが通知で届きます。どの通知を受け取るかは、スタッフが種類ごとに選べます。</p></details>
@@ -1239,7 +1086,7 @@
         </nav>
         <p class="copyright">© KANOE Inc.</p>
         <div class="footer-legal">
-          <p>最終更新：<time datetime="2026-12-05">2026年12月5日</time>（料金・数字は2026年12月時点）</p>
+          <p>最終更新：<time datetime="2026-12-06">2026年12月6日</time>（料金・数字は2026年12月時点）</p>
           <p>アプリの画面は、株式会社カノエで使っている画面と、架空のデータでつくった表示例です（人名・お客様名などは架空のものに置き換えています）。</p>
           <p>LINEはLINEヤフー株式会社の商標または登録商標です。そのほか、記載の会社名・製品名・サービス名は、各社の商標または登録商標です。</p>
           <p>このサイトは広告の効果を測るため、Meta Platforms, Inc. の計測タグ（Metaピクセル）を使い、見たページやボタンの操作の情報をMetaへ送っています。詳しくは<a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener">Metaのプライバシーポリシー</a>をご覧ください。</p>

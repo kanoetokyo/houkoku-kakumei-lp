@@ -41,16 +41,21 @@ test("LINE は2つ目の窓口：同じURLを新しいタブで開き、ボタ�
   assert.deepEqual(links.map((l) => l["data-line-cta"]).sort(), ["final", "footer", "menu", "middle", "price"].sort());
 });
 
-test("0円の書き方：料金・説明文・構造化データがアプリの料金プラン（src/lib/plans.ts・利用規約）と同じ数字", () => {
+test("0円の書き方：料金はフリープラン0円だけ。プロプラン・保存容量・オプションは書かない（2026-12-06 オーナー指示）", () => {
   const price = html.match(/<section class="section price"[\s\S]*?<\/section>/)[0];
   assert.match(price, /<h3>フリープラン<\/h3>[\s\S]*?<b>0<\/b>/);
-  assert.match(price, /<h3>プロプラン<\/h3>[\s\S]*?<b>550<\/b>/);
-  for (const fact of ["人数の制限なし", "会社で5GB", "1人10GB×人数", "100GBごとに月1,100円・税込", "55,000円・税込", "3か月前", "第11条"]) {
+  for (const fact of ["人数の制限なし", "クレジットカードの登録はいりません", "無料ではじめる"]) {
     assert.ok(price.includes(fact), fact);
   }
+  // 見える文にも構造化データにも、プロプラン・保存容量・オプションの料金を書かない（保存容量は申し込み画面と利用規約にある）
+  const withoutComments = html.replace(/<!--[\s\S]*?-->/g, "");
+  for (const word of ["プロプラン", "プロ機能", "保存容量", "5GB", "10GB", "550", "1,100円", "55,000円", "第11条"]) {
+    assert.ok(!withoutComments.includes(word), word);
+  }
+  assert.doesNotMatch(html, /data-section="capacity"|data-capacity-calc/);
   assert.doesNotMatch(html, /ずっと無料/);
   const software = graph().find((item) => item["@type"] === "SoftwareApplication");
-  assert.deepEqual(software.offers.map((o) => [o.name, o.price, o.priceCurrency]), [["フリープラン", "0", "JPY"], ["プロプラン", "550", "JPY"]]);
+  assert.deepEqual(software.offers.map((o) => [o.name, o.price, o.priceCurrency]), [["フリープラン", "0", "JPY"]]);
   const description = html.match(/<meta name="description" content="([^"]+)"/)[1];
   assert.match(description, /0円/);
   // 経費精算は会社ごとの設定でだけ出る機能なので、無料の機能として並べない
@@ -147,17 +152,8 @@ test("株式会社AXの紹介動画：18:54〜25:26 の場面へのリンクは�
   assert.match(fs.readFileSync(path.join(root, "llms.txt"), "utf8"), /watch\?v=Fr8tt8u1sz8&t=1134s/);
 });
 
-test("構造化データ：プロプランは1アカウント・月の単価、運営会社の所在地は特商法の表記と同じ、評価（星）は書かない", () => {
+test("構造化データ：運営会社の所在地は特商法の表記と同じ、評価（星）は書かない", () => {
   const software = graph().find((item) => item["@type"] === "SoftwareApplication");
-  const pro = software.offers.find((offer) => offer.name === "プロプラン");
-  assert.deepEqual(pro.priceSpecification, {
-    "@type": "UnitPriceSpecification",
-    price: "550",
-    priceCurrency: "JPY",
-    unitText: "1アカウント・月",
-    billingDuration: "P1M",
-    valueAddedTaxIncluded: true,
-  });
   assert.ok(software.alternateName.includes("Hokoku Kakumei"));
   const organization = graph().find((item) => item["@type"] === "Organization");
   assert.equal(organization.alternateName, "KANOE Inc.");
@@ -261,6 +257,7 @@ test("SEO：タイトル・説明文・canonical・www と vercel.app の転送�
   assert.match(llms, /フリープランは0円/);
   assert.match(llms, /https:\/\/lin\.ee\/RuumZrp/);
   assert.doesNotMatch(llms, /料金：1アカウントあたり月額550円/);
+  assert.doesNotMatch(llms, /プロプラン|5GB|保存容量/);
 });
 
 test("Webフォントを読み込まず端末の文字を使い、CSS・JSにはキャッシュ期間を付けない", () => {

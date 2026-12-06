@@ -49,7 +49,7 @@ test("0円の書き方：料金はフリープラン0円だけ。プロプラン
   for (const fact of ["人数の制限なし", "クレジットカードの登録はいりません", "無料ではじめる"]) {
     assert.ok(price.includes(fact), fact);
   }
-  // 見える文にも構造化データにも、プロプラン・保存容量・オプションの料金を書かない（保存容量は申し込み画面と利用規約にある）
+  // 見える文にも構造化データにも、プロプラン・保存容量・オプションの料金を書かない（保存容量は利用規約にだけある）
   const withoutComments = html.replace(/<!--[\s\S]*?-->/g, "");
   for (const word of ["プロプラン", "プロ機能", "保存容量", "5GB", "10GB", "550", "1,100円", "55,000円", "第11条"]) {
     assert.ok(!withoutComments.includes(word), word);
@@ -416,4 +416,18 @@ test("lp.js：解析スクリプトも sessionStorage も無い環境でも動�
     page.openButton.fire("click");
     page.video.fire("play");
   });
+});
+
+test("申し込みに要るもの：会社名・お名前・メールアドレスと、選ぶだけの業種・従業員数（アプリの申し込み画面と同じ。2026-12-06）", () => {
+  // アプリの /signup は業種・従業員数のプルダウンが必須（kanoetokyo/hokokukakumei#333）。「メールアドレスだけ」とは書かない
+  const pages = ["index.html", "nippo-app.html", "shanai-sns.html", "llms.txt"].map((name) => [name, fs.readFileSync(path.join(root, name), "utf8")]);
+  for (const [name, text] of pages) {
+    const visible = strip(text.replace(/<!--[\s\S]*?-->/g, ""));
+    assert.doesNotMatch(visible, /メールアドレスだけ/, `${name} に「メールアドレスだけ」が残っている`);
+    for (const mention of visible.match(/会社名・お名前・[^。]*?申し込/g) ?? []) {
+      assert.match(mention, /業種/, `${name}: 「${mention}」に業種がない`);
+      assert.match(mention, /従業員数/, `${name}: 「${mention}」に従業員数がない`);
+    }
+  }
+  assert.match(strip(html), /会社名・お名前・メールアドレスを入れて業種と従業員数を選ぶだけで申し込めます。/);
 });

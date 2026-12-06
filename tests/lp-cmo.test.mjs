@@ -15,7 +15,7 @@ const css = Object.fromEntries(cssFiles.map((name) => [name, readFileSync(join(r
 
 // 区切りの順番（実物 → 仕組み → 機能 → 料金 → 事例・会社 → 質問 → 手順 → 締め）
 const EXPECTED_SECTIONS = [
-  "hero", "trust", "stats", "capacity", "screens", "problem", "compare", "movie", "workflow", "features",
+  "hero", "trust", "stats", "screens", "problem", "compare", "movie", "workflow", "features",
   "cta-band", "strengths", "benefits", "price", "cases", "company", "faq", "steps", "final-cta",
 ];
 // CTA 色（:root の --cta と --cta-deep の値。小文字で書く）。Liquid Glass Orange の焦がしオレンジのジェル（アプリの主ボタンと同じ色）

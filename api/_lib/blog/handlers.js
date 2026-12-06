@@ -13,10 +13,10 @@ const IMAGE_CACHE = "public, max-age=86400, s-maxage=86400, stale-while-revalida
 // LP 側の URL。HTML の中身を変えたら lastmod も更新する。
 // 構造化データ（WebPage）の dateModified・フッターの「最終更新」と同じ日にする（tests/blog.test.cjs が突き合わせる）
 const STATIC_URLS = [
-  { loc: `${SITE_ORIGIN}/`, file: "index.html", lastmod: "2026-12-05", changefreq: "weekly", priority: "1.0" },
+  { loc: `${SITE_ORIGIN}/`, file: "index.html", lastmod: "2026-12-06", changefreq: "weekly", priority: "1.0" },
   // 用途別ページ（nippo-app.html・shanai-sns.html）
-  { loc: `${SITE_ORIGIN}/nippo-app`, file: "nippo-app.html", lastmod: "2026-12-05", changefreq: "monthly", priority: "0.9" },
-  { loc: `${SITE_ORIGIN}/shanai-sns`, file: "shanai-sns.html", lastmod: "2026-12-05", changefreq: "monthly", priority: "0.9" },
+  { loc: `${SITE_ORIGIN}/nippo-app`, file: "nippo-app.html", lastmod: "2026-12-06", changefreq: "monthly", priority: "0.9" },
+  { loc: `${SITE_ORIGIN}/shanai-sns`, file: "shanai-sns.html", lastmod: "2026-12-06", changefreq: "monthly", priority: "0.9" },
 ];
 
 // 画像プロキシの id は Notion の API が返す形（小文字・ハイフンあり）にそろえる。記事・RSS・og:image もこの形で書いている

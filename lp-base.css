@@ -1,9 +1,9 @@
 /*
- * 共通スタイル（トップページ）— Liquid Glass Orange
- * アプリのテーマ「Liquid Glass Orange」（アプリのリポの src/app/globals.css の [data-theme="glassorange"]）に合わせる。
- * - 背景：夕焼けの光（オレンジ・アンバー・ローズ・ラベンダー）。画面に貼り付いて動かず、ページだけがその上を流れる（body::before）
- * - 面は3つ：光がそのまま見える「澄んだ面」・白くすける「すりガラスの面」（--frost）・濃い「夕暮れのガラス」（--dusk）
- * - カード・ボタン・チップは、すける白＋縁の光（--glass・--glass-sheen・--shadow-card）
+ * 共通スタイル（トップページ）— 白の下地＋Liquid Glass Orange の色
+ * 色の並びはアプリのテーマ「Liquid Glass Orange」（アプリのリポの src/app/globals.css の [data-theme="glassorange"]）に合わせる。
+ * - 背景：白（2026-12-06 オーナー指示「背景色は白ですっきり」。それまでの夕焼けの光の背景はやめた）
+ * - 面は3つ：白の「澄んだ面」・ごく淡い温かいグレーの「淡い面」（--frost）・濃い「夕暮れのガラス」（--dusk）
+ * - カード・チップは白＋髪の毛ほどの縁と淡い影（--glass・--shadow-card）
  * - CTA 色（--cta・焦がしオレンジのジェル）は問い合わせボタン（.btn-cta）と画面下の固定ボタン（.mobile-cta）だけに使う。
  *   ほかのオレンジは文字・線・小さな印だけにし、オレンジで塗った押せそうな形は CTA だけにする
  * - 角丸はカード 18px（--radius）とピル型 999px の2つ
@@ -12,7 +12,7 @@
 :root {
   /* ▼ 報告革命の色（docs/lp-plan.md の当てはめ表。アプリの glassorange と同じ色の並び） */
   /* 白い文字を載せる色は、白との比 4.5:1 以上にする（check-layout.js の contrast で確かめる） */
-  --brand: #9a3412; /* 小さい文字・アイコンのオレンジ（白との比 7.3:1。光のいちばん濃いところでも 5:1） */
+  --brand: #9a3412; /* 小さい文字・アイコンのオレンジ（白との比 7.3:1。淡い面の上でも 6.8:1） */
   --brand-deep: #7c2d12; /* ブランド色の濃い版（ホバー） */
   --brand-strong: #b93a0b; /* 白い文字を載せる小さな面（メーター・印）。CTA より一段暗い（白との比 5.7:1） */
   --brand-vivid: #ea580c; /* 飾りだけ（光・矢印・線）。文字には使わない */
@@ -25,7 +25,7 @@
   --cta: #c2410c; /* 押す場所だけの色（「無料ではじめる」）。アプリの主ボタンと同じ焦がしオレンジ。ほかで使わない（白との比 5.2:1） */
   --cta-deep: #a8360a; /* CTA のホバー */
   --cta-glow: rgb(234 88 12 / 0.55); /* CTA の光の影 */
-  /* 大きな文字だけに使う夕焼けのグラデーション（どちらの端も、光の上で 3:1 以上） */
+  /* 大きな文字だけに使う夕焼けのグラデーション（どちらの端も、白・淡い面の上で 4.3:1 以上） */
   --sunset-text: linear-gradient(100deg, #b93a0b 8%, #d22c2a 55%, #e11d48 96%);
   /* 夕暮れのガラス（もとのブランド色の帯：数字・動画・中間CTA・料金・フッター） */
   --dusk:
@@ -34,32 +34,29 @@
     radial-gradient(45% 70% at 100% 0%, rgb(245 158 11 / 0.26), transparent 60%),
     linear-gradient(160deg, #2b140a, #1f0e07 58%, #2a0f12);
   --dusk-text: #fbe3d3; /* 夕暮れの上の補足の文字（白との差を少しだけ。光のいちばん明るいところでも 6:1） */
-  /* すりガラスの面（もとの淡い色の帯） */
-  --frost: linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.3));
+  /* 淡い面（区切りの板）。白の下地との差はごくわずかにして、すっきり見せる */
+  --frost: #f8f6f3;
   /* ▲ ここまで */
 
   --ink: var(--navy);
   --ink-2: #4a3a30; /* 本文 */
-  --muted: #5f4f45; /* 注記（光のいちばん濃いところでも 5:1） */
-  --bg: #fff4ea; /* 下地（光の奥の色） */
-  --gray: rgb(255 255 255 / 0.4); /* 信頼の帯・タブの下地 */
-  --line: rgb(124 45 18 / 0.13);
+  --muted: #5f4f45; /* 注記（淡い面の上でも 7.2:1） */
+  --bg: #ffffff; /* 下地（白） */
+  --gray: #f8f6f3; /* 信頼の帯・タブの下地（--frost と同じ淡い面） */
+  --line: rgb(42 23 12 / 0.1);
   --radius: 18px;
-  /* ガラスの素材（アプリの glassorange と同じ作り） */
-  --glass: rgb(255 255 255 / 0.56);
-  --glass-strong: rgb(255 255 255 / 0.8);
-  --glass-sheen: linear-gradient(150deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.1) 42%, rgb(255 255 255 / 0) 68%, rgb(255 255 255 / 0.22));
-  --glass-edge: rgb(255 255 255 / 0.74);
+  /* カード・チップの素材。白の下地では白の面を、髪の毛ほどの縁と淡い影で浮かせる */
+  --glass: #ffffff;
+  --glass-strong: #ffffff;
+  --glass-sheen: none;
+  --glass-edge: rgb(42 23 12 / 0.08);
   --specular: inset 0 1px 0.5px rgb(255 255 255 / 0.95), inset 0 -1px 1px rgb(255 255 255 / 0.4);
   --shadow-card:
-    inset 0 1px 0 rgb(255 255 255 / 0.95),
-    inset 0 0 0 1px rgb(255 255 255 / 0.55),
-    inset 0 -14px 28px -22px rgb(255 255 255 / 0.95),
-    0 0 0 0.5px rgb(90 40 20 / 0.08),
-    0 18px 40px -22px rgb(124 45 18 / 0.42),
-    0 2px 6px -3px rgb(124 45 18 / 0.1);
-  --shadow-chip: var(--specular), 0 0 0 0.5px rgb(90 40 20 / 0.1), 0 6px 14px -8px rgb(124 45 18 / 0.35);
-  --shadow-float: 0 0 0 0.5px rgb(90 40 20 / 0.08), 0 30px 60px -28px rgb(124 45 18 / 0.5), 0 8px 20px -10px rgb(124 45 18 / 0.16);
+    0 0 0 1px rgb(42 23 12 / 0.07),
+    0 16px 36px -24px rgb(42 23 12 / 0.28),
+    0 2px 6px -3px rgb(42 23 12 / 0.06);
+  --shadow-chip: 0 0 0 1px rgb(42 23 12 / 0.09), 0 4px 10px -6px rgb(42 23 12 / 0.2);
+  --shadow-float: 0 0 0 1px rgb(42 23 12 / 0.07), 0 30px 60px -28px rgb(42 23 12 / 0.35), 0 8px 20px -10px rgb(42 23 12 / 0.12);
   --container: 1180px;
   --header-h: 68px;
   /* 文字は端末の書体だけ（Web フォントを読み込まない。今の LP と同じ） */
@@ -90,23 +87,6 @@ body {
   letter-spacing: 0.04em;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
-}
-
-/* 夕焼けの光（アプリの glassorange の背景を、文字が読める濃さまで淡くしたもの）。
-   画面に貼り付けて動かさない（background-attachment: fixed は iPhone の Safari で効かないので、固定の擬似要素にする） */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(60vmax 46vmax at 0% 0%, rgb(251 146 60 / 0.42), transparent 70%),
-    radial-gradient(52vmax 42vmax at 100% 6%, rgb(251 191 36 / 0.34), transparent 68%),
-    radial-gradient(58vmax 48vmax at 90% 100%, rgb(251 113 133 / 0.3), transparent 68%),
-    radial-gradient(48vmax 40vmax at 2% 100%, rgb(196 181 253 / 0.3), transparent 66%),
-    radial-gradient(36vmax 28vmax at 50% 48%, rgb(253 186 116 / 0.16), transparent 70%),
-    linear-gradient(160deg, #fff6ee, #ffeee4 55%, #fff0f1);
 }
 
 ::selection {
@@ -431,18 +411,18 @@ b {
   height: 100%;
   padding: 0 10px 0 16px;
   border-radius: 999px;
-  background-color: rgb(255 248 242 / 0.62);
+  background-color: rgb(255 255 255 / 0.72);
   background-image: linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.12));
   -webkit-backdrop-filter: blur(22px) saturate(1.9);
   backdrop-filter: blur(22px) saturate(1.9);
-  box-shadow: var(--specular), inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 0 0 0.5px rgb(90 40 20 / 0.1),
+  box-shadow: var(--specular), inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 0 0 1px rgb(42 23 12 / 0.08),
     0 10px 30px -18px rgb(124 45 18 / 0.4);
   transition: box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
 .site-header.is-scrolled .header-inner {
-  background-color: rgb(255 248 242 / 0.74);
-  box-shadow: var(--specular), inset 0 0 0 1px rgb(255 255 255 / 0.7), 0 0 0 0.5px rgb(90 40 20 / 0.12),
+  background-color: rgb(255 255 255 / 0.86);
+  box-shadow: var(--specular), inset 0 0 0 1px rgb(255 255 255 / 0.7), 0 0 0 1px rgb(42 23 12 / 0.1),
     0 16px 40px -18px rgb(124 45 18 / 0.5);
 }
 
@@ -598,7 +578,7 @@ b {
   display: grid;
   padding: 8px 20px 20px;
   border-radius: 26px;
-  background-color: rgb(255 248 242 / 0.86);
+  background-color: rgb(255 255 255 / 0.9);
   background-image: linear-gradient(160deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 45%);
   -webkit-backdrop-filter: blur(30px) saturate(1.9);
   backdrop-filter: blur(30px) saturate(1.9);
@@ -731,11 +711,11 @@ b {
   z-index: 60;
   padding: 7px;
   border-radius: 999px;
-  background-color: rgb(255 248 242 / 0.6);
+  background-color: rgb(255 255 255 / 0.78);
   background-image: linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.12));
   -webkit-backdrop-filter: blur(24px) saturate(1.9);
   backdrop-filter: blur(24px) saturate(1.9);
-  box-shadow: var(--specular), inset 0 0 0 1px rgb(255 255 255 / 0.65), 0 0 0 0.5px rgb(90 40 20 / 0.1),
+  box-shadow: var(--specular), inset 0 0 0 1px rgb(255 255 255 / 0.65), 0 0 0 1px rgb(42 23 12 / 0.08),
     0 18px 40px -16px rgb(124 45 18 / 0.5);
   transform: translateY(calc(100% + 24px + env(safe-area-inset-bottom)));
   /* 隠れている間は visibility: hidden にして、見えないボタンに Tab で移らないようにする（全体のスクリーンショットにも写らない）。
@@ -812,7 +792,7 @@ b {
   .header-inner,
   .mobile-menu,
   .mobile-cta {
-    background-color: rgb(255 250 246 / 0.97);
+    background-color: rgb(255 255 255 / 0.97);
   }
 }
 
@@ -820,6 +800,6 @@ b {
   .header-inner,
   .mobile-menu,
   .mobile-cta {
-    background-color: rgb(255 250 246 / 0.96);
+    background-color: rgb(255 255 255 / 0.96);
   }
 }

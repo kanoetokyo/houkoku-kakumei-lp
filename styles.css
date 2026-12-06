@@ -19,7 +19,11 @@
   --radius: 20px;
   --shadow-soft: 0 18px 50px -30px rgb(80 40 10 / 0.35);
   --shadow-card: 0 2px 0 rgb(80 40 10 / 0.03), 0 18px 40px -28px rgb(80 40 10 / 0.4);
-  --container: 1140px;
+  /* 中身の幅。PC では画面の幅に合わせて横いっぱいに広げ、左右の余白（--gutter）は画面の幅の5%にする
+     （2026-12-06 オーナー指示「画面の大きさに合わせて横いっぱいに」。トップページの lp-base.css と同じ決まり。
+     それまでは 1140px で真ん中に置いていた）。とても広い画面（2000px を超える）だけ、真ん中に置く */
+  --container: 2000px;
+  --gutter: 20px;
   --header-h: 64px;
 }
 
@@ -153,7 +157,7 @@ b {
   width: 100%;
   max-width: var(--container);
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 var(--gutter);
 }
 
 .pc-only {
@@ -3898,4 +3902,120 @@ b {
 .footer-legal a {
   color: #fff;
   text-decoration: underline;
+}
+
+/* PC：左右の余白を画面の幅に合わせる（1280px で 64px・1920px で 96px）。
+   幅を決めている .container（質問・最後のCTA）は、余白が増えた分だけ広げて中身の幅を今までどおりにする */
+@media (min-width: 1024px) {
+  :root {
+    --gutter: clamp(32px, 5vw, 96px);
+  }
+  .faq-inner {
+    max-width: calc(820px + var(--gutter) * 2);
+  }
+  .final-inner {
+    max-width: calc(940px + var(--gutter) * 2);
+  }
+}
+
+/* 大きい画面（1280px 以上）：中身を横いっぱいに広げたので、ファーストビューの文字・画面と見出し、
+   真ん中に置く板の幅も画面の幅に合わせて大きくする（1280px で今までと同じ大きさ、1920px で約1.3倍。間延びして見えないように）。
+   トップページ（lp.css の末尾）と同じ考え方 */
+@media (min-width: 1280px) {
+  .hero-grid {
+    gap: clamp(48px, 6vw, 140px);
+  }
+  .hero-title {
+    /* 2行（1行 約8.7字分）のまま、左の列に収まる大きさ */
+    font-size: clamp(64px, 4.6vw, 96px);
+  }
+  .hero-lead {
+    font-size: clamp(18px, 1.25vw, 22px);
+  }
+  .hero-badges li {
+    font-size: clamp(13px, 0.95vw, 16px);
+  }
+  .phone-hero {
+    --pw: clamp(336px, 21vw, 400px);
+  }
+  .section h2,
+  .final-cta h2 {
+    font-size: clamp(42px, 3vw, 56px);
+  }
+  .section-head {
+    max-width: clamp(760px, 56vw, 1080px);
+  }
+  .section-lead,
+  .feature-text > p,
+  .final-copy > p {
+    font-size: clamp(16px, 1.1vw, 19px);
+  }
+  .feature {
+    gap: clamp(64px, 7vw, 160px);
+  }
+  .feature h3 {
+    font-size: clamp(34px, 2.4vw, 44px);
+  }
+  .feature-visual .phone {
+    --pw: clamp(290px, 19vw, 360px);
+  }
+  .feature-visual.phone-pair .phone:first-child {
+    --pw: clamp(280px, 18vw, 340px);
+  }
+  .phone-pair .phone-back {
+    --pw: clamp(224px, 14.5vw, 272px);
+  }
+  /* 導入実績の帯：数字と注記を左右の端へ離さず、真ん中に寄せて並べる */
+  .proof-inner {
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    column-gap: clamp(40px, 5vw, 96px);
+  }
+  .proof-stats {
+    width: clamp(520px, 36vw, 760px);
+    max-width: none;
+    gap: clamp(8px, 1.5vw, 32px);
+  }
+  .proof-stats dt,
+  .proof-note {
+    font-size: clamp(12px, 0.8vw, 14px);
+  }
+  .proof-stats dd {
+    font-size: clamp(14px, 1vw, 17px);
+  }
+  .proof-stats dd b {
+    font-size: clamp(40px, 2.8vw, 52px);
+  }
+  .insight,
+  .concept-head,
+  .concept-text {
+    max-width: clamp(880px, 62vw, 1200px);
+  }
+  .insight-main {
+    font-size: clamp(32px, 2.2vw, 40px);
+  }
+  .move-list,
+  .benefit-grid,
+  .reading-list {
+    max-width: clamp(980px, 70vw, 1360px);
+  }
+  .step-list {
+    max-width: clamp(1100px, 70vw, 1360px);
+    margin-right: auto;
+    margin-left: auto;
+  }
+  .scale,
+  .scale-axis {
+    max-width: clamp(1000px, 72vw, 1400px);
+  }
+  .price-card {
+    max-width: clamp(760px, 54vw, 1040px);
+  }
+  .faq-inner {
+    max-width: calc(clamp(820px, 60vw, 1160px) + var(--gutter) * 2);
+  }
+  .final-inner {
+    max-width: calc(clamp(940px, 68vw, 1320px) + var(--gutter) * 2);
+  }
 }

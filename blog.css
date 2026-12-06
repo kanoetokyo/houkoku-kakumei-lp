@@ -730,3 +730,41 @@
     transform: none;
   }
 }
+
+/* PC：中身を横いっぱいに広げた（styles.css の --container・--gutter）ので、幅を決めている .container は
+   余白が増えた分だけ広げ、記事の本文の幅を今までどおり（約45字）にする */
+@media (min-width: 1024px) {
+  .post-container {
+    max-width: calc(760px + var(--gutter) * 2);
+  }
+  .blog-cta-wrap {
+    max-width: calc(840px + var(--gutter) * 2);
+  }
+}
+
+/* 大きい画面（1280px 以上）：見出しと記事の文字を少し大きくし、本文の幅も合わせて広げる（1行の字数は変えない）。
+   記事の一覧は 1600px から4列にする */
+@media (min-width: 1280px) {
+  .blog-hero h1 {
+    font-size: clamp(44px, 3vw, 56px);
+  }
+  .post-container {
+    max-width: calc(clamp(760px, 46vw, 880px) + var(--gutter) * 2);
+  }
+  .post-header h1 {
+    font-size: clamp(36px, 2.5vw, 44px);
+  }
+  .post-body {
+    font-size: clamp(17px, 1.2vw, 19px);
+  }
+  .blog-cta-wrap {
+    max-width: calc(clamp(840px, 58vw, 1120px) + var(--gutter) * 2);
+  }
+}
+
+@media (min-width: 1600px) {
+  .blog-list .post-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px;
+  }
+}

@@ -44,3 +44,10 @@
   max-width: 760px;
   margin: 0 auto;
 }
+
+/* 大きい画面（1280px 以上）では、ほかの板と同じく画面の幅に合わせて広げる（styles.css の末尾） */
+@media (min-width: 1280px) {
+  .usecase .worry-list {
+    max-width: clamp(760px, 54vw, 1040px);
+  }
+}

@@ -185,7 +185,7 @@ function layout({ title, description, canonical, robots = "index, follow, max-im
     <title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeHtml(description)}" />
     <meta name="robots" content="${robots}" />
-    <meta name="theme-color" content="#f15a19" />
+    <meta name="theme-color" content="#ffffff" />
     ${canonical ? `<link rel="canonical" href="${escapeHtml(canonical)}" />` : ""}
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />

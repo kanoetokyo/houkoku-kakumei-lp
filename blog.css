@@ -1,4 +1,5 @@
-/* ブログ（/blog, /blog/:slug）専用。色・ボタン・ヘッダー・フッターは styles.css を使う。 */
+/* ブログ（/blog, /blog/:slug）専用。色・ボタン・ヘッダー・フッターは styles.css を使う。
+   配色はトップページと同じ（背景は白、押す場所だけ焦がしオレンジ。styles.css の :root）。 */
 
 .blog-main {
   padding-bottom: 72px;
@@ -50,9 +51,7 @@
 /* 一覧 */
 .blog-hero {
   padding: 28px 0 32px;
-  background:
-    radial-gradient(60% 120% at 100% 0%, var(--brand-soft), transparent 70%),
-    var(--bg);
+  background: var(--bg);
 }
 
 .blog-hero h1 {
@@ -377,7 +376,7 @@
 .post-body h2 {
   margin-top: 2.6em;
   padding: 0.2em 0 0.2em 0.8em;
-  border-left: 5px solid var(--brand);
+  border-left: 5px solid var(--brand-vivid);
   font-size: clamp(21px, 5.2vw, 26px);
   font-weight: 900;
   line-height: 1.5;
@@ -616,20 +615,19 @@
   margin-top: 32px;
 }
 
-/* 記事末尾の問い合わせ */
+/* 記事末尾の問い合わせ：白のカードに、トップの料金の「おすすめ」と同じ縁取り */
 .post-cta {
   margin-top: 56px;
   padding: 28px 18px;
   border-radius: var(--radius-lg);
-  background:
-    radial-gradient(80% 120% at 100% 0%, rgb(241 90 25 / 0.35), transparent 60%),
-    var(--dark);
-  color: #fff;
+  background: var(--surface);
+  color: var(--ink);
   text-align: center;
+  box-shadow: var(--shadow-featured);
 }
 
 .post-cta-kicker {
-  color: #ffb08a;
+  color: var(--brand-text);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -647,7 +645,7 @@
 .post-cta-text {
   max-width: 34em;
   margin: 12px auto 0;
-  color: rgb(255 255 255 / 0.82);
+  color: var(--ink-2);
   font-size: 15px;
 }
 
@@ -666,13 +664,13 @@
 }
 
 .post-cta-link {
-  color: rgb(255 255 255 / 0.85);
+  color: var(--brand-text);
   font-size: 14px;
   text-underline-offset: 3px;
 }
 
 .post-cta-link:hover {
-  color: #fff;
+  color: var(--brand-deep);
 }
 
 .blog-cta-wrap {

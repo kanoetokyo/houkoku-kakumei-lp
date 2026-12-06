@@ -524,14 +524,14 @@
   min-width: 0;
 }
 
-/* 画面の後ろの光（夕焼けの光だまり） */
+/* 画面の後ろの光（夕焼けの光だまり。白の下地では淡くして、画面のまわりにだけ色を残す） */
 .hero-visual::before {
   content: "";
   position: absolute;
   inset: 4% -8% 16%;
   z-index: -1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(249 115 22 / 0.38), rgb(225 29 72 / 0.16) 62%, transparent);
+  background: radial-gradient(closest-side, rgb(249 115 22 / 0.16), rgb(225 29 72 / 0.06) 62%, transparent);
   filter: blur(18px);
   pointer-events: none;
 }
@@ -563,7 +563,7 @@
 .trust {
   padding: 26px 0 22px;
   background-color: var(--gray);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.75), inset 0 -1px 0 rgb(255 255 255 / 0.75);
+  box-shadow: inset 0 1px 0 var(--line), inset 0 -1px 0 var(--line);
 }
 
 .proof-lead {
@@ -772,9 +772,9 @@
   line-height: 1.3;
 }
 
-/* ---------- すりガラスの板（もとの淡い色の区切り） ----------
-   夕暮れのガラスの板と同じく、画面の端から少し離して浮かべ、角を丸める。
-   上の縁に白い光の線、縁どりに薄い白、下にごく淡いオレンジの影 */
+/* ---------- 淡い面の板（白の下地の上の区切り） ----------
+   夕暮れのガラスの板と同じく、画面の端から少し離して置き、角を丸める。
+   影は付けず、ごく淡い温かいグレーの面だけで区切る（白の下地ですっきり見せる） */
 .capacity,
 .problem,
 .workflow,
@@ -784,10 +784,6 @@
   margin: 10px 8px;
   border-radius: 28px;
   background: var(--frost);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.85),
-    inset 0 0 0 1px rgb(255 255 255 / 0.5),
-    0 36px 70px -48px rgb(124 45 18 / 0.32);
 }
 
 @media (min-width: 768px) {
@@ -2676,7 +2672,7 @@
   width: min(900px, 120%);
   aspect-ratio: 2 / 1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(249 115 22 / 0.24), rgb(225 29 72 / 0.1) 60%, transparent);
+  background: radial-gradient(closest-side, rgb(249 115 22 / 0.1), rgb(225 29 72 / 0.04) 60%, transparent);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -3784,7 +3780,7 @@
     display: block;
     padding: 10px 6px;
     border-radius: 999px;
-    background-color: rgb(255 248 242 / 0.5);
+    background-color: rgb(255 255 255 / 0.8);
     -webkit-backdrop-filter: blur(16px) saturate(1.6);
     backdrop-filter: blur(16px) saturate(1.6);
     box-shadow: var(--specular), inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 10px 30px -18px rgb(124 45 18 / 0.45);

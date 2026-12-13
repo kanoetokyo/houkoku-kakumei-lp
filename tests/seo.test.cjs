@@ -108,3 +108,23 @@ test("サイトマップの画像はページ内にあり、動画1本の情報�
     }
   }
 });
+
+test("カノエの導入事例は通常日報の原文・音声入力の項目・返信例を区別し、初期HTMLに出典を置く", () => {
+  const { html, graph, loc } = pages.get("/kanoe-case");
+  const story = graph.find((n) => n["@type"] === "Article");
+  assert.equal(story.mainEntityOfPage["@id"], loc + "#webpage");
+  assert.equal(story.headline, html.match(/<h1>(.+)<\/h1>/)[1].replace("<br />", ""));
+  assert.equal(story.author.name, "株式会社カノエ");
+  for (const content of [html.match(/<article>([\s\S]*?)<\/article>/)[1], pages.get("/").html.match(/<article class="company-card case-story reveal">([\s\S]*?)<\/article>/)[1]]) {
+    assert.match(content, /グループLINEに流すべきか、?迷うことがなくなりました/);
+    assert.match(content, /パートさんから(日報で)?届きます/);
+  }
+  assert.equal(story.citation.length, 4);
+  for (const url of story.citation) assert.ok(html.includes('href="' + url.replaceAll("&", "&amp;") + '"'));
+  assert.equal(html.match(/<pre id="report-text">([\s\S]*?)<\/pre>/)[1],
+    "お疲れ様でした💪\n本日も無事に業務完了しました📓\n退勤します❤️");
+  assert.match(html, /Typeless[\s\S]*作業の内容[\s\S]*気づいたこと[\s\S]*改善したいこと[\s\S]*その日の気分/);
+  assert.match(html, /返信画面の例です。人名や投稿は架空/);
+  assert.match(html, /href="https:\/\/app.hokokukakumei.com\/signup" data-cta="case"/);
+  assert.doesNotMatch(html, /作業時間を.{0,6}短縮|連絡漏れ.{0,6}(減|ゼロ)|全件返信/);
+});

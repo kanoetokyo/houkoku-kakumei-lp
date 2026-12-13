@@ -1,5 +1,5 @@
 // トップページ（index.html）が CMO AI 型（スキル cmo-style-lp の雛形）から崩れていないかを確かめるテスト
-// 区切りを足し引きしたら EXPECTED_SECTIONS を、CTA 色を変えたら CTA_COLORS を、事例を実例に替えたら CASES_ARE_PLACEHOLDER を直す
+// 区切りを足し引きしたら EXPECTED_SECTIONS を、CTA 色を変えたら CTA_COLORS を を直す
 // トップページだけが lp-base.css・lp.css を使う（用途別ページとブログは styles.css のまま）
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -22,8 +22,6 @@ const EXPECTED_SECTIONS = [
 const CTA_COLORS = ["#c2410c", "#a8360a"];
 // CTA 色を使ってよいセレクタ（この文字列で始まる）
 const CTA_ALLOWED = [":root", ".btn-cta", ".mobile-cta"];
-// 事例がまだ仮の活用例なら true
-const CASES_ARE_PLACEHOLDER = true;
 
 test("区切りの順番が決めた通り", () => {
   const order = [...html.matchAll(/<section\b[^>]*\bdata-section="([^"]+)"/g)].map((m) => m[1]);
@@ -71,15 +69,11 @@ test("CTA は data-cta 付きで5か所以上、同じ URL", () => {
   assert.equal(urls.size, 1, `CTA の行き先が ${[...urls].join(" / ")}`);
 });
 
-test("事例が仮なら「活用例」と「準備中」の印がある", () => {
-  const cases = (html.match(/<section\b[^>]*data-section="cases"[\s\S]*?<\/section>/) || [""])[0];
-  if (CASES_ARE_PLACEHOLDER) {
-    assert.match(cases, /data-placeholder/);
-    assert.match(cases, /活用例/);
-    assert.match(cases, /準備中/);
-  } else {
-    assert.doesNotMatch(cases, /data-placeholder|placeholder-tag/);
-  }
+test("カノエの実例を最初に案内し、架空の業種別の例とは分ける", () => {
+  const cases = html.match(/<section\b[^>]*data-section="cases"[\s\S]*?<\/section>/)[0];
+  assert.doesNotMatch(cases, /準備中|data-placeholder/);
+  assert.match(cases, /株式会社カノエの導入事例[\s\S]+href="\/kanoe-case"[\s\S]+業種別の活用例[\s\S]+架空のデータ/);
+  assert.equal(cases.match(/>活用例<\/p>/g).length, 3);
 });
 
 test("画像に alt・width・height がある", () => {

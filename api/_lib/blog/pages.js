@@ -127,6 +127,7 @@ function footer() {
           <a href="/nippo-app">日報アプリとして</a>
           <a href="/shanai-sns">社内SNSとして</a>
           <a href="/movie">使い方動画</a>
+          <a href="/kanoe-case">カノエの導入事例</a>
           <a href="/blog">ブログ</a>
           <a href="https://app.hokokukakumei.com/legal/terms" target="_blank" rel="noopener">利用規約</a>
           <a href="https://app.hokokukakumei.com/legal/privacy" target="_blank" rel="noopener">プライバシーポリシー</a>
@@ -353,6 +354,7 @@ function authorBox(post) {
             <div>
               <p class="post-author-label" id="post-author-title">この記事を書いた人</p>
               <p class="post-author-name"><b>${escapeHtml(post.authorName)}</b>${note}</p>
+              <p class="post-author-link"><a href="/kanoe-case">カノエの現場で日報をどう使っているか</a></p>
               <p class="post-author-link"><a href="/#company">報告革命を作っている会社について</a></p>
             </div>
           </aside>`;

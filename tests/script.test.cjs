@@ -10,7 +10,7 @@ const root = path.join(__dirname, "..");
 const script = fs.readFileSync(path.join(root, "script.js"), "utf8");
 const SIGNUP_URL = "https://app.hokokukakumei.com/signup";
 
-function setup({ observer, productLinks = [], search = "", sessionStorage, va, gtag, fbq, signupPlaces = ["hero", "sticky"], linePlaces = ["hero", "final"] } = {}) {
+function setup({ observer, report, clipboard, productLinks = [], search = "", sessionStorage, va, gtag, fbq, signupPlaces = ["hero", "sticky"], linePlaces = ["hero", "final"] } = {}) {
   const reveals = [new FakeElement(), new FakeElement()];
   const signupLinks = signupPlaces.map((place) => new FakeElement({ "data-cta": place }));
   const lineLinks = linePlaces.map((place) => new FakeElement({ "data-line-cta": place }));
@@ -26,6 +26,11 @@ function setup({ observer, productLinks = [], search = "", sessionStorage, va, g
     "[data-hero-cta]": new FakeElement(),
     "[data-final-cta]": new FakeElement(),
   };
+  if (report) {
+    nodes["[data-copy-report]"] = report.button;
+    nodes["#report-text"] = report.sample;
+    nodes["#template [role=status]"] = report.status;
+  }
   const timers = new Map();
   let timerId = 0;
   const observers = [];
@@ -50,14 +55,14 @@ function setup({ observer, productLinks = [], search = "", sessionStorage, va, g
     querySelectorAll: (selector) =>
       ({
         ".reveal": reveals,
-        "article.post .post-body a, article.post .post-cta-link": productLinks,
+        "article.post .post-body a, article.post .post-cta-link, article.post .post-author-link a": productLinks,
         "[data-cta]": signupLinks,
         "[data-line-cta]": lineLinks,
         ".faq-list details": faqs,
         "main > section[id]": sections,
       })[selector] || [],
   };
-  vm.runInNewContext(script, { window, document, IntersectionObserver: window.IntersectionObserver, URLSearchParams });
+  vm.runInNewContext(script, { window, document, navigator: { clipboard }, IntersectionObserver: window.IntersectionObserver, URLSearchParams });
   const runTimers = () => {
     const pending = [...timers.values()];
     timers.clear();
@@ -248,14 +253,34 @@ test("CSS：スクロール表示の印（.is-in）を、ほかの部品の色�
 
 test("ブログから製品紹介へのクリックと申込クリックは別集計。クエリや外部URLは送らない", () => {
   const { events, gtag } = recorder();
-  const productLinks = ["/", "/nippo-app#comment-example", "/movie?t=59", "/blog/nippo-comment", "https://example.org/movie"].map((href) => {
+  const productLinks = ["/", "/nippo-app#comment-example", "/movie?t=59", "/kanoe-case#template", "/blog/nippo-comment", "https://example.org/movie"].map((href) => {
     const link = new FakeElement();
     const url = new URL(href, "https://hokokukakumei.com/");
     return Object.assign(link, { origin: url.origin, pathname: url.pathname, href: url.href });
   });
   setup({ productLinks, gtag });
   productLinks.forEach((link) => link.fire("click"));
-  assert.deepEqual(events, ["/", "/nippo-app", "/movie"].map((path) => [
+  assert.deepEqual(events, ["/", "/nippo-app", "/movie", "/kanoe-case"].map((path) => [
     "event", "blog_product_click", { link_url: "https://hokokukakumei.com" + path },
   ]));
+});
+
+test("日報は操作したときだけ改行を含めてコピーし、拒否時は手動選択を案内する", async () => {
+  const report = {
+    button: new FakeElement(), sample: new FakeElement({ text: "1行目\n2行目💪" }), status: new FakeElement(),
+  };
+  report.button.hidden = true;
+  setup({ report });
+  assert.equal(report.button.hidden, true);
+  const copied = [];
+  const clipboard = { writeText: async (text) => { copied.push(text); } };
+  setup({ report, clipboard });
+  assert.equal(report.button.hidden, false);
+  assert.deepEqual(copied, []);
+  await report.button.listeners.click[0]();
+  assert.deepEqual(copied, [report.sample.textContent]);
+  assert.equal(report.status.textContent, "コピーしました");
+  clipboard.writeText = async () => { throw new Error("NotAllowedError"); };
+  await report.button.listeners.click[0]();
+  assert.match(report.status.textContent, /選択してコピー/);
 });

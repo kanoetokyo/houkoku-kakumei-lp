@@ -1818,8 +1818,31 @@
 
 /* ---------- 14. 事例（すりガラス） ---------- */
 
-/* 仮の活用例の印（実例に差し替えたら外す） */
-.placeholder-tag {
+.proof-story,
+.case-examples-title {
+  text-align: center;
+}
+
+.case-story {
+  align-items: center;
+}
+
+.case-story h3,
+.case-examples-title {
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.5;
+}
+
+.case-story p:not(:first-child) {
+  margin-top: 10px;
+  color: var(--ink-2);
+}
+
+.case-examples-title {
+  margin-top: 56px;
+}
+
+.example-tag {
   display: inline-block;
   margin-bottom: 10px;
   padding: 1px 10px;
@@ -1885,7 +1908,7 @@
 }
 
 .cases-note {
-  margin-top: 24px;
+  margin: 8px 0 24px;
   color: var(--muted);
   font-size: 13px;
   text-align: center;

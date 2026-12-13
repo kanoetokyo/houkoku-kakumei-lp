@@ -788,7 +788,7 @@
     ["workflow", "仕組み", ["movie", "workflow"]],
     ["features", "機能", ["features", "cta-band", "strengths", "benefits"]],
     ["price", "料金", ["price"]],
-    ["cases", "活用例", ["cases", "company"]],
+    ["cases", "導入事例", ["cases", "company"]],
     ["faq", "質問・はじめ方", ["faq", "steps", "final-cta"]],
   ];
   const hero = document.querySelector(".hero");

@@ -128,3 +128,19 @@ test("カノエの導入事例は通常日報の原文・音声入力の項目�
   assert.match(html, /href="https:\/\/app.hokokukakumei.com\/signup" data-cta="case"/);
   assert.doesNotMatch(html, /作業時間を.{0,6}短縮|連絡漏れ.{0,6}(減|ゼロ)|全件返信/);
 });
+
+test("日報から生まれた改善3件にトップから直接移動でき、社内投稿へのリンクや添付は公開しない", () => {
+  const { html, graph } = pages.get("/kanoe-case");
+  assert.match(pages.get("/").html, /href="\/kanoe-case#improvements"/);
+  const section = html.match(/<section id="improvements"[^>]*>([\s\S]*?)<\/section>/)[1];
+  const examples = [...section.matchAll(/<li>([\s\S]+?)<\/li>/g)].map((item) => item[1]);
+  assert.equal(examples.length, 3);
+  assert.match(examples[0], /日報（通常）[\s\S]*日報（読んでほしい）/);
+  assert.match(examples[1], /予約フォームに駐車スペースの記入欄/);
+  assert.match(examples[2], /予約システム[\s\S]*メニュー名やカテゴリ名/);
+  assert.doesNotMatch(section, /https?:|<img|<video|<blockquote|@|[a-f0-9]{8}-[a-f0-9]{4}-/i);
+  assert.match(section, /要約しました/);
+  const article = graph.find((n) => n["@type"] === "Article");
+  assert.equal(article.description, graph.find((n) => n["@type"] === "WebPage").description);
+  assert.match(article.description, /3つの業務改善/);
+});

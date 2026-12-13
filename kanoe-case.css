@@ -98,6 +98,34 @@
   background: var(--pale);
 }
 
+.improvement-list {
+  margin: 28px 0;
+  padding: 0;
+  list-style: decimal-leading-zero;
+}
+
+.improvement-list li {
+  margin-left: 2.4em;
+  padding-left: 0.25em;
+}
+
+.improvement-list li + li {
+  margin-top: 32px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.improvement-list li::marker {
+  color: var(--brand);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.improvement-list h3 {
+  margin: 0;
+  font-size: clamp(18px, 1.6vw, 22px);
+}
+
 .voice-items {
   display: grid;
   gap: 10px 40px;

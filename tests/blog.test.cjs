@@ -414,7 +414,7 @@ test("下書き・存在しない記事は404、Notionのキーがなければ�
   assert.equal(article.statusCode, 404);
 });
 
-test("Notionが読めないとき、記事は503・一覧は読み込めない旨を出す", async () => {
+test("Notionの障害時、直前の正常値がない記事・一覧・サイトマップ・RSSは503で再試行を促す", async () => {
   const client = fakeClient({ pages: samplePages(), failQuery: true });
   const handlers = createHandlers(() => createBlogStore({ client, now: () => NOW }));
   const article = fakeRes();
@@ -422,8 +422,17 @@ test("Notionが読めないとき、記事は503・一覧は読み込めない�
   assert.equal(article.statusCode, 503);
   const list = fakeRes();
   await handlers.list({ url: "/blog", query: {} }, list);
-  assert.equal(list.statusCode, 200);
   assert.match(list.body, /記事を読み込めませんでした/);
+  const sitemap = fakeRes();
+  const rss = fakeRes();
+  await handlers.sitemap({ url: "/sitemap.xml" }, sitemap);
+  await handlers.feed({ url: "/blog/feed.xml" }, rss);
+  for (const res of [article, list, sitemap, rss]) {
+    assert.equal(res.statusCode, 503);
+    assert.equal(res.headers["cache-control"], "no-store");
+    assert.equal(res.headers["retry-after"], "300");
+    assert.doesNotMatch(res.body, /<urlset|<rss/);
+  }
 });
 
 test("サイトマップとRSSに公開中の記事が入り、キーがなくてもLPのURLは返す", async () => {
@@ -523,7 +532,7 @@ test("Vercelの設定：ブログとサイトマップを関数へ流し、静�
 
 test("最終更新の日付：サイトマップの lastmod・構造化データの dateModified・フッターの「最終更新」が同じ日", () => {
   const pages = STATIC_URLS.filter((url) => url.file);
-  assert.deepEqual(pages.map((url) => url.file), ["index.html", "nippo-app.html", "shanai-sns.html"]);
+  assert.deepEqual(pages.map((url) => url.file), ["index.html", "nippo-app.html", "shanai-sns.html", "movie.html"]);
   for (const url of pages) {
     const html = fs.readFileSync(path.join(root, url.file), "utf8");
     const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];
@@ -771,4 +780,50 @@ test("本文のリンク：申し込みと公式LINEには計測の目印（blog
   assert.match(html, /<a href="https:\/\/lin.ee\/RuumZrp" target="_blank" rel="noopener" data-line-cta="blog-body">公式LINE<\/a>/);
   assert.match(html, /<a href="https:\/\/app.hokokukakumei.com.example.com\/signup" target="_blank" rel="noopener">にせもの<\/a>/);
   assert.match(html, /<a href="\/blog\/x">記事<\/a>/);
+});
+
+test("公開前に書き終えた予約記事は、記事・サイトマップ・RSSとも公開日から始まる", async () => {
+  const publishedAt = "2026-11-01T09:00:00+09:00";
+  const scheduled = page({ id: "s", slug: "new", title: "予約記事", status: "scheduled", publishedAt });
+  const { store } = makeStore({ pages: [scheduled] });
+  const handlers = createHandlers(() => store);
+  const res = fakeRes();
+  await handlers.article({ url: "/blog/new" }, res);
+  assert.ok(res.body.includes(`"dateModified":"${publishedAt}"`));
+  await handlers.sitemap({}, res);
+  assert.equal(res.body.match(/<lastmod>2026-11-01<\/lastmod>/g).length, 2);
+  await handlers.feed({}, res);
+  assert.match(res.body, /<lastBuildDate>Sun, 01 Nov 2026 00:00:00 GMT<\/lastBuildDate>/);
+  scheduled.last_edited_time = "2026-11-01T02:00:00Z";
+  assert.equal(pageToPost(scheduled, NOW).updatedAt, scheduled.last_edited_time);
+});
+
+test("サイトマップとRSSは本文を取得せず、個別記事は本文と表示する関連記事3件だけ読む", async () => {
+  const pages = Array.from({ length: 31 }, (_, i) => page({ id: String(i), slug: `item-${i}`, title: `記事${i}` }));
+  const { store, client } = makeStore({ pages });
+  const handlers = createHandlers(() => store);
+  const res = fakeRes();
+  await handlers.sitemap({}, res);
+  await handlers.feed({}, res);
+  assert.equal(client.calls.children, 0);
+  await handlers.article({ url: "/blog/item-30" }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(client.calls.children, 4);
+  await handlers.article({ url: "/blog/item-30" }, res);
+  assert.equal(client.calls.children, 4);
+});
+
+test("テーマの近い記事を先に出し、例文・動画へ直接案内する。予約中の記事は混ぜない", async () => {
+  const slugs = ["other", "nippo-comment", "tenpo-nippo-template", "line-group-shigoto-rule", "hikitsugi", "nippo-kakikata"];
+  const pages = slugs.map((slug) => page({ id: slug, slug, title: slug, cats: ["report"],
+    ...(slug === "nippo-kakikata" ? { status: "scheduled", publishedAt: "2026-12-15" } : {}) }));
+  for (const [slug, url] of [["nippo-comment", "/nippo-app#comment-example"], ["line-group-shigoto-rule", "/shanai-sns#notice-example"], ["hikitsugi", "/movie?t=59"]]) {
+    const html = await renderArticle(pages, {}, slug);
+    assert.ok(html.includes(`class="post-cta-link" href="${url}"`));
+    const related = html.slice(html.indexOf('<section class="related"'));
+    const links = [...related.matchAll(/href="\/blog\/([^"]+)"/g)].map((m) => m[1]);
+    assert.equal(new Set(links).size, 3);
+    assert.ok(!links.includes("nippo-kakikata") && !links.includes(slug));
+    if (slug === "nippo-comment") assert.equal(links[0], "tenpo-nippo-template");
+  }
 });

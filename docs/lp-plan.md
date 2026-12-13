@@ -142,3 +142,18 @@
 ### テスト
 
 `tests/lp-motion.test.cjs`：animation が動きを減らす設定の外に無いこと・スクロール連動が `@supports` の中にあること、ファーストビューの opacity を動かさないこと、見比べる見本（JS なしで両方読める・まだの2人がファーストビューの画面と同じ・押した方の aria-pressed と inert・GA4 は切り替えたときだけ）、IntersectionObserver が無いときに隠さない・目次を作らないこと、「次はこれ」・機能の札・「次は◯◯を見る」の行き先、タブへのページ内リンク（修飾キーでは開かない・GA4 に数えない）、ファーストビューと CTA の動きが合成できるプロパティだけなこと、CTA の光のキーフレームの名前の分離、印刷（`@media screen`）、`.finished` の無いブラウザ。
+
+## 8. 検索から申し込みまでの点検（2026-12-13 JST）
+
+| 読者の目的 | 案内する場所 | 確認する操作 |
+|---|---|---|
+| グループLINEから業務連絡を移す | `/` の比較・機能・移行手順 | 掲示板での確認とタスクの完了を見比べる |
+| 日報に何と返信すればよいか知る | `/blog/nippo-comment` → `/nippo-app#comment-example` | 写真つきの日報と店長の返信例を読む |
+| シフトの違うスタッフに連絡する | `/blog/line-group-shigoto-rule` → `/shanai-sns#notice-example` | 全員への周知と担当者への依頼の例を読む |
+| 実際の画面を確認する | `/movie` | 目次の7章から再生する。共有URLは `?t=秒数`、正規URLは `/movie` |
+
+- [Search Consoleの公開サイト集計](https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Ahokokukakumei.com&num_of_days=28&page=*https%3A%2F%2Fhokokukakumei.com%2F&metrics=CLICKS%2CIMPRESSIONS%2CPOSITION&breakdown=page)はアプリを除く。改修前の11月14日〜12月11日と、改修後の12月14日〜2027年1月10日を比較する。ページ別に検索語・表示回数・クリック数・CTR・平均掲載順位を確認し、年末年始の季節記事と製品名検索を分ける。
+- GA4は自然検索で始まったセッションに絞り、記事から製品説明への `blog_product_click`、動画の `video_play`・`video_complete`、無料申し込みへの `signup_click` を確認する。記事内の製品リンクは `link_url` にパスまでを送り、記事はイベント発生ページで区別する。申込ボタンの押下を会社作成完了として扱わない。
+- 検索で表示されても押されない記事は、上位クエリと冒頭の回答・例文を照合する。記事が読まれても製品へ進まない場合は、`api/_lib/blog/pages.js` の `TOPICS` で用途とリンク先を見直す。新規記事を増やす前に、現場で実際に使ったひな形や、公開許可を得た導入前後の比較を追加する。
+- 動画差し替え時は `index.html` と `movie.html` の動画・ポスター・公開日時、`Clip` と目次の秒数、`movie.js` の動画ID、`api/_lib/blog/handlers.js` の動画サイトマップ、`llms.txt` を合わせる。`npm test` の後に [サイトマップ](https://hokokukakumei.com/sitemap.xml) と動画URLの直接再生を確認する。動画の検出とインデックス登録は別々に確認する。
+- 参考にしたGoogleの公式資料は[動画SEO](https://developers.google.com/search/docs/appearance/video?hl=ja)、[内部リンク](https://developers.google.com/search/docs/crawling-indexing/links-crawlable?hl=ja)、[サイトマップの更新日](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap?hl=ja)。

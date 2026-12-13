@@ -55,6 +55,14 @@
     });
   });
 
+  // 記事から製品の説明へ進んだ回数。申し込みボタン・外部リンク・検索パラメータは含めない。
+  document.querySelectorAll("article.post .post-body a, article.post .post-cta-link").forEach((link) => {
+    if (!/^\/(?:nippo-app|shanai-sns|movie)?$/.test(link.pathname) || link.origin !== window.location.origin) return;
+    link.addEventListener("click", () => {
+      gaEvent("blog_product_click", { link_url: link.origin + link.pathname });
+    });
+  });
+
   // よくある質問を開いたら、どの質問かを送る（閉じたときは送らない）。
   document.querySelectorAll(".faq-list details").forEach((item) => {
     item.addEventListener("toggle", () => {

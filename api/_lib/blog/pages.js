@@ -126,6 +126,7 @@ function footer() {
         <nav class="footer-nav" aria-label="サイト情報">
           <a href="/nippo-app">日報アプリとして</a>
           <a href="/shanai-sns">社内SNSとして</a>
+          <a href="/movie">使い方動画</a>
           <a href="/blog">ブログ</a>
           <a href="https://app.hokokukakumei.com/legal/terms" target="_blank" rel="noopener">利用規約</a>
           <a href="https://app.hokokukakumei.com/legal/privacy" target="_blank" rel="noopener">プライバシーポリシー</a>
@@ -259,6 +260,32 @@ const USECASE_LINKS = {
 // 用途別ページの無いカテゴリ（社長・店長向けの management など）は、トップページの「使う人ごとに楽になる場面」へ
 const TOP_USECASE_LINK = ["/#benefits", "社長・店長の仕事がどう楽になるかを見る"];
 
+// 検索している課題に近い実例がある記事は、該当する場面まで直接案内する。
+const TOPICS = [
+  {
+    slugs: ["nippo-comment", "tenpo-nippo-template", "nippo-kakanai", "nippo-kakikata", "sagyou-houkokusho", "seisou-houkokusho"],
+    title: "写真つきの日報に、スマホからひと言",
+    text: "報告革命なら、日報のひな形を会社で用意できます。スタッフが写真を添えて投稿すると、店長はその日報にコメントやスタンプを返せます。",
+    link: ["/nippo-app#comment-example", "清掃現場の作業日報と店長の返信例を見る"],
+  },
+  {
+    slugs: ["line-group-shigoto-rule", "line-kidoku-dare", "line-gyomu-renraku-ikou", "line-gyomu-riyou", "shuchi-tettei", "shanai-sns", "shiji-tsutawaranai", "dentatsu-miss"],
+    title: "お知らせを確認した人が名前で分かります",
+    text: "報告革命の掲示板では「確認しました」を押した人と、まだの人が名前で並びます。担当者がいる仕事はタスクで頼むと、完了時に通知が届きます。",
+    link: ["/shanai-sns#notice-example", "シフト制の店舗で掲示板とタスクを使い分ける例を見る"],
+  },
+  {
+    slugs: ["hikitsugi", "moushiokuri-note", "joho-kyoyu", "gyomu-manual", "knowhow-kyoyu", "shashin-kyoyu"],
+    title: "次のシフトに残す連絡を、ひとつの場所へ",
+    text: "報告革命では、次の担当者に頼みたいことは引き継ぎボードに、繰り返し使う手順は写真や動画つきでノウハウに残せます。",
+    link: ["/movie?t=59", "引き継ぎとノウハウの使い方を動画で見る（59秒から）"],
+  },
+];
+
+function topicFor(post) {
+  return TOPICS.find((topic) => topic.slugs.includes(post?.slug));
+}
+
 function usecaseLink(post) {
   if (!post) return null;
   for (const category of post.categories || []) {
@@ -268,11 +295,12 @@ function usecaseLink(post) {
 }
 
 function ctaBox(post) {
-  const usecase = usecaseLink(post);
+  const topic = topicFor(post);
+  const usecase = topic?.link || usecaseLink(post);
   return `<aside class="post-cta" data-final-cta aria-labelledby="post-cta-title">
-        <p class="post-cta-kicker">グループLINEで仕事を回している会社へ</p>
-        <p class="post-cta-title" id="post-cta-title">仕事のやりとり、いつまでLINEで？</p>
-        <p class="post-cta-text">報告革命は、グループLINEを卒業するための仕事専用アプリです。報告・お知らせ・お願いがトークに流れず残り、パソコンを持たないスタッフも自分のスマホで使えます。フリープランなら0円で、人数の制限なく使えます。</p>
+        <p class="post-cta-kicker">報告革命のフリープランは0円・人数制限なし</p>
+        <p class="post-cta-title" id="post-cta-title">${topic?.title || "仕事のやりとり、いつまでLINEで？"}</p>
+        <p class="post-cta-text">${topic?.text || "報告革命は、グループLINEから仕事の連絡を移せるアプリです。報告・お知らせ・お願いがトークに流れず残り、スタッフは自分のスマホで使えます。"}</p>
         <div class="post-cta-actions">
           <a class="btn btn-cta btn-lg" href="${SIGNUP_URL}" data-cta="blog">
             ${ctaIcon()}無料ではじめる${arrowIcon()}
@@ -379,10 +407,10 @@ function renderListPage({ posts, category = "", unavailable = false }) {
         isPartOf: { "@id": `${SITE_ORIGIN}/#website` },
         about: { "@id": `${SITE_ORIGIN}/#software` },
         publisher: { "@id": ORGANIZATION["@id"] },
-        blogPost: posts.slice(0, 20).map((post) => ({
+        blogPost: visible.slice(0, 20).map((post) => ({
           "@type": "BlogPosting",
           headline: post.title,
-          url: `${SITE_ORIGIN}/blog/${post.slug}`,
+          url: `${SITE_ORIGIN}/blog/${encodeURIComponent(post.slug)}`,
           datePublished: post.publishedAt,
         })),
       },
@@ -405,17 +433,18 @@ function renderListPage({ posts, category = "", unavailable = false }) {
 function relatedPosts(post, posts) {
   const slugs = new Set(post.categories.map((item) => item.slug));
   const others = posts.filter((item) => item.slug !== post.slug);
+  // 公開済み記事だけから、同じ課題 → 同じカテゴリ → 新着の順に選ぶ。
+  const topic = topicFor(post);
+  const sameTopic = others.filter((item) => topic && topicFor(item) === topic);
   const sameCategory = others.filter((item) => item.categories.some((category) => slugs.has(category.slug)));
-  const rest = others.filter((item) => !sameCategory.includes(item));
-  return [...sameCategory, ...rest].slice(0, 3);
+  return [...new Set([...sameTopic, ...sameCategory, ...others])].slice(0, 3);
 }
 
-function renderArticlePage({ post, html, headings, posts }) {
-  const canonical = `${SITE_ORIGIN}/blog/${post.slug}`;
-  const crumbs = [HOME_CRUMB, ["/blog", "ブログ"], [`/blog/${post.slug}`, post.title]];
+function renderArticlePage({ post, html, headings, related }) {
+  const canonical = `${SITE_ORIGIN}/blog/${encodeURIComponent(post.slug)}`;
+  const crumbs = [HOME_CRUMB, ["/blog", "ブログ"], [`/blog/${encodeURIComponent(post.slug)}`, post.title]];
   const published = formatDate(post.publishedAt);
   const updated = isoDay(post.updatedAt) > isoDay(post.publishedAt) ? formatDate(post.updatedAt) : "";
-  const related = relatedPosts(post, posts);
   const isOrganization = post.authorName.includes("編集部");
 
   const toc =

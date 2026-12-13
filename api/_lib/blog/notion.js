@@ -58,6 +58,7 @@ function pageToPost(page, now = Date.now()) {
 
   const rawStatus = getPropText(props.status);
   const publishedAt = getPropText(props.published_at) || page.created_time || "";
+  const editedAt = page.last_edited_time || page.created_time;
   const isDue = rawStatus === "scheduled" && isScheduledPostDue(publishedAt, now);
   const categorySlugs = getPropList(props.category_slug);
   const categoryNames = getPropList(props.category_name);
@@ -77,7 +78,8 @@ function pageToPost(page, now = Date.now()) {
     // アイキャッチを本文の最初の画像で代わりにしたか（listPosts で決める）。縦長・正方形の画像もあるので、記事ページでは切らずに出す
     thumbnailFromBody: false,
     publishedAt,
-    updatedAt: page.last_edited_time || page.created_time || publishedAt,
+    // 予約記事の最終編集が公開前でも、更新日は公開日以降にそろえる。
+    updatedAt: Date.parse(editedAt) > Date.parse(publishedAt) ? editedAt : publishedAt,
     status: isDue ? "published" : rawStatus || "draft",
   };
 }
@@ -148,14 +150,33 @@ function createBlogStore({ client, dataSourceId = DEFAULT_DATA_SOURCE_ID, now = 
     return blocks;
   }
 
-  async function firstImage(pageId) {
-    const response = await client.blocks.children.list({ block_id: pageId, page_size: 100 });
-    const image = response.results.find((block) => block.type === "image");
-    if (!image) return null;
+  function withFirstImage(post, blocks) {
+    if (post.thumbnailUrl) return post;
+    const image = blocks.find((block) => block.type === "image");
+    if (!image) return post;
     return {
-      url: imageProxyUrl(image.id),
-      caption: cleanText((image.image.caption || []).map((t) => t.plain_text).join("")),
+      ...post,
+      thumbnailUrl: imageProxyUrl(image.id),
+      thumbnailCaption: cleanText((image.image.caption || []).map((t) => t.plain_text).join("")),
+      thumbnailFromBody: true,
     };
+  }
+
+  // 一覧と関連記事のみ。本文を読むページは取得済みのブロックを使う。
+  async function withThumbnails(posts) {
+    const cards = [];
+    for (const post of posts) {
+      if (post.thumbnailUrl) {
+        cards.push(post);
+        continue;
+      }
+      const card = await cached(`thumbnail:${post.id}:${post.updatedAt}`, async () => {
+        const response = await client.blocks.children.list({ block_id: post.id, page_size: 100 });
+        return withFirstImage(post, response.results);
+      }).catch(() => post);
+      cards.push(card);
+    }
+    return cards;
   }
 
   async function queryPages() {
@@ -176,29 +197,19 @@ function createBlogStore({ client, dataSourceId = DEFAULT_DATA_SOURCE_ID, now = 
     return pages;
   }
 
-  function listPosts() {
-    return cached("posts", async () => {
+  // 全記事の画像を探すのは一覧だけ。サイトマップ・RSS には記事のプロパティだけで足りる。
+  async function listPosts({ withImages = true } = {}) {
+    const posts = await cached("posts", async () => {
+      const pages = await queryPages();
       const time = now();
-      const posts = latestBySlug(
-        (await queryPages()).map((page) => pageToPost(page, time)).filter((post) => post && post.status === "published"),
-      );
-      for (const post of posts) {
-        if (post.thumbnailUrl) continue;
-        const image = await firstImage(post.id).catch(() => null);
-        if (!image) continue;
-        post.thumbnailUrl = image.url;
-        post.thumbnailCaption = image.caption;
-        post.thumbnailFromBody = true;
-      }
-      return posts;
+      return latestBySlug(pages.map((page) => pageToPost(page, time)).filter((post) => post?.status === "published"));
     });
+    return withImages ? withThumbnails(posts) : posts;
   }
 
-  async function getPost(slug) {
-    const post = (await listPosts()).find((item) => item.slug === slug);
-    if (!post) return null;
+  async function getPost(post) {
     const blocks = await cached(`blocks:${post.id}:${post.updatedAt}`, () => loadBlocks(post.id));
-    return { post, blocks };
+    return { post: withFirstImage(post, blocks), blocks };
   }
 
   async function getImageUrl(blockId) {
@@ -208,7 +219,7 @@ function createBlogStore({ client, dataSourceId = DEFAULT_DATA_SOURCE_ID, now = 
     return image.type === "file" ? image.file.url : image.external.url;
   }
 
-  return { listPosts, getPost, getImageUrl };
+  return { listPosts, getPost, withThumbnails, getImageUrl };
 }
 
 // 環境変数から Notion クライアントを作る。キーがなければ null（ブログは準備中として表示）。

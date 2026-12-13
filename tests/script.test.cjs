@@ -10,7 +10,7 @@ const root = path.join(__dirname, "..");
 const script = fs.readFileSync(path.join(root, "script.js"), "utf8");
 const SIGNUP_URL = "https://app.hokokukakumei.com/signup";
 
-function setup({ observer, search = "", sessionStorage, va, gtag, fbq, signupPlaces = ["hero", "sticky"], linePlaces = ["hero", "final"] } = {}) {
+function setup({ observer, productLinks = [], search = "", sessionStorage, va, gtag, fbq, signupPlaces = ["hero", "sticky"], linePlaces = ["hero", "final"] } = {}) {
   const reveals = [new FakeElement(), new FakeElement()];
   const signupLinks = signupPlaces.map((place) => new FakeElement({ "data-cta": place }));
   const lineLinks = linePlaces.map((place) => new FakeElement({ "data-line-cta": place }));
@@ -38,7 +38,7 @@ function setup({ observer, search = "", sessionStorage, va, gtag, fbq, signupPla
       return timerId;
     },
     clearTimeout: (id) => timers.delete(id),
-    location: { search },
+    location: { search, origin: "https://hokokukakumei.com" },
     sessionStorage,
     va,
     gtag,
@@ -50,6 +50,7 @@ function setup({ observer, search = "", sessionStorage, va, gtag, fbq, signupPla
     querySelectorAll: (selector) =>
       ({
         ".reveal": reveals,
+        "article.post .post-body a, article.post .post-cta-link": productLinks,
         "[data-cta]": signupLinks,
         "[data-line-cta]": lineLinks,
         ".faq-list details": faqs,
@@ -243,4 +244,18 @@ test("CSS：スクロール表示の印（.is-in）を、ほかの部品の色�
     const loose = selectors.filter((s) => /(^|\s)\.is-in\b/.test(s));
     assert.deepEqual(loose, [], `${name} の単独の .is-in：${loose.join(" / ")}`);
   }
+});
+
+test("ブログから製品紹介へのクリックと申込クリックは別集計。クエリや外部URLは送らない", () => {
+  const { events, gtag } = recorder();
+  const productLinks = ["/", "/nippo-app#comment-example", "/movie?t=59", "/blog/nippo-comment", "https://example.org/movie"].map((href) => {
+    const link = new FakeElement();
+    const url = new URL(href, "https://hokokukakumei.com/");
+    return Object.assign(link, { origin: url.origin, pathname: url.pathname, href: url.href });
+  });
+  setup({ productLinks, gtag });
+  productLinks.forEach((link) => link.fire("click"));
+  assert.deepEqual(events, ["/", "/nippo-app", "/movie"].map((path) => [
+    "event", "blog_product_click", { link_url: "https://hokokukakumei.com" + path },
+  ]));
 });

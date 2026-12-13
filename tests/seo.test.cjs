@@ -115,6 +115,10 @@ test("カノエの導入事例は通常日報の原文・音声入力の項目�
   assert.equal(story.mainEntityOfPage["@id"], loc + "#webpage");
   assert.equal(story.headline, html.match(/<h1>(.+)<\/h1>/)[1].replace("<br />", ""));
   assert.equal(story.author.name, "株式会社カノエ");
+  for (const content of [html.match(/<article>([\s\S]*?)<\/article>/)[1], pages.get("/").html.match(/<article class="company-card case-story reveal">([\s\S]*?)<\/article>/)[1]]) {
+    assert.match(content, /グループLINEに流すべきか、?迷うことがなくなりました/);
+    assert.match(content, /パートさんから(日報で)?届きます/);
+  }
   assert.equal(story.citation.length, 4);
   for (const url of story.citation) assert.ok(html.includes('href="' + url.replaceAll("&", "&amp;") + '"'));
   assert.equal(html.match(/<pre id="report-text">([\s\S]*?)<\/pre>/)[1],

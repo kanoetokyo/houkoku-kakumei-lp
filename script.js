@@ -1,4 +1,4 @@
-// 用途別ページ（/nippo-app・/shanai-sns）とブログの共通スクリプト。トップページ（index.html）は lp.js を使う。
+// 用途別ページ・導入事例・動画とブログの共通スクリプト。トップページ（index.html）は lp.js を使う。
 (() => {
   "use strict";
 
@@ -56,12 +56,27 @@
   });
 
   // 記事から製品の説明へ進んだ回数。申し込みボタン・外部リンク・検索パラメータは含めない。
-  document.querySelectorAll("article.post .post-body a, article.post .post-cta-link").forEach((link) => {
-    if (!/^\/(?:nippo-app|shanai-sns|movie)?$/.test(link.pathname) || link.origin !== window.location.origin) return;
+  document.querySelectorAll("article.post .post-body a, article.post .post-cta-link, article.post .post-author-link a").forEach((link) => {
+    if (!/^\/(?:nippo-app|shanai-sns|movie|kanoe-case)?$/.test(link.pathname) || link.origin !== window.location.origin) return;
     link.addEventListener("click", () => {
       gaEvent("blog_product_click", { link_url: link.origin + link.pathname });
     });
   });
+
+  // クリップボードが使えない場合も原文は選択できる。
+  const copyReport = document.querySelector("[data-copy-report]");
+  if (copyReport && navigator.clipboard?.writeText) {
+    copyReport.hidden = false;
+    copyReport.addEventListener("click", async () => {
+      const status = document.querySelector("#template [role=status]");
+      try {
+        await navigator.clipboard.writeText(document.querySelector("#report-text").textContent);
+        status.textContent = "コピーしました";
+      } catch {
+        status.textContent = "上の3行を選択してコピーしてください";
+      }
+    });
+  }
 
   // よくある質問を開いたら、どの質問かを送る（閉じたときは送らない）。
   document.querySelectorAll(".faq-list details").forEach((item) => {

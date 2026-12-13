@@ -1,0 +1,149 @@
+.story {
+  padding-block: 28px 72px;
+}
+
+.story-intro,
+.story-reply {
+  display: grid;
+  align-items: center;
+  gap: clamp(28px, 5vw, 80px);
+}
+
+.story-intro {
+  margin: clamp(28px, 4vw, 64px) auto 0;
+  max-width: 1200px;
+}
+
+.story h1 {
+  margin: 12px 0 20px;
+  font-size: clamp(26px, 3.35vw, 50px);
+}
+
+.story h2 {
+  font-size: clamp(21px, 2vw, 30px);
+  line-height: 1.5;
+}
+
+.story h3 {
+  margin-top: 24px;
+  font-size: 18px;
+}
+
+.story p {
+  margin-top: 14px;
+  color: var(--ink-2);
+}
+
+.story p a,
+.story .story-label {
+  color: var(--brand);
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
+.story .story-byline,
+.story figcaption,
+.report-sample p,
+.report-sample span,
+.story-source {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.story section {
+  max-width: 860px;
+  border-top: 1px solid var(--line);
+  margin: clamp(36px, 5vw, 68px) auto 0;
+  padding-top: clamp(32px, 4vw, 56px);
+}
+
+.report-sample {
+  padding: clamp(20px, 3vw, 36px);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+
+.report-sample h2 {
+  font-size: clamp(17px, 1.4vw, 22px);
+}
+
+.report-sample pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: clamp(14px, 1.3vw, 19px);
+  font-weight: 700;
+  line-height: 2;
+  border-left: 3px solid var(--brand-vivid);
+  padding-left: 14px;
+  user-select: all;
+}
+
+.report-sample button {
+  margin: 14px 10px 0 0;
+  padding: 10px 18px;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  color: var(--brand);
+  border-radius: 24px;
+  border: 1px solid var(--brand-tint);
+  background: white;
+}
+
+.report-sample button:hover {
+  background: var(--pale);
+}
+
+.voice-items {
+  display: grid;
+  gap: 10px 40px;
+  list-style: decimal-leading-zero inside;
+  padding: 0;
+  margin: 24px 0;
+  font-weight: 700;
+}
+
+.voice-items li {
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.voice-items li::marker {
+  color: var(--brand);
+}
+
+.story-reply figure {
+  max-width: 230px;
+  margin: 0 auto;
+}
+
+.story-reply img {
+  width: 220px;
+  margin: 0 auto 16px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+}
+
+.story-next .btn {
+  margin-top: 26px;
+}
+
+@media (min-width: 560px) {
+  .voice-items {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 860px) {
+  .story-intro {
+    grid-template-columns: 1.35fr 1fr;
+  }
+
+  .story-reply {
+    grid-template-columns: 1fr 230px;
+  }
+}

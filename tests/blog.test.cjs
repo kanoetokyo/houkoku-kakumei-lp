@@ -457,13 +457,23 @@ test("サイトマップとRSSに公開中の記事が入り、キーがなく�
   await createHandlers(() => null).sitemap({ url: "/sitemap.xml" }, empty);
   assert.match(empty.body, /<loc>https:\/\/hokokukakumei.com\/<\/loc>/);
   assert.doesNotMatch(empty.body, /\/blog/);
-  // 用途別ページ（静的な HTML）は、記事の取得に関係なくサイトマップに載せる
+  // 用途別ページと導入事例は、記事の取得に関係なくサイトマップに載せる
   for (const body of [res.body, empty.body]) {
-    for (const page of ["nippo-app", "shanai-sns"]) {
+    for (const page of ["nippo-app", "shanai-sns", "kanoe-case"]) {
       assert.match(body, new RegExp(`<loc>https://hokokukakumei.com/${page}</loc>`));
       assert.ok(fs.existsSync(path.join(root, `${page}.html`)), `${page}.html がない`);
     }
   }
+});
+
+test("ブログのフッターと llms.txt からカノエの導入事例へ案内する", async () => {
+  const { store } = makeStore();
+  const res = fakeRes();
+  await createHandlers(() => store).list({ url: "/blog", query: {} }, res);
+  const footer = res.body.slice(res.body.indexOf('<footer class="site-footer">'));
+  assert.match(footer, /<a href="\/movie">使い方動画<\/a>\s*<a href="\/kanoe-case">カノエの導入事例<\/a>/);
+  const llms = fs.readFileSync(path.join(root, "llms.txt"), "utf8");
+  assert.ok(llms.includes("[カノエの導入事例](https://hokokukakumei.com/kanoe-case)"));
 });
 
 test("記事末の案内：日報・報告の記事は日報アプリ、情報共有ツールの記事は社内SNSのページへもリンクする", async () => {
@@ -532,7 +542,7 @@ test("Vercelの設定：ブログとサイトマップを関数へ流し、静�
 
 test("最終更新の日付：サイトマップの lastmod・構造化データの dateModified・フッターの「最終更新」が同じ日", () => {
   const pages = STATIC_URLS.filter((url) => url.file);
-  assert.deepEqual(pages.map((url) => url.file), ["index.html", "nippo-app.html", "shanai-sns.html", "movie.html"]);
+  assert.deepEqual(pages.map((url) => url.file), ["index.html", "nippo-app.html", "shanai-sns.html", "movie.html", "kanoe-case.html"]);
   for (const url of pages) {
     const html = fs.readFileSync(path.join(root, url.file), "utf8");
     const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];
@@ -755,6 +765,7 @@ test("記事末：書いた人（編集部・株式会社カノエ）と、案�
   );
   const author = html.slice(html.indexOf('<aside class="post-author"'), html.indexOf('<aside class="post-cta"'));
   assert.match(author, /<b>報告革命 編集部<\/b>（株式会社カノエ。ハウスクリーニングの現場の報告・連絡を報告革命で回しています）/);
+  assert.match(author, /<a href="\/kanoe-case">カノエの現場で日報をどう使っているか<\/a>/);
   assert.match(author, /<a href="\/#company">/);
   const ctaStart = html.indexOf('<aside class="post-cta"');
   const cta = html.slice(ctaStart, html.indexOf("</aside>", ctaStart));

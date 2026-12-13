@@ -1,4 +1,4 @@
-// トップページ（index.html・lp.js）。CMO AI 型の型そのもの（区切りの順番・CTA 色・仮の印）は tests/lp-cmo.test.mjs。
+// トップページ（index.html・lp.js）。CMO AI 型の型そのもの（区切りの順番・CTA 色・導入事例と活用例）は tests/lp-cmo.test.mjs。
 // ここでは報告革命として守ること（0円・申し込み先・LINE・計測・構造化データ・動画・SEO）を確かめる。
 const test = require("node:test");
 const assert = require("node:assert/strict");

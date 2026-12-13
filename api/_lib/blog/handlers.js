@@ -17,6 +17,7 @@ const STATIC_URLS = [
   { loc: `${SITE_ORIGIN}/nippo-app`, file: "nippo-app.html", lastmod: "2026-12-13", screens: ["composer", "reply"] },
   { loc: `${SITE_ORIGIN}/shanai-sns`, file: "shanai-sns.html", lastmod: "2026-12-13", screens: ["timeline", "flow-gallery"] },
   { loc: `${SITE_ORIGIN}/movie`, file: "movie.html", lastmod: "2026-12-13", video: true },
+  { loc: `${SITE_ORIGIN}/kanoe-case`, file: "kanoe-case.html", lastmod: "2026-12-13", screens: ["reply"] },
 ];
 
 // 画像プロキシの id は Notion の API が返す形（小文字・ハイフンあり）にそろえる。記事・RSS・og:image もこの形で書いている

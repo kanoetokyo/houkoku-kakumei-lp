@@ -72,7 +72,7 @@ test("CTA は data-cta 付きで5か所以上、同じ URL", () => {
 test("カノエの実例を最初に案内し、架空の業種別の例とは分ける", () => {
   const cases = html.match(/<section\b[^>]*data-section="cases"[\s\S]*?<\/section>/)[0];
   assert.doesNotMatch(cases, /準備中|data-placeholder/);
-  assert.match(cases, /株式会社カノエの導入事例[\s\S]+href="\/kanoe-case"[\s\S]+業種別の活用例[\s\S]+架空のデータ/);
+  assert.match(cases, /株式会社カノエの導入事例[\s\S]+href="\/kanoe-case#improvements"[\s\S]+業種別の活用例[\s\S]+架空のデータ/);
   assert.equal(cases.match(/>活用例<\/p>/g).length, 3);
 });
 

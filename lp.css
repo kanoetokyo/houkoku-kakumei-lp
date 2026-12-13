@@ -1312,6 +1312,17 @@
   font-size: 15px;
 }
 
+.feature-more a,
+.flow-caption a,
+.movie-copy a {
+  display: inline-block;
+  padding-block: 8px;
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .feature .check-list {
   margin-top: 18px;
 }

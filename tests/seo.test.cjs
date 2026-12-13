@@ -1,0 +1,110 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { SITE_ORIGIN } = require("../api/_lib/blog/blocks");
+const { STATIC_URLS, createHandlers } = require("../api/_lib/blog/handlers");
+
+const root = path.join(__dirname, "..");
+const pages = new Map();
+for (const { file, loc } of STATIC_URLS) {
+  const html = fs.readFileSync(path.join(root, file), "utf8").replace(/<!--[\s\S]*?-->/g, "");
+  const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];
+  const links = [...html.matchAll(/<a\b[^>]*\shref="([^"]+)"/g)].map((m) => new URL(m[1], loc));
+  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  pages.set(new URL(loc).pathname, { html, graph, links, ids, loc });
+}
+
+test("静的ページは検索可能で、canonical・OG・WebPage が同じ正規URLを示す", () => {
+  for (const [route, { html, graph, loc }] of pages) {
+    assert.equal(loc, SITE_ORIGIN + route);
+    assert.deepEqual([...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map((m) => m[1]), [loc]);
+    assert.equal(html.match(/<meta property="og:url" content="([^"]+)"/)[1], loc);
+    const webPage = graph.find((n) => n["@type"] === "WebPage");
+    assert.equal(webPage.url, loc);
+    assert.equal(webPage.name, html.match(/<title>([^<]+)<\/title>/)[1]);
+    assert.equal(webPage.description, html.match(/<meta name="description" content="([^"]+)"/)[1]);
+    assert.match(html, /<meta name="robots" content="index, follow/, loc);
+    assert.equal((html.match(/<h1\b/g) || []).length, 1, loc);
+  }
+});
+
+test("トップから全静的ページへたどれ、ページ内・ページ間のリンク先が存在する", () => {
+  const reachable = new Set(["/"]);
+  for (const route of reachable) {
+    for (const url of pages.get(route).links) {
+      if (url.origin !== SITE_ORIGIN || /^\/(blog|assets)\//.test(url.pathname) || url.pathname === "/blog") continue;
+      const target = pages.get(url.pathname);
+      assert.ok(target, `${route} → ${url.href} が静的ページにない`);
+      if (url.hash) assert.ok(target.ids.has(decodeURIComponent(url.hash.slice(1))), `${route} → ${url.href} の id がない`);
+      reachable.add(url.pathname);
+    }
+  }
+  assert.deepEqual(reachable, new Set(pages.keys()));
+});
+
+test("/movie の初期HTMLに動画とポスターがあり、トップの動画・構造化データと一致する", () => {
+  const { html, graph, loc } = pages.get("/movie");
+  const movie = graph.find((n) => n["@type"] === "VideoObject");
+  const homeMovie = pages.get("/").graph.find((n) => n["@type"] === "VideoObject");
+  for (const key of ["@id", "name", "contentUrl", "thumbnailUrl", "duration", "uploadDate"]) {
+    assert.equal(movie[key], homeMovie[key], key);
+  }
+  assert.equal(graph.find((n) => n["@type"] === "WebPage").mainEntity["@id"], movie["@id"]);
+  assert.equal(movie.url, loc);
+  const tag = html.match(/<video\b[^>]*>/)[0];
+  assert.match(tag, /\bcontrols\b/);
+  assert.match(tag, /preload="none"/);
+  assert.doesNotMatch(tag, /\bautoplay\b/);
+  for (const [attr, expected] of [["src", movie.contentUrl], ["poster", movie.thumbnailUrl]]) {
+    const url = new URL(tag.match(new RegExp(`\\s${attr}="([^"]+)"`))[1], loc);
+    assert.equal(url.href, expected);
+    assert.ok(fs.statSync(path.join(root, url.pathname)).size > 0, url.pathname);
+  }
+});
+
+test("/movie の目次・章別URL・Clip の秒数と見出しが台本に合う", () => {
+  const { html, graph, loc } = pages.get("/movie");
+  const clips = graph.find((n) => n["@type"] === "VideoObject").hasPart;
+  const links = [...html.matchAll(/<a href="(\/movie\?t=\d+)"><span>(\d+):(\d{2})<\/span>([^<]+)<\/a>/g)];
+  // 音声解説つきの3分版（2026-12-06）の目次と終端
+  const times = [0, 13, 32, 59, 90, 132, 148, 180];
+  assert.equal(links.length, times.length - 1);
+  assert.equal(clips.length, links.length);
+  links.forEach(([, href, m, s, name], i) => {
+    assert.equal(Number(m) * 60 + Number(s), times[i]);
+    assert.equal(SITE_ORIGIN + href, `${loc}?t=${times[i]}`);
+    const clip = clips[i];
+    assert.deepEqual([clip["@type"], clip.name, clip.url, clip.startOffset, clip.endOffset],
+      ["Clip", name, SITE_ORIGIN + href, times[i], times[i + 1]]);
+  });
+});
+
+test("サイトマップの画像はページ内にあり、動画1本の情報は視聴ページと一致する", async () => {
+  let xml;
+  await createHandlers(() => null).sitemap({}, { setHeader() {}, end(body) { xml = body; } });
+  assert.match(xml, /xmlns:video="http:\/\/www.google.com\/schemas\/sitemap-video\/1.1"/);
+  assert.match(xml, /xmlns:image="http:\/\/www.google.com\/schemas\/sitemap-image\/1.1"/);
+  assert.equal(xml.match(/<video:video>/g).length, 1);
+  for (const [, loc, entry] of xml.matchAll(/<url>\s*<loc>(.*?)<\/loc>([\s\S]*?)<\/url>/g)) {
+    const { html, graph } = pages.get(new URL(loc).pathname);
+    if (loc === SITE_ORIGIN + "/movie") {
+      const video = graph.find((node) => node["@type"] === "VideoObject");
+      for (const [tag, value] of Object.entries({ title: video.name, content_loc: video.contentUrl, thumbnail_loc: video.thumbnailUrl,
+        publication_date: video.uploadDate, duration: 180 })) {
+        assert.ok(entry.includes(`<video:${tag}>${value}</video:${tag}>`), tag);
+      }
+      assert.match(entry, /<video:description>[^<]+<\/video:description>/);
+      assert.equal(video.duration, "PT3M0S");
+    } else {
+      const images = [...entry.matchAll(/<image:loc>(.*?)<\/image:loc>/g)];
+      assert.ok(images.length > 0, loc);
+      for (const [, image] of images) {
+        const url = new URL(image);
+        assert.equal(url.origin, SITE_ORIGIN);
+        assert.ok(html.includes(url.pathname));
+        assert.ok(fs.existsSync(path.join(root, url.pathname)));
+      }
+    }
+  }
+});

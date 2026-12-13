@@ -51,3 +51,62 @@
     max-width: clamp(760px, 54vw, 1040px);
   }
 }
+
+.work-example {
+  max-width: 46rem;
+  margin: 28px auto 0;
+  padding-inline-start: clamp(16px, 3vw, 28px);
+  border-inline-start: 3px solid var(--brand-tint);
+  color: var(--ink-2);
+  text-align: left;
+}
+
+.work-example :is(h3, h4) {
+  color: var(--ink);
+  font-size: clamp(17px, 1.3vw, 21px);
+}
+
+.work-example dt {
+  margin: 16px 0 4px;
+  color: var(--brand-text);
+  font-weight: 700;
+}
+
+.work-example dd {
+  margin: 0;
+}
+
+.work-example a {
+  display: inline-block;
+  margin-top: 12px;
+  padding-block: 6px;
+  color: var(--brand-deep);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* スマホで文章が画面写真の横の細い列に収まらないよう、返信例は横幅いっぱいに置く。 */
+.feature > .work-example {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+@media (min-width: 960px) {
+  .how .feature:has(.work-example) {
+    row-gap: 24px;
+  }
+
+  .feature:has(.work-example) .feature-text {
+    align-self: end;
+  }
+
+  .feature:has(.work-example) .feature-visual {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+
+  .feature > .work-example {
+    grid-column: 1;
+    align-self: start;
+  }
+}

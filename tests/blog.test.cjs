@@ -350,6 +350,13 @@ test("本文の最初の画像をアイキャッチにしたときは、縦長�
   assert.match(css, /\.post-eyecatch \{[^}]*background: var\(--brand-soft\);/);
 });
 
+test("例文・ひな形の枠は、改行と字下げを残したまま長い行を折り返す（スマホで右に切れないように）", () => {
+  const css = fs.readFileSync(path.join(root, "blog.css"), "utf8");
+  const rule = css.match(/\n\.post-code \{([^}]*)\}/)[1];
+  assert.match(rule, /white-space: pre-wrap;/);
+  assert.match(rule, /overflow-wrap: anywhere;/);
+});
+
 test("アイキャッチのalt：キャプションが空や空白だけなら記事の題名を使い、記号はエスケープする", async () => {
   const altFor = async (caption) => {
     const html = await renderArticle(

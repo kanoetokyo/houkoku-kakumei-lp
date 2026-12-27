@@ -845,3 +845,40 @@ test("テーマの近い記事を先に出し、例文・動画へ直接案内�
     if (slug === "nippo-comment") assert.equal(links[0], "tenpo-nippo-template");
   }
 });
+
+test("記事の途中の案内：製品に近い記事だけ、画面と「無料ではじめる」を2つ目の章の前に1つ出す", async () => {
+  const blocks = ["1つ目の章", "2つ目の章", "3つ目の章"].flatMap((text, i) => [
+    block(`h${i}`, "heading_2", { rich_text: notionRichText(text) }),
+    block(`p${i}`, "paragraph", { rich_text: notionRichText(`${text}の本文 $& $1`) }),
+  ]);
+  const bodyOf = (html) => html.slice(html.indexOf('<div class="post-body">'), html.indexOf('<aside class="post-cta"'));
+  const render = async (slug, list = blocks) => bodyOf(await renderArticle([page({ id: "p", title: "題名", slug, cats: ["report"] })], { p: list }, slug));
+
+  for (const slug of ["nippo-kakikata", "kinkyu-renrakumou", "hikitsugi"]) {
+    const body = await render(slug);
+    assert.equal(body.split('<aside class="post-inline"').length, 2, `${slug} に1つだけ`);
+    const at = body.indexOf('<aside class="post-inline"');
+    assert.ok(at > body.indexOf("1つ目の章の本文") && at < body.indexOf(">2つ目の章</h2>"), slug);
+    const box = body.slice(at, body.indexOf("</aside>", at));
+    assert.match(box, /<a class="btn btn-cta" href="https:\/\/app\.hokokukakumei\.com\/signup" data-cta="blog-inline">/);
+    const [, src, alt] = box.match(/<img src="\/([^"]+)" alt="([^"]+)" width="\d+" height="\d+" loading="lazy"/);
+    assert.ok(fs.existsSync(path.join(root, src)), src);
+    assert.ok(alt.length > 10);
+    assert.doesNotMatch(box, /プロプラン|保存容量|LINEで相談/);
+    assert.ok(body.includes("の本文 $&amp; $1"), "本文はそのまま");
+  }
+
+  // 導入の太字で答えが出ている既読の記事は、導入のすぐ後
+  const kidoku = await render("line-kidoku-dare");
+  assert.ok(kidoku.indexOf('<aside class="post-inline"') < kidoku.indexOf(">1つ目の章</h2>"));
+  // 製品から遠い記事・章の少ない記事には出さない
+  assert.ok(!(await render("nenmatsu-aisatsu")).includes("post-inline"));
+  assert.ok(!(await render("nippo-kakikata", blocks.slice(0, 4))).includes("post-inline"));
+});
+
+test("取り下げた監視カメラの記事は、近い内容の「現場の状況を把握する4つの方法」へ転送する", () => {
+  const { redirects } = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
+  assert.deepEqual(redirects.filter((r) => r.source.startsWith("/blog/")), [
+    { source: "/blog/jugyoin-kanshi-camera", destination: "/blog/genba-jokyo-haaku", permanent: true },
+  ]);
+});

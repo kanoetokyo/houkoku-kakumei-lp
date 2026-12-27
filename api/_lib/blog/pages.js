@@ -268,20 +268,42 @@ const TOPICS = [
     title: "写真つきの日報に、スマホからひと言",
     text: "報告革命なら、日報のひな形を会社で用意できます。スタッフが写真を添えて投稿すると、店長はその日報にコメントやスタンプを返せます。",
     link: ["/nippo-app#comment-example", "清掃現場の作業日報と店長の返信例を見る"],
+    inline: {
+      title: "日報のひな形を、スタッフのスマホへ",
+      text: "会社で決めた項目が、投稿画面に最初から入ります。スタッフは書き足して写真を付けるだけ。店長の返事も、スマホからひと言で済みます。",
+      image: ["/assets/blog/inline-report-20261228.webp", 780, 620, "日報のひな形に書き込み、写真を添付している報告革命の投稿画面"],
+      link: ["/nippo-app", "無料の日報アプリの使い方を見る"],
+    },
   },
   {
-    slugs: ["line-group-shigoto-rule", "line-kidoku-dare", "line-gyomu-renraku-ikou", "line-gyomu-riyou", "shuchi-tettei", "shanai-sns", "shiji-tsutawaranai", "dentatsu-miss"],
+    slugs: ["line-group-shigoto-rule", "line-kidoku-dare", "line-gyomu-renraku-ikou", "line-gyomu-riyou", "shuchi-tettei", "shanai-sns", "shiji-tsutawaranai", "dentatsu-miss", "kinkyu-renrakumou"],
     title: "お知らせを確認した人が名前で分かります",
     text: "報告革命の掲示板では「確認しました」を押した人と、まだの人が名前で並びます。担当者がいる仕事はタスクで頼むと、完了時に通知が届きます。",
     link: ["/shanai-sns#notice-example", "シフト制の店舗で掲示板とタスクを使い分ける例を見る"],
+    inline: {
+      title: "仕事のお知らせなら、「まだの人」が名前でわかります",
+      text: "報告革命の掲示板では、「確認しました」を押した人と、まだの人が名前で並びます。声をかける相手は、まだの人だけで済みます。",
+      image: ["/assets/blog/inline-notice-20261228.webp", 722, 332, "お知らせを確認した3人と、まだの2人が名前で並んでいる報告革命の掲示板の画面"],
+      link: ["/#feature-bulletin", "掲示板の使い方を見る"],
+    },
   },
   {
     slugs: ["hikitsugi", "moushiokuri-note", "joho-kyoyu", "gyomu-manual", "knowhow-kyoyu", "shashin-kyoyu"],
     title: "次のシフトに残す連絡を、ひとつの場所へ",
     text: "報告革命では、次の担当者に頼みたいことは引き継ぎボードに、繰り返し使う手順は写真や動画つきでノウハウに残せます。",
     link: ["/movie?t=59", "引き継ぎとノウハウの使い方を動画で見る（59秒から）"],
+    inline: {
+      title: "手順も引き継ぎも、トークに流れない場所へ",
+      text: "報告革命では、繰り返し使う手順は写真や動画つきでノウハウに、次の担当者への連絡は引き継ぎボードに残せます。",
+      image: ["/assets/blog/inline-knowledge-20261228.webp", 732, 768, "作業の手順が動画つきで残っている報告革命のノウハウの画面"],
+      link: ["/#feature-handover", "引き継ぎボードの使い方を見る"],
+    },
   },
 ];
+
+// 記事の途中の案内（悩みに合う画面と「無料ではじめる」）は、最初の章を読み終えた所（2つ目の h2 の前）に置く。
+// 答えが導入の太字で終わっている記事だけ、導入のすぐ後（1つ目の h2 の前）に置く。
+const INLINE_AFTER_INTRO = new Set(["line-kidoku-dare"]);
 
 function topicFor(post) {
   return TOPICS.find((topic) => topic.slugs.includes(post?.slug));
@@ -310,6 +332,30 @@ function ctaBox(post) {
           <a class="post-cta-link" href="${usecase[0]}">${usecase[1]}</a>` : ""}
         </div>
       </aside>`;
+}
+
+function inlineCta(post) {
+  const inline = topicFor(post)?.inline;
+  if (!inline) return "";
+  const [src, width, height, alt] = inline.image;
+  return `<aside class="post-inline" aria-labelledby="post-inline-title">
+            <img src="${src}" alt="${alt}" width="${width}" height="${height}" loading="lazy" decoding="async" />
+            <div class="post-inline-copy">
+              <p class="post-inline-title" id="post-inline-title">${inline.title}</p>
+              <p class="post-inline-text">${inline.text}</p>
+              <a class="btn btn-cta" href="${SIGNUP_URL}" data-cta="blog-inline">${ctaIcon()}無料ではじめる</a>
+              <p class="post-inline-note">0円・人数制限なし・カードの登録なし</p>
+              <p class="post-inline-more"><a href="${inline.link[0]}">${inline.link[1]}</a></p>
+            </div>
+          </aside>`;
+}
+
+// 章が2つ以下の短い記事には入れない（記事末の案内とすぐ続いてしまうため）
+function withInlineCta(post, html, headings) {
+  const box = inlineCta(post);
+  if (!box || headings.length < 3) return html;
+  const before = `<h2 id="${headings[INLINE_AFTER_INTRO.has(post.slug) ? 0 : 1].id}">`;
+  return html.replace(before, () => box + before);
 }
 
 function breadcrumb(items) {
@@ -476,7 +522,7 @@ function renderArticlePage({ post, html, headings, related }) {
           </header>
           ${post.thumbnailUrl ? `<figure class="${post.thumbnailFromBody ? "post-eyecatch post-eyecatch-whole" : "post-eyecatch"}"><img src="${escapeHtml(post.thumbnailUrl)}"${responsiveAttrs(post.thumbnailUrl, EYECATCH_SIZES)} alt="${escapeHtml(post.thumbnailCaption || post.title)}" width="1600" height="900" fetchpriority="high" decoding="async" /></figure>` : ""}
           ${toc}
-          <div class="post-body">${html}</div>
+          <div class="post-body">${withInlineCta(post, html, headings)}</div>
           ${authorBox(post)}
           ${ctaBox(post)}
         </div>

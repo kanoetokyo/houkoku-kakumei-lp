@@ -55,7 +55,9 @@ for (const page of PAGES) {
   test(`${page.path}：フッター・計測タグ・アイコンが LP と同じで、画像・CSS・JSがそろっている`, () => {
     // フッターのリンクと注記（画面・商標・Metaピクセル）は LP と同じ。ロゴの並べ方は用途別ページの styles.css のまま
     for (const [start, end] of [['<nav class="footer-nav"', "</nav>"], ['<div class="footer-legal">', "</div>"]]) {
-      assert.equal(block(html, start, end), block(lp, start, end), start);
+      // 最終更新の日付だけはページごとに違ってよい（サイトマップ・構造化データとそろっているかは blog.test.cjs が確かめる）
+      const undated = (part) => part.replace(/<time datetime="[\d-]+">[^<]+<\/time>/, "<time></time>");
+      assert.equal(undated(block(html, start, end)), undated(block(lp, start, end)), start);
     }
     assert.equal(block(html, "<!-- Google アナリティクス", "</script>"), block(lp, "<!-- Google アナリティクス", "</script>"));
     for (const name of ["/styles.css", "/usecase.css", "/script.js", "/meta-pixel.js"]) {
@@ -99,4 +101,17 @@ test("LP からも用途別ページへリンクし、FAQ で日報アプリ・�
   const llms = fs.readFileSync(path.join(root, "llms.txt"), "utf8");
   assert.match(llms, /https:\/\/hokokukakumei\.com\/nippo-app/);
   assert.match(llms, /https:\/\/hokokukakumei\.com\/shanai-sns/);
+});
+
+test("/nippo-app：0円・人数制限なしを最初に見せ、業種ごとの例とはじめ方まで1ページで読める", () => {
+  const html = fs.readFileSync(path.join(root, "nippo-app.html"), "utf8");
+  const hero = html.slice(html.indexOf('<section class="hero"'), html.indexOf('<section class="proof"'));
+  assert.match(strip(hero), /無料の日報アプリ/);
+  assert.match(strip(hero), /0円・人数の制限なし/);
+  const order = ['class="hero"', 'id="price"', 'id="problem"', 'id="how"', 'id="examples"', 'id="choose"', 'id="steps"', 'id="reading"', 'id="faq"', 'id="contact"'];
+  const positions = order.map((mark) => html.indexOf(mark));
+  assert.ok(positions.every((at) => at > 0), String(positions));
+  assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
+  for (const mark of order) assert.equal(html.split(mark).length, 2, `${mark} は1つだけ`);
+  for (const word of ["飲食店の日報", "美容室・整体の日報", "清掃・訪問サービスの日報"]) assert.ok(html.includes(word), word);
 });

@@ -110,3 +110,44 @@
     align-self: start;
   }
 }
+
+/* 業種ごとの日報の例（/nippo-app）：投稿の上のほう（文章と写真）だけを見せる */
+.example-grid {
+  display: grid;
+  gap: 32px;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.example-photo {
+  overflow: hidden;
+  aspect-ratio: 780 / 900;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.example-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.example h3 {
+  margin-top: 16px;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.example p {
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+@media (min-width: 768px) {
+  .example-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    max-width: none;
+  }
+}

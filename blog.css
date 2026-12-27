@@ -618,6 +618,75 @@
   margin-top: 32px;
 }
 
+/* 記事の途中の案内：悩みに合う画面と「無料ではじめる」。記事末の案内より控えめに、細い縁だけのカード */
+.post-inline {
+  display: grid;
+  gap: 18px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.post-body > .post-inline,
+.post-body > .post-inline + * {
+  margin-top: 2.4em;
+}
+
+.post-inline img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.post-inline-title {
+  font-size: clamp(18px, 4.8vw, 21px);
+  font-weight: 900;
+  line-height: 1.5;
+  word-break: auto-phrase;
+}
+
+.post-inline-text {
+  margin-top: 8px;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* 本文のリンクの色（.post-body a）より強くして、ボタンの文字を白のままにする */
+.post-inline .btn-cta,
+.post-inline .btn-cta:hover {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 16px;
+  padding: 12px 20px;
+  color: #fff;
+  font-size: 16px;
+}
+
+.post-inline-note {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.post-inline-more {
+  margin-top: 6px;
+  font-size: 14px;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .post-inline {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+    gap: 28px;
+    padding: 24px;
+  }
+}
+
 /* 記事末尾の問い合わせ：白のカードに、トップの料金の「おすすめ」と同じ縁取り */
 .post-cta {
   margin-top: 56px;

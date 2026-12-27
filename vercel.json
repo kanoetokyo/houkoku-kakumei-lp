@@ -50,6 +50,11 @@
       ],
       "destination": "https://hokokukakumei.com/:path+",
       "permanent": true
+    },
+    {
+      "source": "/blog/jugyoin-kanshi-camera",
+      "destination": "/blog/genba-jokyo-haaku",
+      "permanent": true
     }
   ],
   "rewrites": [

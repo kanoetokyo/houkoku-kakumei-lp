@@ -157,3 +157,13 @@
 - 検索で表示されても押されない記事は、上位クエリと冒頭の回答・例文を照合する。記事が読まれても製品へ進まない場合は、`api/_lib/blog/pages.js` の `TOPICS` で用途とリンク先を見直す。新規記事を増やす前に、現場で実際に使ったひな形や、公開許可を得た導入前後の比較を追加する。
 - 動画差し替え時は `index.html` と `movie.html` の動画・ポスター・公開日時、`Clip` と目次の秒数、`movie.js` の動画ID、`api/_lib/blog/handlers.js` の動画サイトマップ、`llms.txt` を合わせる。`npm test` の後に [サイトマップ](https://hokokukakumei.com/sitemap.xml) と動画URLの直接再生を確認する。動画の検出とインデックス登録は別々に確認する。
 - 参考にしたGoogleの公式資料は[動画SEO](https://developers.google.com/search/docs/appearance/video?hl=ja)、[内部リンク](https://developers.google.com/search/docs/crawling-indexing/links-crawlable?hl=ja)、[サイトマップの更新日](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap?hl=ja)。
+
+## 9. 記事から申し込みへの道・日報アプリのページ・転送（2026-12-28 JST）
+
+検索から記事へ来る人は増えたが（年末挨拶の記事が中心）、「無料ではじめる」のクリックは12月21〜26日に0件だった。記事を読んでいる途中で、悩みに合う画面と申し込みボタンに出会えるようにした。
+
+- **記事の途中の案内**（`api/_lib/blog/pages.js` の `TOPICS` の `inline`・`inlineCta`・`withInlineCta`、見た目は `blog.css` の `.post-inline`）: 製品に近い記事だけに1つ出す。日報・お知らせ・引き継ぎとノウハウの3つのまとまりごとに、画面・見出し・文・リンクが変わる。置く場所は最初の章を読み終えた所（2つ目の h2 の前）。答えが導入で終わっている `line-kidoku-dare` だけは導入のすぐ後（`INLINE_AFTER_INTRO`）。章が2つ以下の記事と、`TOPICS` に入れていない記事（年末・年始の挨拶など）には出さない
+- 途中の案内のボタンは `data-cta="blog-inline"`。GA4 の `signup_click` の `cta_position` で、記事末（`blog`）・本文中のリンク（`blog-body`）と分けて数える
+- 画像は `assets/blog/inline-*.webp`（`assets/screens/glass-orange/` の画面の切り抜き。差し替えるときは名前の日付を変える）
+- **/nippo-app**: 「日報アプリ 無料」で探す人に合わせ、0円・人数制限なしを最初の画面に出し、料金を導入実績のすぐ下へ上げた。業種ごとの日報の例（飲食店・美容室・清掃）と、はじめ方3ステップを足した
+- **転送**: 取り下げた `/blog/jugyoin-kanshi-camera` を `/blog/genba-jokyo-haaku` へ（`vercel.json` の `redirects`）。この記事をもう一度公開するときは、先に転送を外す（転送が残っていると記事が開けない）

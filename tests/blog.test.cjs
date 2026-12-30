@@ -549,7 +549,7 @@ test("Vercelの設定：ブログとサイトマップを関数へ流し、静�
 
 test("最終更新の日付：サイトマップの lastmod・構造化データの dateModified・フッターの「最終更新」が同じ日", () => {
   const pages = STATIC_URLS.filter((url) => url.file);
-  assert.deepEqual(pages.map((url) => url.file), ["index.html", "nippo-app.html", "shanai-sns.html", "movie.html", "kanoe-case.html"]);
+  assert.deepEqual(pages.map((url) => url.file), ["index.html", "nippo-app.html", "shanai-sns.html", "line-works-chatwork-hikaku.html", "movie.html", "kanoe-case.html"]);
   for (const url of pages) {
     const html = fs.readFileSync(path.join(root, url.file), "utf8");
     const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];

@@ -11,6 +11,7 @@ const LINE_URL = "https://lin.ee/RuumZrp";
 const PAGES = [
   { file: "nippo-app.html", path: "/nippo-app", keyword: "日報アプリ" },
   { file: "shanai-sns.html", path: "/shanai-sns", keyword: "社内SNS" },
+  { file: "line-works-chatwork-hikaku.html", path: "/line-works-chatwork-hikaku", keyword: "無料プラン", crumb: "無料プランの比較" },
 ];
 
 const strip = (text) => text.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
@@ -43,8 +44,8 @@ for (const page of PAGES) {
     assert.equal(webPage.url, url);
     assert.equal(webPage.isPartOf["@id"], "https://hokokukakumei.com/#website");
     const crumbs = graph.find((item) => item["@type"] === "BreadcrumbList").itemListElement;
-    assert.deepEqual(crumbs.map((c) => [c.name, c.item]), [["報告革命", "https://hokokukakumei.com/"], [page.keyword, url]]);
-    assert.match(html, new RegExp(`<nav class="breadcrumb" aria-label="パンくずリスト"><ol><li><a href="/">報告革命</a></li><li aria-current="page">${page.keyword}</li>`));
+    assert.deepEqual(crumbs.map((c) => [c.name, c.item]), [["報告革命", "https://hokokukakumei.com/"], [page.crumb || page.keyword, url]]);
+    assert.match(html, new RegExp(`<nav class="breadcrumb" aria-label="パンくずリスト"><ol><li><a href="/">報告革命</a></li><li aria-current="page">${page.crumb || page.keyword}</li>`));
 
     const faq = graph.find((item) => item["@type"] === "FAQPage");
     const visible = [...html.matchAll(/<summary>([\s\S]*?)<\/summary>\s*<p>([\s\S]*?)<\/p>/g)].map((m) => [strip(m[1]), strip(m[2])]);
@@ -114,4 +115,26 @@ test("/nippo-app：0円・人数制限なしを最初に見せ、業種ごとの
   assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
   for (const mark of order) assert.equal(html.split(mark).length, 2, `${mark} は1つだけ`);
   for (const word of ["飲食店の日報", "美容室・整体の日報", "清掃・訪問サービスの日報"]) assert.ok(html.includes(word), word);
+});
+
+// 他社の名前と保存容量（5GB）を書くのはこのページだけ（2026-12-31 オーナー了承）。公式ページで確かめた条件と、当社に無いものも書く
+test("/line-works-chatwork-hikaku：3社を同じ項目で比べ、確認日・公式ページ・当社に無いものまで書く", () => {
+  const html = fs.readFileSync(path.join(root, "line-works-chatwork-hikaku.html"), "utf8");
+  const rows = [...html.matchAll(/<tr>\s*<th scope="row">([^<]+)<\/th>([\s\S]*?)<\/tr>/g)].map((m) => [m[1], ...[...m[2].matchAll(/<td data-label="([^"]+)"[^>]*>([^<]+)<\/td>/g)].map((cell) => [cell[1], cell[2]])]);
+  assert.ok(rows.length >= 8);
+  for (const row of rows) assert.deepEqual(row.slice(1).map(([name]) => name), ["LINE WORKS", "Chatwork", "報告革命"], row[0]);
+  const table = Object.fromEntries(rows.map(([name, ...cells]) => [name, cells.map(([, value]) => value)]));
+  assert.deepEqual(table["使える人数"], ["30人まで", "100人まで（1組織）", "制限なし"]);
+  assert.deepEqual(table["保存容量"], ["会社で5GB", "会社で10GB", "会社で5GB"]);
+  assert.equal(table["通話・ビデオ通話"][2], "なし");
+  assert.equal(table["カレンダー・アンケート"][2], "なし");
+  assert.match(html, /2026年12月31日に公式ページで確認/);
+  for (const source of ["https://line-works.com/pricing/", "https://go.chatwork.com/ja/price/free-vs-business/"]) assert.ok(html.includes(`href="${source}"`), source);
+  // 35人の会社の費用は、1人あたりの金額との掛け算と合う
+  assert.ok(html.includes("<b>15,750</b>") && html.includes("450円×35人") && 450 * 35 === 15750);
+  assert.ok(html.includes("<b>24,500</b>") && html.includes("700円×35人") && 700 * 35 === 24500);
+  assert.doesNotMatch(html, /ずっと無料|プロプラン|550円|No\.1|最安/);
+  for (const name of ["index.html", "nippo-app.html", "shanai-sns.html", "movie.html", "kanoe-case.html"]) {
+    assert.match(fs.readFileSync(path.join(root, name), "utf8"), /<a href="\/line-works-chatwork-hikaku">無料プランの比較<\/a>/, name);
+  }
 });

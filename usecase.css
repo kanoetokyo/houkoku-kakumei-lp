@@ -151,3 +151,191 @@
     max-width: none;
   }
 }
+
+/* 無料プランの比較表（/line-works-chatwork-hikaku）。スマホでは1項目ずつ、3つのサービスを縦に並べる */
+.plan-table {
+  display: block;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.plan-table thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.plan-table tbody,
+.plan-table tr {
+  display: block;
+}
+
+.plan-table tr {
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+
+.plan-table tbody th {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 900;
+  text-align: left;
+}
+
+.plan-table td {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr);
+  gap: 12px;
+  padding: 6px 12px;
+  color: var(--ink-2);
+}
+
+.plan-table td::before {
+  content: attr(data-label);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 24px;
+}
+
+.plan-table td.is-us {
+  border-radius: 10px;
+  background: var(--brand-soft);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.plan-table td.is-us::before {
+  color: var(--brand-text);
+}
+
+.plan-sources {
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.plan-sources p + p {
+  margin-top: 8px;
+}
+
+.plan-sources a {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 768px) {
+  .plan-table {
+    display: table;
+    table-layout: fixed;
+  }
+
+  .plan-table thead {
+    position: static;
+    display: table-header-group;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+
+  .plan-table tbody {
+    display: table-row-group;
+  }
+
+  .plan-table tr {
+    display: table-row;
+  }
+
+  .plan-table :is(th, td),
+  .plan-table tbody th {
+    display: table-cell;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--line);
+    font-size: clamp(15px, 1.1vw, 18px);
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  .plan-table thead th {
+    font-weight: 900;
+    vertical-align: bottom;
+  }
+
+  .plan-table thead small {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .plan-table td::before {
+    content: none;
+  }
+
+  .plan-table .is-us,
+  .plan-table td.is-us {
+    border-radius: 0;
+    background: var(--brand-soft);
+  }
+
+  .plan-table thead .is-us {
+    border-radius: 16px 16px 0 0;
+    color: var(--brand-text);
+  }
+}
+
+/* 35人の会社の費用 */
+.cost-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.cost-card {
+  padding: 22px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.cost-card.is-us {
+  border: 2px solid var(--brand-text);
+}
+
+.cost-card h3 {
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.cost-value {
+  margin: 8px 0;
+  font-weight: 800;
+}
+
+.cost-value b {
+  font-size: clamp(26px, 2.2vw, 38px);
+  font-variant-numeric: tabular-nums;
+}
+
+.cost-card.is-us .cost-value b {
+  color: var(--brand-text);
+}
+
+.cost-card p:last-child {
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+@media (min-width: 768px) {
+  .cost-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}

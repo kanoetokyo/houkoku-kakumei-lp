@@ -55,6 +55,15 @@
     });
   });
 
+  // 記事で配るひな形（Excel）を押した回数。file_name は GA4 の「ファイル名」にそのまま入る。
+  document.querySelectorAll("[data-download]").forEach((link) => {
+    link.addEventListener("click", () => {
+      const fileName = link.getAttribute("data-download");
+      track("Template Download", { file: fileName, source: source || "(none)" });
+      gaEvent("template_download", { file_name: fileName });
+    });
+  });
+
   // 記事から製品の説明へ進んだ回数。申し込みボタン・外部リンク・検索パラメータは含めない。
   document.querySelectorAll("article.post .post-body a, article.post .post-cta-link, article.post .post-author-link a").forEach((link) => {
     if (!/^\/(?:nippo-app|shanai-sns|movie|kanoe-case)?$/.test(link.pathname) || link.origin !== window.location.origin) return;

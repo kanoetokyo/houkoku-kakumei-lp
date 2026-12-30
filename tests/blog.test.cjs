@@ -800,6 +800,25 @@ test("本文のリンク：申し込みと公式LINEには計測の目印（blog
   assert.match(html, /<a href="\/blog\/x">記事<\/a>/);
 });
 
+test("ひな形のリンクは、日本語の名前で保存するボタンにする。配るファイルは実際にあり、検索結果には出さない", () => {
+  const { DOWNLOADS } = require("../api/_lib/blog/blocks");
+  const entries = Object.entries(DOWNLOADS);
+  assert.ok(entries.length >= 1);
+  for (const [file, name] of entries) {
+    assert.match(file, /^\/assets\/downloads\/[a-z0-9-]+-20\d{6}\.xlsx$/, "名前に日付（長く残すキャッシュ用）");
+    assert.match(name, /^[^\/\\"]+\.xlsx$/);
+    const bytes = fs.readFileSync(path.join(__dirname, "..", file));
+    assert.equal(bytes.subarray(0, 2).toString(), "PK", file);
+    assert.ok(bytes.length < 1024 * 1024, `${file} が大きすぎる`);
+    const { html } = blocksToHtml([block("d", "paragraph", { rich_text: rt("Excelをダウンロード", { href: `https://hokokukakumei.com${file}` }) })]);
+    assert.equal(html, `<p><a class="post-download" href="${file}" download="${name}" data-download="${path.basename(file)}">Excelをダウンロード</a></p>`);
+  }
+  const { html } = blocksToHtml([block("n", "paragraph", { rich_text: rt("ほか", { href: "/assets/downloads/none.xlsx" }) })]);
+  assert.equal(html, '<p><a href="/assets/downloads/none.xlsx">ほか</a></p>');
+  const { headers } = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "vercel.json"), "utf8"));
+  assert.deepEqual(headers.find((item) => item.source === "/assets/downloads/(.*)").headers, [{ key: "X-Robots-Tag", value: "noindex" }]);
+});
+
 test("公開前に書き終えた予約記事は、記事・サイトマップ・RSSとも公開日から始まる", async () => {
   const publishedAt = "2026-11-01T09:00:00+09:00";
   const scheduled = page({ id: "s", slug: "new", title: "予約記事", status: "scheduled", publishedAt });

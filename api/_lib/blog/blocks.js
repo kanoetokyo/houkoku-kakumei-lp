@@ -23,10 +23,18 @@ function isNotionUrl(href) {
 const SIGNUP_URL_PATTERN = /^https:\/\/app\.hokokukakumei\.com\/signup(?:[/?#]|$)/;
 const LINE_URL_PATTERN = /^https:\/\/lin\.ee\//;
 const BODY_POSITION = "blog-body";
+// 記事で配るひな形（assets/downloads/）。リンクだけの段落はボタンの形にし、日本語の名前で保存させる。
+// 押した数は script.js が [data-download] を数える。ファイルを足したら、保存するときの名前をここに書く
+const DOWNLOADS = {
+  "/assets/downloads/hikitsugisho-template-20261231.xlsx": "引き継ぎ書テンプレート.xlsx",
+};
 
 function linkHtml(href, inner) {
   if (href.startsWith("/") || href.startsWith(`${SITE_ORIGIN}/`) || href === SITE_ORIGIN) {
     const path = href.startsWith(SITE_ORIGIN) ? href.slice(SITE_ORIGIN.length) || "/" : href;
+    if (Object.hasOwn(DOWNLOADS, path)) {
+      return `<a class="post-download" href="${path}" download="${escapeHtml(DOWNLOADS[path])}" data-download="${path.split("/").pop()}">${inner}</a>`;
+    }
     return `<a href="${escapeHtml(path)}">${inner}</a>`;
   }
   // 申し込みは LP と同じく同じタブで開く
@@ -168,4 +176,4 @@ function blocksToHtml(blocks, { skipImageId = "" } = {}) {
   return { html: render(blocks), headings };
 }
 
-module.exports = { SITE_ORIGIN, blocksToHtml, escapeHtml, richTextToHtml };
+module.exports = { DOWNLOADS, SITE_ORIGIN, blocksToHtml, escapeHtml, richTextToHtml };

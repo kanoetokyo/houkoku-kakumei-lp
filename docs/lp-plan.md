@@ -164,6 +164,7 @@
 
 - **記事の途中の案内**（`api/_lib/blog/pages.js` の `TOPICS` の `inline`・`inlineCta`・`withInlineCta`、見た目は `blog.css` の `.post-inline`）: 製品に近い記事だけに1つ出す。日報・お知らせ・引き継ぎとノウハウの3つのまとまりごとに、画面・見出し・文・リンクが変わる。置く場所は最初の章を読み終えた所（2つ目の h2 の前）。答えが導入で終わっている `line-kidoku-dare` だけは導入のすぐ後（`INLINE_AFTER_INTRO`）。章が2つ以下の記事と、`TOPICS` に入れていない記事（年末・年始の挨拶など）には出さない
 - 押した後（アプリの申し込み画面でどこまで進んだか）は、アプリ側の `signup_visits` で見る（2026-12-31〜。見方はアプリのリポの docs/signup-funnel.md）。`signup-source.js` が、押したときにリンクへ来た元（from・first・ref・src・at）を付ける。HTML のリンクは /signup のままにする。動作を確かめるときは `?utm_source=test` で開く（集計から除かれる）
+- 記事で配るひな形（Excel）は `assets/downloads/<名前>-<日付>.xlsx` に置き、`api/_lib/blog/blocks.js` の `DOWNLOADS` に保存するときの日本語の名前を書く。Notion の本文にそのURLのリンクだけの段落を置くと、白地のダウンロードボタンになる。押した数は GA4 の `template_download`（`file_name`）。中身を直したら日付を変えて新しいファイルにする（長く残すキャッシュのため）。作り方は cc_workwork/houkoku-blog-seo の scripts/make_*.py
 - 途中の案内のボタンは `data-cta="blog-inline"`。GA4 の `signup_click` の `cta_position` で、記事末（`blog`）・本文中のリンク（`blog-body`）と分けて数える
 - 画像は `assets/blog/inline-*.webp`（`assets/screens/glass-orange/` の画面の切り抜き。差し替えるときは名前の日付を変える）
 - **/nippo-app**: 「日報アプリ 無料」で探す人に合わせ、0円・人数制限なしを最初の画面に出し、料金を導入実績のすぐ下へ上げた。業種ごとの日報の例（飲食店・美容室・清掃）と、はじめ方3ステップを足した

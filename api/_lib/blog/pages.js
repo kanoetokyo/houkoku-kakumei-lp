@@ -214,6 +214,7 @@ function layout({ title, description, canonical, robots = "index, follow, max-im
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
     <script src="/_vercel/insights/script.js" defer></script>
     <script src="/meta-pixel.js" defer></script>
+    <script src="/signup-source.js" defer></script>
     <script src="/script.js" defer></script>
   </head>
   <body class="blog-page">

@@ -99,6 +99,15 @@
       ]
     },
     {
+      "source": "/assets/downloads/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
       "source": "/(package.json|package-lock.json)",
       "headers": [
         {

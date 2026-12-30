@@ -10,7 +10,7 @@ const root = path.join(__dirname, "..");
 const script = fs.readFileSync(path.join(root, "script.js"), "utf8");
 const SIGNUP_URL = "https://app.hokokukakumei.com/signup";
 
-function setup({ observer, report, clipboard, productLinks = [], search = "", sessionStorage, va, gtag, fbq, signupPlaces = ["hero", "sticky"], linePlaces = ["hero", "final"] } = {}) {
+function setup({ observer, report, clipboard, productLinks = [], downloadLinks = [], search = "", sessionStorage, va, gtag, fbq, signupPlaces = ["hero", "sticky"], linePlaces = ["hero", "final"] } = {}) {
   const reveals = [new FakeElement(), new FakeElement()];
   const signupLinks = signupPlaces.map((place) => new FakeElement({ "data-cta": place }));
   const lineLinks = linePlaces.map((place) => new FakeElement({ "data-line-cta": place }));
@@ -56,6 +56,7 @@ function setup({ observer, report, clipboard, productLinks = [], search = "", se
       ({
         ".reveal": reveals,
         "article.post .post-body a, article.post .post-cta-link, article.post .post-author-link a": productLinks,
+        "[data-download]": downloadLinks,
         "[data-cta]": signupLinks,
         "[data-line-cta]": lineLinks,
         ".faq-list details": faqs,
@@ -283,4 +284,14 @@ test("日報は操作したときだけ改行を含めてコピーし、拒否�
   clipboard.writeText = async () => { throw new Error("NotAllowedError"); };
   await report.button.listeners.click[0]();
   assert.match(report.status.textContent, /選択してコピー/);
+});
+
+test("ひな形のダウンロードは template_download（ファイル名つき）。申し込みの数には入れない", () => {
+  const ga = recorder();
+  const vercel = recorder();
+  const link = new FakeElement({ "data-download": "hikitsugisho-template-20261231.xlsx" });
+  setup({ gtag: ga.gtag, va: vercel.va, downloadLinks: [link] });
+  link.fire("click");
+  assert.deepEqual(ga.events, [["event", "template_download", { file_name: "hikitsugisho-template-20261231.xlsx" }]]);
+  assert.deepEqual(vercel.events, [["event", { name: "Template Download", data: { file: "hikitsugisho-template-20261231.xlsx", source: "(none)" } }]]);
 });
